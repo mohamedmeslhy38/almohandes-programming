@@ -523,3 +523,99 @@ R['/exam']=async function(p){
  <div class="xfoot"><button class="btn" onclick="xsubmit()">إنهاء الامتحان</button><span id="xres" class="mut"></span></div>`;
 };
 function xset(qid,v){XS.ans[qid]=v;xchanged()}
+
+/* ==== EXAM PAGE v2: start card, watermark, guards ==== */
+const X2={aid:null,eid:null,dl:0,timer:null,ans:{},lastCopy:0,leaves:0,on:false};
+function x2wm(){
+ const nm=(me&&(me.name||''))||'طالب';
+ const ph=(me&&me.phone)||'01068664775';
+ const d=new Date().toLocaleDateString('ar-EG');
+ const t=encodeURIComponent(nm+' · '+ph+' · '+d);
+ const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180'><text x='10' y='100' transform='rotate(-22 10 100)' font-size='15' fill='%23ffffff' fill-opacity='0.13' font-family='sans-serif'>${t}</text></svg>`;
+ return `<div id="xwm" style="position:fixed;inset:0;z-index:4;pointer-events:none;background-image:url(\"data:image/svg+xml;utf8,${svg}\");background-repeat:repeat"></div>`;
+}
+function x2hide(on){const q=document.getElementById('xq');if(q)q.style.visibility=on?'hidden':'visible';const n=document.getElementById('xnav');if(n)n.style.visibility=on?'hidden':'visible'}
+async function x2save(){if(!X2.aid)return;try{await sb.rpc('p_save',{aid:X2.aid,ans:X2.ans})}catch(e){}}
+async function x2leave(){if(!X2.aid)return;x2hide(true);try{const r=await sb.rpc('p_leave',{aid:X2.aid});if(r&&r.data&&r.data.leaves){X2.leaves=r.data.leaves;toast('تنبيه: تم تسجيل خروجك من الصفحة ('+X2.leaves+')',5000)}}catch(e){}}
+async function x2copy(why){if(!X2.aid)return;const n=Date.now();if(n-X2.lastCopy<2500)return;X2.lastCopy=n;toast('النسخ غير مسموح داخل الاختبار',3000);try{await sb.rpc('p_copy',{aid:X2.aid})}catch(e){}}
+function x2guard(){
+ if(window.__x2g)return;window.__x2g=true;
+ const blk=e=>{if(!X2.aid)return;e.preventDefault();e.returnValue='';x2copy();return false};
+ ['copy','cut','paste','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,blk));
+ document.addEventListener('contextmenu',e=>{if(X2.aid){e.preventDefault();x2copy()}});
+ document.addEventListener('keydown',e=>{if(!X2.aid)return;if(e.key=='PrintScreen'||e.code=='PrintScreen'){x2copy('print')}});
+ document.addEventListener('visibilitychange',()=>{if(!X2.aid)return;if(document.hidden)x2leave();else x2hide(false)});
+ window.addEventListener('blur',()=>{if(X2.aid)x2leave()});
+ window.addEventListener('focus',()=>x2hide(false));
+}
+function x2nav(){document.querySelectorAll('#xq .xq').forEach((el,i)=>{const b=document.querySelector('#xnav .xn[data-i="'+i+'"]');if(!b)return;const v=X2.ans[el.dataset.id];b.classList.toggle('done',v!=null&&String(v).trim()!=='')})}
+function x2go(i){const el=document.querySelectorAll('#xq .xq')[i];if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+function x2set(id,v){X2.ans[id]=v;x2nav();clearTimeout(X2.sv);X2.sv=setTimeout(x2save,900)}
+function x2fmt(ms){if(ms<0)ms=0;const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+async function x2submit(force){
+ if(!X2.aid)return;
+ if(!force&&!confirm('تأكيد تسليم الاختبار؟ لا يمكن التعديل بعده.'))return;
+ clearInterval(X2.timer);
+ const {error}=await sb.rpc('p_submit',{eid:X2.eid,ans:X2.ans});
+ if(error){toast('تعذر التسليم: '+(error.error_description||error.message));return}
+ X2.aid=null;toast('تم تسليم الاختبار');location.hash='#/me';
+}
+function x2render(e,qs,r,one){
+ X2.aid=r.attempt_id;X2.eid=e.id;X2.dl=new Date(r.deadline).getTime();X2.ans=r.resume?{}:{};X2.on=true;
+ const order=(r.qorder&&r.qorder.length)?r.qorder:(qs||[]).map(q=>q.id);
+ const by={};(qs||[]).forEach(q=>by[q.id]=q);
+ const list=order.map(i=>by[i]).filter(Boolean);
+ const html=list.map((q,i)=>{
+  const opt=(q.options||[]),oo=(r.optorder&&r.optorder[q.id])||opt.map((_,j)=>j),n='xq'+q.id;
+  let inner='';
+  if(q.type=='mcq')inner=oo.map(j=>`<label class="opt"><input type="radio" name="${n}" value="${j}" onchange="x2pick('${q.id}',this.value)">${esc(opt[j])}</label>`).join('');
+  else if(q.type=='tf')inner=`<label class="opt"><input type="radio" name="${n}" value="true" onchange="x2pick('${q.id}',this.value)">صح</label><label class="opt"><input type="radio" name="${n}" value="false" onchange="x2pick('${q.id}',this.value)">خطأ</label>`;
+  else if(q.type=='short'||q.type=='fill'||q.type=='match')inner=`<input placeholder="اكتب إجابتك" oninput="x2set('${q.id}',this.value)">`;
+  else inner=`<textarea rows="5" placeholder="اكتب إجابتك" oninput="x2set('${q.id}',this.value)"></textarea>`;
+  return `<div class="xq" data-id="${q.id}"><div class="xqh"><span class="qn">${i+1}</span><div><b>${esc(q.body)}</b><div class="mut">${TY[q.type]||q.type} · ${fmt(q.points)} درجة</div></div></div><div class="xopts">${inner}</div></div>`}).join('');
+ document.getElementById('app').innerHTML=`<div class="xbar"><div><b>${esc(e.title)}</b> <span class="mut">${list.length} سؤال</span></div><div class="xtm" id="xtm">--:--</div></div>
+ <div id="xnav" class="xnav">${list.map((q,i)=>`<button class="xn" data-i="${i}" onclick="x2go(${i})">${i+1}</button>`).join('')}</div>
+ <div id="xq" class="${one?'one':''}">${html}</div>
+ <div class="xfoot"><button class="btn" onclick="x2submit()">إنهاء الامتحان</button></div>`+x2wm();
+ x2guard();
+ clearInterval(X2.timer);
+ const tick=()=>{const el=document.getElementById('xtm');if(!el){clearInterval(X2.timer);return}
+  const left=X2.dl-Date.now();el.textContent=x2fmt(left);el.classList.toggle('warn',left<60000);
+  if(left<=0){clearInterval(X2.timer);x2save().then(()=>x2submit(true))}};
+ tick();X2.timer=setInterval(tick,1000);
+}
+function x2pick(id,v){x2set(id,v)}
+async function x2begin(id){
+ const code0=(window.__xcode||null);
+ const {data:r,error}=await sb.rpc('p_start',{eid:id,code:code0});
+ if(error){const m=error.message||'';toast(m.includes('code')?'الكود غير صحيح':(m.includes('already')?'سبق إنك أديت الاختبار':'تعذر بدء الاختبار، جرّب تاني'));return}
+ const [{data:e},{data:qs}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('id,exam_id,pos,type,body,options,points').eq('exam_id',id).order('pos').order('id')]);
+ x2render(e,qs||[],r,e.one_question===true);
+}
+R['/exam']=async function(p){
+ if(!me)return need();if(!me.admin&&!me.approved)return pend();
+ const id=+p[0];
+ const [{data:e},{data:qs},{data:at}]=await Promise.all([
+  sb.from('p_exams').select('*').eq('id',id).maybeSingle(),
+  sb.from('p_questions').select('id',{count:'exact'}).eq('exam_id',id),
+  sb.from('p_attempts').select('id,submitted_at,deadline_at').eq('exam_id',id).eq('student_id',me.id)]);
+ if(!e)return '<div class="card"><p>الاختبار غير موجود.</p></div>';
+ if(!okG(e))return `<div class="card"><p>هذا الاختبار لصف آخر.</p><a class="btn" href="#/exams">رجوع</a></div>`;
+ if(me.admin)return `<div class="card" style="max-width:560px;margin:40px auto;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات.</p><a class="btn" href="#/ex/${id}/q">ملف الاختبار</a></div>`;
+ const open=(at||[]).find(a=>!a.submitted_at),done=(at||[]).filter(a=>a.submitted_at).length;
+ const st=xst(e);
+ if(st!='open')return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p>${st=='soon'?'⏳ لم يبدأ بعد':'⛔ انتهى وقت الاختبار'}</p>${xbadge(e)}<br><a class="btn" href="#/exams">رجوع</a></div>`;
+ if(!open&&done>=1&&(e.attempts_allowed||1)<=done)return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p>سبق إنك أديت هذا الاختبار.</p><a class="btn" href="#/me">نتائجي</a></div>`;
+ const n=(qs&&qs.count)||0;
+ const rows=[['عدد الأسئلة',n+' سؤال'],['مدة الاختبار',(e.duration_min||0)?e.duration_min+' دقيقة':'بلا وقت محدد'],
+  ['المحاولات المسموحة',(e.attempts_allowed||1)],['ترتيب الأسئلة','عشوائي لكل طالب'],['إظهار النتيجة',e.show_results=='after'?'بعد مراجعة المدرّس':'فوراً بعد التسليم']];
+ window.__xcode=null;
+ return `<div class="card startc"><h2 style="margin:0 0 4px">${esc(e.title)}</h2>
+ <p class="mut" style="margin:0 0 12px">المدرّس: المهندس محمد مصيلحي</p>
+ <div class="strows">${rows.map(r=>`<div><span class="mut">${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+ <div class="rules"><b>التعليمات</b><ul><li>النسخ ممنوع داخل الاختبار.</li><li>الخروج من الصفحة بيتسجل ويتبعت للمدرّس.</li><li>الوقت بيمشي أول ما تدوس «ابدأ الامتحان».</li><li>التسليم بعد انتهاء الوقت بيحصل تلقائياً.</li></ul></div>
+ <label class="sw"><input id="xok" type="checkbox" onchange="document.getElementById('xgo2').disabled=!this.checked"> أوافق على التعليمات</label>
+ ${e.code?`<div class="sf"><label>كود الاختبار</label><input id="xcd" placeholder="اكتب الكود اللي خده من المدرّس" oninput="window.__xcode=this.value"></div>`:''}
+ <button class="btn" id="xgo2" disabled onclick="x2begin(${id})">${open?'أكمل الامتحان':'ابدأ الامتحان'}</button>
+ ${open?'<p class="mut" style="margin-top:8px">عندك محاولة شغالة بالفعل — «أكمل الامتحان» هترجعك لنفس المحاولة.</p>':''}</div>`;
+};
