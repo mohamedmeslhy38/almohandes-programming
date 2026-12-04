@@ -253,3 +253,5 @@ body.auth #mlogin{display:none!important}
 #xov .ovc{max-width:420px}
 #xov .ic{font-size:2rem;margin-bottom:8px}
 #xq:fullscreen{background:var(--bg);padding:18px;overflow:auto}
+
+#mlogin.hide{display:none!important}
