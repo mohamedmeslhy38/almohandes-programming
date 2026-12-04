@@ -350,3 +350,8 @@ body.onlight .good{color:#12643f!important}
   .hero .visual .win{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:100%!important;transform:none!important;margin:0!important}
   .hero .visual .chip{display:none!important}
 }
+
+/* ===== «المزيد» sheet close button ===== */
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet-x{background:#eef0f8;border:0;color:#2b2350;width:34px;height:34px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;font-weight:700}
+.sheet-x:hover{background:#e2e5f3}

@@ -203,3 +203,38 @@ try{ const _bankR=R['/bank']; R['/bank']=async function(){ const h=await _bankR.
 
 /* ===== ARABIC UI: remove English chips on the landing hero ===== */
 try{ const _home=R['/']; R['/']=async function(){ const h=await _home.apply(this,arguments); try{ return String(h).replace(/>Quiz ✓<\/span>/g,'>اختبار ✓</span>').replace(/>Python<\/span>/g,'>بايثون</span>'); }catch(e){ return h; } }; }catch(e){}
+
+/* ===== «المزيد» SHEET: closable by backdrop, close button, Escape, back, route change ===== */
+(function(){
+  function sheet(){ return document.getElementById('more'); }
+  function isOpen(){ var s=sheet(); return !!(s && s.classList.contains('on')); }
+  var pushed=false;
+  function flag(v){ try{ OPEN=v; }catch(e){} }
+  function close(useHistory){
+    var s=sheet(); if(!s) return;
+    if(s.classList.contains('on')) s.classList.remove('on');
+    flag(false);
+    if(useHistory && pushed){ pushed=false; try{ history.back(); }catch(e){} } else { pushed=false; }
+  }
+  function onOpen(){
+    var s=sheet(); if(!s) return;
+    if(!pushed){ try{ history.pushState({__more:1},''); pushed=true; }catch(e){} }
+    var head=s.querySelector('.sheet-h');
+    if(head && !head.querySelector('.sheet-x')){
+      var b=document.createElement('button');
+      b.type='button'; b.className='sheet-x'; b.setAttribute('aria-label','إغلاق');
+      b.textContent='✕';
+      b.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); close(true); });
+      head.appendChild(b);
+    }
+  }
+  document.addEventListener('click',function(e){
+    var s=sheet(); if(!s||!s.classList.contains('on')) return;
+    if(e.target===s){ e.preventDefault(); close(true); }
+  },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&isOpen()){ close(true); } });
+  addEventListener('popstate',function(){ if(isOpen()){ pushed=false; close(false); } });
+  addEventListener('hashchange',function(){ if(isOpen()){ pushed=false; close(false); } });
+  var s=sheet();
+  if(s){ try{ new MutationObserver(function(){ if(s.classList.contains('on')) onOpen(); }).observe(s,{attributes:true,attributeFilter:['class']}); }catch(e){} }
+})();
