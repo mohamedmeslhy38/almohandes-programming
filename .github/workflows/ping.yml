@@ -23,24 +23,3 @@ jobs:
           head -c 200 /tmp/out.json || true
           echo
           test "$CODE" = "200"
-name: keep-alive
-on:
-  schedule:
-    - cron: "17 3 * * *"
-  workflow_dispatch:
-permissions:
-  contents: read
-jobs:
-  ping:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Ping the database so the free project never idles out
-        run: |
-          set -euo pipefail
-          SITE="https://mohamedmeslhy38.github.io/almohandes-programming/app.js"
-          KEY=$(curl -fsS "$SITE" | grep -o 'sb_publishable_[A-Za-z0-9_-]*' | head -1)
-          if [ -z "$KEY" ]; then echo "::error::could not read the public key from the site"; exit 1; fi
-          CODE=$(curl -sS -o /tmp/out.json -w "%{http_code}" "https://umclstwygzlchkkwplng.supabase.co/rest/v1/p_settings?select=key&limit=1" -H "apikey: $KEY")
-          echo "HTTP $CODE"
-          head -c 200 /tmp/out.json || true
-          test "$CODE" = "200"
