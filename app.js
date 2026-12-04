@@ -9,7 +9,30 @@ const ADMIN_USER='mohamedmeslhy38';
 const mail=u=>u.toLowerCase()==ADMIN_USER?ADMIN_USER+'@almohandes.app':u.toLowerCase()+'@prog.almohandes.app';
 async function loadMe(){const {data:{session}}=await sb.auth.getSession();if(!session){me=null;return}
  const {data}=await sb.from('p_profiles').select('*').eq('id',session.user.id).maybeSingle();me=data?{id:data.id,user:data.username,name:data.full_name||data.username,admin:data.role=='admin',grade:data.grade||null,approved:!!data.approved}:null}
-function menu(){$('#menu').innerHTML=`<a href="#/">الرئيسية</a>`+(me?`<a href="#/exams">الاختبارات</a>${me.admin?'<a href="#/admin">لوحة التحكم</a><a href="#/ai">🤖 المساعد</a>':'<a href="#/files">الملفات</a><a href="#/ai">🤖 المساعد</a><a href="#/me">نتائجي</a>'}<span class="who">${esc(me.name)}</span><button onclick="out()">خروج</button>`:`<a href="#/login">دخول</a><a class="btn" style="padding:6px 18px" href="#/register">سجّل مجاناً</a>`)+`<button class="tg" onclick="toggleTheme()" title="الوضع الليلي / النهاري">◐</button>`}
+function navItems(){
+ const admin=me&&me.admin;
+ if(!me)return{main:[{h:'#/',t:'الرئيسية',e:'🏠'},{h:'#/login',t:'دخول',e:'🔑'},{h:'#/register',t:'حساب جديد',e:'✨'}],more:[]};
+ return{main:[{h:'#/',t:'الرئيسية',e:'🏠'},{h:'#/exams',t:'الاختبارات',e:'📝'},admin?{h:'#/admin',t:'لوحة التحكم',e:'📊'}:{h:'#/me',t:'نتائجي',e:'📊'},{h:'#/ai',t:'المساعد',e:'🤖'}],
+  more:[{h:'#/files',t:'الملفات',e:'📁'}].concat(admin?[{h:'#/me',t:'نتائجي',e:'📊'}]:[])};
+}
+let MOREOPEN=false;
+function moreSheet(){MOREOPEN=!MOREOPEN;document.getElementById('more').classList.toggle('on',MOREOPEN);menu()}
+function moreAct(e,h){if(h==='#dark'){e.preventDefault();toggleTheme();return}if(h==='#out'){e.preventDefault();out();return}MOREOPEN=false;document.getElementById('more').classList.remove('on')}
+function menu(){
+ const h=(location.hash||'#/').replace(/\/$/,'')||'#/';
+ const N=navItems(),on=x=>x.h===h?'on':'';
+ const m=document.getElementById('menu');if(m)m.innerHTML=N.main.map(i=>`<a href="${i.h}" class="${on(i)}">${i.t}</a>`).join('');
+ const tabs=N.main.slice(0,4).concat([{h:'#more',t:'المزيد',e:'☰'}]);
+ const tb=document.getElementById('tabbar');
+ if(tb)tb.innerHTML=tabs.map(i=>i.h==='#more'
+  ?`<button type="button" onclick="moreSheet()" class="${MOREOPEN?'on':''}"><span class="em">${i.e}</span>${i.t}</button>`
+  :`<a href="${i.h}" class="${on(i)}"><span class="em">${i.e}</span>${i.t}</a>`).join('');
+ const more=N.more.concat([{h:'#dark',t:'الوضع الليلي',e:'◐'},{h:'#out',t:'خروج',e:'⎋'}]);
+ const mo=document.getElementById('more');
+ if(mo){if(!mo.querySelector('.sheet'))mo.innerHTML=`<div class="sheet"><div class="sheet-h">المزيد</div>${more.map(i=>`<a href="${i.h}" onclick="moreAct(event,'${i.h}')">${i.e} ${i.t}</a>`).join('')}</div>`;mo.classList.toggle('on',MOREOPEN)}
+ const u=document.getElementById('utils');
+ if(u)u.innerHTML=`<button class="icobtn" onclick="toggleTheme()" title="الوضع الليلي / النهاري">◐</button>`+(me?`<span class="who">${esc(me.name)}</span><button class="btn ghost sm" onclick="out()">خروج</button>`:`<a class="btn ghost sm" href="#/login">دخول</a><a class="btn sm" href="#/register">سجّل مجاناً</a>`);
+}
 function toggleTheme(){const l=document.documentElement.dataset.theme!='light';document.documentElement.dataset.theme=l?'light':'dark';localStorage.th=l?'light':'dark'}
 document.documentElement.dataset.theme=localStorage.th||'dark';
 const GR={g1:'الصف الأول الثانوي',bac:'الصف الثاني بكالوريا',all:'كل الصفوف'};
@@ -286,7 +309,7 @@ addEventListener('hashchange',route);
 (async()=>{await loadMe();try{const {data:st}=await sb.rpc('p_status');OPEN=!(st&&st.open===false)}catch(e){}try{let v=localStorage.vid;if(!v){v=localStorage.vid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())}sb.rpc('p_visit',{v}).then(()=>{})}catch(e){}route()})();
 
 /* خلفية متحركة */
-(()=>{const c=$('#bg'),x=c.getContext('2d');let W,H;const S=['</>','{ }','def','if','for','0 1','fn()','=>','print','[ ]','while','int','#'];
+(()=>{const c=$('#bg'),x=c.getContext('2d');let W,H;const S=['</>','01','def','if','for','0 1','fn()','=>','print','[ ]','while','int','#'];
 const P=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),s:14+Math.random()*22,v:.0002+Math.random()*.0006,t:S[Math.random()*S.length|0]}));
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
 (function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.y-=p.v;if(p.y<-.05)p.y=1.05;x.font=p.s+'px monospace';x.fillStyle='rgba(124,107,255,.3)';x.fillText(p.t,p.x*W,p.y*H)});requestAnimationFrame(f)})()})();
