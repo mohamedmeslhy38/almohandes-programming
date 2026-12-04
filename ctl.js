@@ -25,6 +25,19 @@
   window.ctlOpen=async function(){var r=await sb.rpc('p_set_open',{v:!S.open});if(r.error){ctlMsg('مقدرتش أغيّر: '+r.error.message,0);return;}S.open=!S.open;document.getElementById('ctlOp').className='sw'+(S.open?' on':'');ctlMsg(S.open?'التسجيل الجديد مفتوح (بموافقتك)':'التسجيل الجديد اتقفل',1);};
   window.ctlAi=async function(){var cap=Math.max(1,Math.min(500,parseInt(document.getElementById('ctlCap').value,10)||20));var on=document.getElementById('ctlAi').classList.contains('on');var r=await sb.rpc('p_ai_set',{on_:on,cap_:cap});if(r.error){ctlMsg('مقدرتش أحفظ: '+r.error.message,0);return;}S.ai={on:on,cap:cap};ctlMsg('اتحفظ',1);};
   window.ctlAiT=function(){var b=document.getElementById('ctlAi');b.classList.toggle('on');ctlAi();};
+  window.ctlBc=async function(test){
+    var t=document.getElementById('ctlBt').value.trim(),m=document.getElementById('ctlBm');
+    function say(x,ok){m.style.color=ok?'#12643f':'#9b1c1c';m.textContent=x;}
+    if(!t){say('اكتب الرسالة الأول.',0);return;}
+    var c=await sb.functions.invoke('tgbot',{body:{mode:'broadcast',text:t,test:!!test,count_only:true}});
+    var n=c.data&&c.data.count;if(typeof n!=='number'){say('مقدرتش أجهّز الإرسال، جرّب تاني.',0);return;}
+    if(n===0){say(test?'حسابك مش مربوط بالبوت، اربطه الأول عشان التجربة توصلك.':'مفيش طلاب مربوطين بالبوت لسه.',0);return;}
+    if(!test&&!confirm('هتتبعت الرسالة لـ '+ar(n)+' طالب. تأكيد؟'))return;
+    say('جاري الإرسال...',1);
+    var r=await sb.functions.invoke('tgbot',{body:{mode:'broadcast',text:t,test:!!test}});var d=r.data;
+    if(!d||typeof d.sent!=='number'){say('الإرسال فشل: '+((d&&d.error)||'جرّب تاني'),0);return;}
+    say('اتبعتت لـ '+ar(d.sent)+' طالب'+(d.failed?(' وفشلت مع '+ar(d.failed)):''),!d.failed);
+  };
   R['/ctl']=async function(){
     pwa();
     var ok=false;try{var a=await sb.rpc('p_isadm');ok=a.data===true;}catch(e){}
@@ -39,6 +52,7 @@
       +'<div class="c"><div class="r"><span>فتح التسجيل للطلاب الجدد<br><small style="color:#5b6179">أي تسجيل جديد بينتظر موافقتك</small></span>'+sw('ctlOp',S.open,'ctlOpen()')+'</div>'
       +'<div class="r"><span>مساعد الذكاء للطلاب في الموقع</span>'+sw('ctlAi',S.ai.on,'ctlAiT()')+'</div>'
       +'<div class="r"><span>الحد اليومي لكل طالب</span><span><input class="in" id="ctlCap" type="number" min="1" max="500" value="'+S.ai.cap+'"> <button class="bt" onclick="ctlAi()">حفظ</button></span></div><div class="ms" id="ctlMs"></div></div>'
+      +'<div class="c"><h3 style="margin:0 0 8px">📢 رسالة لكل الطلاب على التليجرام</h3><textarea id="ctlBt" rows="4" maxlength="3500" placeholder="اكتب الرسالة هنا..." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfd4e6;border-radius:12px;font:inherit"></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="bt" style="background:#6b7280" onclick="ctlBc(1)">تجربة عليّ أنا</button><button class="bt" onclick="ctlBc(0)">إرسال للكل</button></div><div class="ms" id="ctlBm"></div><small style="color:#5b6179">بتوصل للطلاب المربوطين بالبوت بس.</small></div>'
       +'<div class="c" style="text-align:center"><button class="bt" id="ctlInst" onclick="ctlInstall()">📲 ثبّت لوحة التحكم كتطبيق</button></div></div>';
   };
   var _a=R['/ctl'];R['/ctl']=async function(p){var h=await _a(p);setTimeout(async function(){try{var r=await sb.rpc('p_db_usage');var d=r.data;var e=document.getElementById('ctlD');if(e&&d)e.textContent=ar(Math.round(d.db_bytes/d.limit_bytes*100))+'٪';}catch(x){}},50);return h;};
