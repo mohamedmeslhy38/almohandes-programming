@@ -18,7 +18,7 @@
     var c={theme:th,texts:tx,logo:lg?{url:lg}:{}};
     var res=await Promise.all([sb.rpc('p_site_set',{kk:'theme',vv:c.theme}),sb.rpc('p_site_set',{kk:'texts',vv:c.texts}),sb.rpc('p_site_set',{kk:'logo',vv:c.logo})]);
     var er=res.filter(function(r){return r.error})[0];if(er){sxMsg('مقدرتش أحفظ: '+er.error.message,0);return;}
-    window.__siteApply(c);sxMsg('اتحفظ واتطبّق على الموقع ✅',1);
+    window.__siteApply(c);sxMsg('اتحفظ واتطبّق على الموقع ✅',1);setTimeout(function(){location.reload();},1300);
   };
   window.sxReset=async function(){if(!confirm('ترجّع الموقع لشكله الأصلي (الألوان والنصوص والشعار)؟'))return;
     var c={theme:{},texts:{},logo:{}};await Promise.all([sb.rpc('p_site_set',{kk:'theme',vv:{}}),sb.rpc('p_site_set',{kk:'texts',vv:{}}),sb.rpc('p_site_set',{kk:'logo',vv:{}})]);location.reload();};
