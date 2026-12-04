@@ -246,3 +246,10 @@ body.auth #mlogin{display:none!important}
 .rules li{margin-bottom:4px}
 @media(max-width:860px){.strows{grid-template-columns:1fr}}
 @media print{#xq,#xnav,.xbar,.xfoot,#xwm{display:none!important}body::after{content:'لا يمكن طباعة الاختبار';display:block;text-align:center;font-size:1.4rem;padding:40px}}
+
+/* ==== OVERLAY + FULLSCREEN ==== */
+#xov{position:fixed;inset:0;z-index:60;background:rgba(6,9,22,.995);display:none;place-items:center;text-align:center;padding:24px}
+#xov.on{display:grid}
+#xov .ovc{max-width:420px}
+#xov .ic{font-size:2rem;margin-bottom:8px}
+#xq:fullscreen{background:var(--bg);padding:18px;overflow:auto}
