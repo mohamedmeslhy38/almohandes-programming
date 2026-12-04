@@ -44,6 +44,8 @@
     if(!live())return;
     var eid=X2.eid,ans=X2.ans||{};
     clearInterval(X2.timer);X2.aid=null;X2.on=false;
+    try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+    try{var ov=document.getElementById('xov');if(ov)ov.remove();}catch(e){}
     try{
       var tok='';
       for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){try{tok=JSON.parse(localStorage.getItem(k)).access_token||'';}catch(e){}}}
@@ -67,4 +69,33 @@
       };
     }catch(e){}
   });
+
+  /* overlay + listeners only ever act inside a running exam, for a student */
+  function inExam(){return live()&&!!document.getElementById('xq')&&!!me&&!me.admin;}
+  function clearOverlay(){
+    var o=document.getElementById('xov');if(o)o.remove();
+    var q=document.getElementById('xq');if(q)q.style.visibility='';
+    var n=document.getElementById('xnav');if(n)n.style.visibility='';
+  }
+  window.x2hide=function(on){
+    if(on&&!inExam())on=false;
+    if(!on){var o=document.getElementById('xov');if(o)o.classList.remove('on');return;}
+    x2ov().classList.add('on');
+  };
+  var _xl=window.x2leave;
+  window.x2leave=function(){ if(!inExam()){clearOverlay();return;} return _xl.apply(this,arguments); };
+  function sweep(){
+    try{
+      if(X2&&X2.aid&&(!me||me.admin||!document.getElementById('xq'))){
+        clearInterval(X2.timer);X2.aid=null;X2.on=false;
+        try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+      }
+      if(!inExam())clearOverlay();
+    }catch(e){}
+  }
+  setInterval(sweep,500);
+  window.addEventListener('hashchange',function(){setTimeout(sweep,0);setTimeout(sweep,400);});
+  window.addEventListener('popstate',function(){setTimeout(sweep,0);});
+  window.addEventListener('focus',function(){setTimeout(sweep,0);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(sweep,0);});
 })();
