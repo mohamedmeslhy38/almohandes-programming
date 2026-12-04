@@ -129,3 +129,11 @@ async function bankAddSel(){
 }
 /* ===== LIGHT THEME FOR TEACHER ROUTES ===== */
 try{ const _r=window.route; if(typeof _r==='function'){ window.route=async function(){ const r=await _r.apply(this,arguments); try{ const a=location.hash.replace(/^#/,'').split('/').filter(Boolean); if(a[0]==='admin'||a[0]==='bank'||a[0]==='ex') document.body.classList.add('onlight'); }catch(e){} return r; }; } }catch(e){}
+/* ===== LIGHT THEME ENFORCER FOR TEACHER ROUTES ===== */
+(function(){
+  function wantLight(){ try{ const a=location.hash.replace(/^#/,'').split('/').filter(Boolean); return ['admin','bank','ex','me','exam'].indexOf(a[0])>-1; }catch(e){ return false; } }
+  function fix(){ try{ if(wantLight()){ if(!document.body.classList.contains('onlight')) document.body.classList.add('onlight'); } }catch(e){} }
+  try{ new MutationObserver(fix).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){}
+  addEventListener('hashchange',function(){ setTimeout(fix,0); setTimeout(fix,120); setTimeout(fix,600); });
+  setTimeout(fix,0); setTimeout(fix,300);
+})();
