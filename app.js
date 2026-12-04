@@ -337,4 +337,4 @@ async function adminSubs(){const [{data:ex},{data:us},{data:at},{data:qs}]=await
  const E=ex||[],U=us||[],A=at||[],Q=qs||[],nm=id=>esc((U.find(u=>u.id==id)||{}).full_name||'—'),et=id=>esc((E.find(x=>x.id==id)||{}).title);
  return subnav('subs')+`<div class="card"><h3>تسليمات الطلاب والتصحيح</h3><button class="btn sm" onclick="gradeAll()">🤖 صحّح كل التسليمات المعلّقة بالذكاء الاصطناعي</button> <span id="gall"></span><br><br>${A.map(a=>attemptCard(a,nm(a.student_id),et(a.exam_id),Q.filter(q=>q.exam_id==a.exam_id))).join('')||'<p style="color:var(--mut)">لا تسليمات بعد.</p>'}</div>`}
 
-window.__menu0=menu;window.menu=function(){window.__menu0();var l=document.getElementById('mlogin');if(l)l.style.display=me?'none':''};
+window.__menu0=menu;window.menu=function(){window.__menu0();document.body.classList.toggle('auth',!!me);var l=document.getElementById('mlogin');if(l)l.style.display=me?'none':''};
