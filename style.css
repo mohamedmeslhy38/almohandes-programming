@@ -135,3 +135,7 @@ body{overflow-x:hidden}
  .btn{padding:11px 20px}
  .teacher{padding:20px}
 }
+.openbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:16px 20px;border-radius:18px}
+.openbar.on{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.08)}
+.openbar.off{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.1)}
+.openbar .btn{margin:0}
