@@ -292,3 +292,14 @@ body:has(#xq) .nav a,body:has(#xq) .logo{color:#0d1020}
 .opt:has(input:checked){background:#f1ecff;border-color:#8B5CF6}
 .xq input:not([type=radio]),.xq textarea{width:100%;background:#fff;border:1px solid #dde1ea;border-radius:12px;padding:10px 12px;color:#0d1020;font:inherit}
 .xfoot{position:sticky;bottom:0;background:rgba(246,247,251,.96);border-top:1px solid #e6e8f0;padding:10px 0}
+
+html:has(#xq){background:#f6f7fb}
+body:has(.lightpage){background:#f6f7fb;color:#0d1020}
+body:has(.lightpage) #bg{display:none}
+body:has(.lightpage) .nav{background:#fff;border-bottom:1px solid #e6e8f0}
+body:has(.lightpage) .nav a,body:has(.lightpage) .logo{color:#0d1020}
+body:has(.lightpage) .card{background:#fff;border:1px solid #e6e8f0;color:#0d1020;box-shadow:0 2px 10px rgba(15,20,40,.05)}
+body:has(.lightpage) .card h3,body:has(.lightpage) h2{color:#0d1020}
+body:has(.lightpage) .mut,body:has(.lightpage) .hint,body:has(.lightpage) p{color:#5b6070}
+body:has(.lightpage) .q{background:#f7f8fb;border:1px solid #e3e6ee;border-radius:12px;padding:12px;margin-bottom:8px}
+body:has(.lightpage) a{color:#6d28d9}
