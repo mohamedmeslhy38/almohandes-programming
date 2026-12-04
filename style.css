@@ -236,3 +236,13 @@ body.auth #mlogin{display:none!important}
 #xq input,#xq textarea{-webkit-user-select:text;user-select:text}
 .xfoot{display:flex;gap:10px;align-items:center;margin:14px 0 6px}
 @media(max-width:860px){.excards{grid-template-columns:1fr}.attrow{align-items:flex-start}.xbar{top:56px}}
+
+/* ==== START CARD + PRINT ==== */
+.startc{max-width:620px;margin:26px auto}
+.strows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.strows>div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:.9rem}
+.rules{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0 12px;font-size:.92rem}
+.rules ul{margin:6px 0 0;padding-inline-start:18px}
+.rules li{margin-bottom:4px}
+@media(max-width:860px){.strows{grid-template-columns:1fr}}
+@media print{#xq,#xnav,.xbar,.xfoot,#xwm{display:none!important}body::after{content:'لا يمكن طباعة الاختبار';display:block;text-align:center;font-size:1.4rem;padding:40px}}
