@@ -318,3 +318,6 @@ body.onlight .nav a,body.onlight .logo,body.onlight nav a{color:#0d1020}
 
 body.onlight footer,body.onlight footer *{color:#4b5163 !important}
 body.onlight footer a{color:#4b5163 !important;text-decoration:none}
+
+body.onlight .btn.ghost{color:#1a1330!important;background:#fff!important;border-color:#d8dbe8!important}
+body.onlight .btn.ghost:hover{background:#f2f3fa!important}
