@@ -9,7 +9,7 @@ const ADMIN_USER='mohamedmeslhy38';
 const mail=u=>u.toLowerCase()==ADMIN_USER?ADMIN_USER+'@almohandes.app':u.toLowerCase()+'@prog.almohandes.app';
 async function loadMe(){const {data:{session}}=await sb.auth.getSession();if(!session){me=null;return}
  const {data}=await sb.from('p_profiles').select('*').eq('id',session.user.id).maybeSingle();me=data?{id:data.id,user:data.username,name:data.full_name||data.username,admin:data.role=='admin',grade:data.grade||null,approved:!!data.approved}:null}
-function menu(){$('#menu').innerHTML=`<a href="#/">الرئيسية</a>`+(me?`<a href="#/exams">الاختبارات</a>${me.admin?'<a href="#/admin">لوحة التحكم</a>':'<a href="#/files">الملفات</a><a href="#/me">نتائجي</a>'}<span class="who">${esc(me.name)}</span><button onclick="out()">خروج</button>`:`<a href="#/login">دخول</a><a class="btn" style="padding:6px 18px" href="#/register">سجّل مجاناً</a>`)+`<button class="tg" onclick="toggleTheme()" title="الوضع الليلي / النهاري">◐</button>`}
+function menu(){$('#menu').innerHTML=`<a href="#/">الرئيسية</a>`+(me?`<a href="#/exams">الاختبارات</a>${me.admin?'<a href="#/admin">لوحة التحكم</a>':'<a href="#/files">الملفات</a><a href="#/ai">🤖 المساعد</a><a href="#/me">نتائجي</a>'}<span class="who">${esc(me.name)}</span><button onclick="out()">خروج</button>`:`<a href="#/login">دخول</a><a class="btn" style="padding:6px 18px" href="#/register">سجّل مجاناً</a>`)+`<button class="tg" onclick="toggleTheme()" title="الوضع الليلي / النهاري">◐</button>`}
 function toggleTheme(){const l=document.documentElement.dataset.theme!='light';document.documentElement.dataset.theme=l?'light':'dark';localStorage.th=l?'light':'dark'}
 document.documentElement.dataset.theme=localStorage.th||'dark';
 const GR={g1:'الصف الأول الثانوي',bac:'الصف الثاني بكالوريا',all:'كل الصفوف'};
@@ -53,7 +53,7 @@ async '/exam'(p){if(!me)return need();if(!me.admin&&!me.approved)return pend();c
  const [{data:e},{data:qs},{data:a}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('*').eq('exam_id',id).order('pos').order('id'),sb.from('p_attempts').select('*').eq('exam_id',id).eq('student_id',me.id).maybeSingle()]);
  if(!e)return '<p>الاختبار غير موجود</p>';
  if(!a&&!okG(e))return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><p>هذا الاختبار لصف آخر (${GR[e.grade]}).</p><br><a class="btn" href="#/exams">رجوع</a></div>`;
- if(a)return `<div class="box card" style="max-width:640px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="color:var(--mut)">تم تسليم اختبارك.</p>${resBox(a)}${fbBox(a,qs||[])}<br><a class="btn" href="#/exams">رجوع</a></div>`;
+ if(a)return `<div class="box card" style="max-width:640px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="color:var(--mut)">تم تسليم اختبارك.</p>${resBox(a)}${fbBox(a,qs||[])}${revBox(a,qs||[])}<br><a class="btn" href="#/exams">رجوع</a></div>`;
  if(me.admin)return `<div class="card" style="margin:40px auto;max-width:560px;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات. أدِر الأسئلة من لوحة التحكم.</p><br><a class="btn" href="#/admin/exam/${id}">إدارة الأسئلة</a></div>`;
  const stt=xst(e);if(stt!='open')return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="font-size:1.2rem">${stt=='soon'?'⏳ لم يبدأ الاختبار بعد':'⛔ انتهى وقت الاختبار'}</p>${xbadge(e)}<br><br><a class="btn" href="#/exams">رجوع</a></div>`;
  const secs=Math.max(5,Math.min(e.duration_min*60,e.closes_at?Math.floor((+new Date(e.closes_at)-Date.now())/1000):1e9));
@@ -63,6 +63,12 @@ async '/exam'(p){if(!me)return need();if(!me.admin&&!me.approved)return pend();c
  <button class="btn" id="sbm" onclick="submitExam(${id})">تسليم الاختبار</button> <span id="res"></span>`},
 async '/me'(){if(!me)return need();if(!me.admin&&!me.approved)return pend();const [{data:at},{data:ex}]=await Promise.all([sb.from('p_attempts').select('*').eq('student_id',me.id).order('submitted_at',{ascending:false}),sb.from('p_exams').select('id,title')]);
  return `<h2 class="sec" style="margin-top:30px">أهلاً ${esc(me.name)}</h2><div class="card"><h3>نتائجي</h3>${(at||[]).map(a=>`<div class="q"><b>${esc((ex.find(e=>e.id==a.exam_id)||{}).title)}</b>${resBox(a)}<a href="#/exam/${a.exam_id}" style="color:var(--gold)">عرض التفاصيل والملاحظات ←</a></div>`).join('')||'<p style="color:var(--mut)">لم تؤدِّ أي اختبار بعد.</p>'}</div>`},
+async '/ai'(){if(!me)return need();if(!me.admin&&!me.approved)return pend();
+ if(!AIH.length)AIH.push({role:'assistant',content:'أهلاً '+me.name+' 👋 أنا مساعد المنصة. اسألني في أي حاجة في البرمجة أو المنهج، وأجاوبك بالعربي.'});
+ return `<div class="phead"><h2 class="sec" style="margin:30px 0 0;text-align:right">🤖 مساعد المنصة</h2><span class="tag" id="aiu">${localStorage.aiu?'استخدمت اليوم: '+localStorage.aiu:''}</span></div>
+ <div class="card" style="margin-top:16px"><div id="aichat" style="max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px">${AIH.map(m=>`<div class="aibub ${m.role=='user'?'me':''}">${esc(m.content).replace(/\n/g,'<br>')}</div>`).join('')}</div>
+ <div class="row" style="margin-top:12px;align-items:end"><div style="flex:1"><input id="aiq" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key=='Enter'){event.preventDefault();sendAI()}"></div><div><button class="btn" onclick="sendAI()">إرسال</button></div></div>
+ <p class="hint" style="margin-top:8px">المساعد مجاني بالكامل. لو وصلت للحد اليومي استنى بكرة.</p><div id="aierr"></div></div>`},
 async '/admin'(p){if(!me||!me.admin)return need();
  if(p[0]=='exam')return adminExam(+p[1]);
  if(p[0]=='files')return adminFiles();
@@ -71,10 +77,37 @@ async '/admin'(p){if(!me||!me.admin)return need();
  const day=new Intl.DateTimeFormat('en-CA',{timeZone:CAIRO}).format(new Date());const [{count:vAll},{count:vToday},{data:ex},{data:us},{data:at},{data:qs},{data:fl}]=await Promise.all([sb.from('p_visits').select('*',{count:'exact',head:true}),sb.from('p_visits').select('*',{count:'exact',head:true}).eq('day',day),sb.from('p_exams').select('*').order('id',{ascending:false}),sb.from('p_profiles').select('id,approved').eq('role','student'),sb.from('p_attempts').select('id'),sb.from('p_questions').select('exam_id'),sb.from('p_files').select('id')]);
  const E=ex||[],Q=qs||[];
  const pn=(us||[]).filter(u=>!u.approved).length;return subnav('',pn)+`<div class="card openbar ${OPEN?'on':'off'}"><div><b>${OPEN?'✅ المنصة مفتوحة للطلبة':'⛔ المنصة مغلقة'}</b><div class="hint">${OPEN?'الطلبة يقدروا يدخلوا الاختبارات والملفات.':'الطلبة بيشوفوا رسالة إن المنصة مغلقة، وانت لسه تقدر تدخل وتظبط كل حاجة.'}</div></div><button class="btn ${OPEN?'ghost':''}" onclick="toggleOpen()">${OPEN?'⛔ اقفل المنصة':'✅ افتح المنصة'}</button></div>`+(pn?`<a class="alertbox" href="#/admin/students">🔔 ${pn} طلب تسجيل جديد بانتظار موافقتك ←</a>`:'')+`<div class="stats"><div><b>${vAll??0}</b>إجمالي الزوار</div><div><b>${vToday??0}</b>زوار اليوم</div><div><b>${(us||[]).length}</b>طالب مسجّل</div><div><b>${(us||[]).length-pn}</b>طالب مفعّل</div><div><b>${pn}</b>بانتظار الموافقة</div></div><div class="stats"><div><b>${E.length}</b>اختبار</div><div><b>${Q.length}</b>سؤال</div><div><b>${(at||[]).length}</b>تسليم</div><div><b>${(fl||[]).length}</b>ملف</div></div>
+ <div class="card" style="margin-top:20px" id="aicard"><span class="pulse">تحميل إعدادات المساعد...</span></div>
  <form class="card" style="margin-top:20px" onsubmit="addExam(this);return false"><h3>➕ اختبار جديد</h3><div id="ae"></div><div class="row"><div><label>العنوان</label><input name="t" required></div><div><label>الصف</label><select name="g">${gopts('g1',true)}</select></div><div><label>المدة (دقيقة)</label><input name="d" type="number" min="1" value="30" required></div></div><label>وصف</label><input name="ds"><div class="row"><div><label>وقت الفتح (القاهرة، اختياري)</label><input name="o" type="datetime-local"></div><div><label>وقت الإغلاق (اختياري)</label><input name="c" type="datetime-local"></div></div><button class="btn">إنشاء ثم إضافة الأسئلة</button></form>
  <div class="card" style="margin-top:20px"><h3>الاختبارات</h3><table>${E.map(x=>`<tr><td>${esc(x.title)}<br><span class="tag">${GR[x.grade||'all']}</span> ${xbadge(x)}</td><td>${Q.filter(q=>q.exam_id==x.id).length} سؤال</td><td><a class="btn ghost sm" href="#/admin/exam/${x.id}">إدارة</a> <button class="btn ghost sm" onclick="delExam(${x.id})">حذف</button></td></tr>`).join('')||'<tr><td>لا توجد اختبارات</td></tr>'}</table></div>`}
 };
 
+let AIH=[];
+async function askAI(msgs,mode){const {data,error}=await sb.functions.invoke('ai-chat',{body:{messages:msgs,mode}});
+ if(error){let m='تعذر الاتصال بالمساعد';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){if(error.message)m=error.message}throw new Error(m)}
+ if(!data||data.error)throw new Error((data&&data.error)||'رد غير مفهوم');return data}
+let WQ=[];
+function revBox(a,qs){const ans=a.answers||{};const items=qs.filter(q=>ans[q.id]!==''&&ans[q.id]!=null).map(q=>({q,v:ans[q.id]}));
+ if(!items.length)return '';WQ=items;
+ return `<div style="text-align:right;margin-top:18px"><h3>🎯 راجع غلطك مع المساعد</h3><p class="hint">لو إجابتك غلط، المساعد يشرحلك ليه وازاي توصل للإجابة الصح.</p>${items.map((x,i)=>`<div class="q"><b>${esc(x.q.body)}</b><div style="color:var(--mut);margin:6px 0">إجابتك: ${esc(x.q.type=='mcq'?((x.q.options||[])[+x.v]||x.v):x.v)}</div><button class="btn ghost sm" onclick="explainWrong(${i},this)">🤖 اشرحلي غلطي</button><div class="aix" style="margin-top:8px"></div></div>`).join('')}</div>`}
+async function explainWrong(i,btn){const x=WQ[i];if(!x)return;const box=btn.parentElement.querySelector('.aix');btn.disabled=true;box.innerHTML='<span class="pulse">المساعد بيكتب الشرح...</span>';
+ const opts=x.q.type=='mcq'?'الاختيارات: '+(x.q.options||[]).map((o,j)=>`${j+1}) ${o}`).join(' | '):'';
+ try{const d=await askAI([{role:'system',content:'انت مساعد تعليمي مصري ودود لمادة البرمجة. لو إجابة الطالب غلط اشرحله بالعربي البسيط ليه غلط، والإجابة الصح إيه وليه، في أقل من 120 كلمة. لو إجابته صح طمنه وأكد السبب في سطرين.'},{role:'user',content:`السؤال: ${x.q.body}\n${opts}\nإجابة الطالب: ${x.q.type=='mcq'?((x.q.options||[])[+x.v]||x.v):x.v}`}],'explain');
+  box.innerHTML='<div class="aibub">'+esc(d.answer).replace(/\n/g,'<br>')+'</div>';btn.textContent='✓ تم الشرح';if(d.used!=null)localStorage.aiu=d.used}
+ catch(e){box.innerHTML='<span class="bad">'+esc(e.message)+'</span>';btn.disabled=false}}
+let AIBUSY=false;
+async function sendAI(){if(AIBUSY)return;const i=$('#aiq'),q=(i&&i.value||'').trim();if(!q)return;AIBUSY=true;const box=$('#aichat'),er=$('#aierr');i.value='';
+ AIH.push({role:'user',content:q});box.insertAdjacentHTML('beforeend','<div class="aibub me">'+esc(q)+'</div><div class="aibub" id="aiw"><span class="pulse">بيكتب...</span></div>');box.scrollTop=box.scrollHeight;if(er)er.innerHTML='';
+ try{const d=await askAI([{role:'system',content:'انت مساعد تعليمي مصري ودود لمادة البرمجة لطلاب ثانوي. رد بالعربي البسيط، بخطوات قصيرة، وبأمثلة كود لما يلزم. خليك مختصر (أقل من 200 كلمة). لو السؤال بعيد عن البرمجة أو المنهج اعتذر بلطف ووجّهه لسؤال في المنهج.'},...AIH.slice(-10)],'chat');
+  AIH.push({role:'assistant',content:d.answer});const w=$('#aiw');if(w)w.outerHTML='<div class="aibub">'+esc(d.answer).replace(/\n/g,'<br>')+'</div>';
+  if(d.used!=null){localStorage.aiu=d.used;const u=$('#aiu');if(u)u.textContent='استخدمت اليوم: '+d.used+' من '+d.cap}}
+ catch(e){const w=$('#aiw');if(w)w.outerHTML='';if(er)er.innerHTML='<div class="msg">'+esc(e.message)+'</div>'}
+ AIBUSY=false;if(box)box.scrollTop=box.scrollHeight}
+async function fillAI(){const c=$('#aicard');if(!c)return;try{const [{data:cfg},{data:st}]=await Promise.all([sb.rpc('p_ai_get'),sb.rpc('p_ai_stats')]);const v=cfg||{on:true,cap:20};
+ c.innerHTML=`<h3>🤖 مساعد الطلبة بالذكاء الاصطناعي</h3><p class="hint">الطالب يسأل المساعد في المنهج، ويطلب شرح غلطه بعد الاختبار. المفتاح محفوظ في السيرفر ومش بيوصل للمتصفح، والرسائل محسوبة لكل طالب.</p>
+ <div class="row" style="align-items:end;margin-top:10px"><div><label>الحالة</label><b class="${v.on?'good':'bad'}">${v.on?'✅ شغّال':'⛔ متوقف'}</b></div><div><label>حد الرسائل اليومي للطالب</label><input id="aicap" type="number" min="1" max="200" value="${v.cap||20}"></div><div><button class="btn sm" onclick="saveAI(${v.on?'false':'true'})">${v.on?'⛔ وقّف المساعد':'✅ شغّل المساعد'}</button> <button class="btn ghost sm" onclick="saveAI(${v.on?'true':'false'})">حفظ الحد</button></div></div>
+ <p class="hint" style="margin-top:10px">استخدام اليوم: <b>${(st&&st.today)||0}</b> رسالة · الإجمالي: <b>${(st&&st.total)||0}</b> · طلبة استخدموه: <b>${(st&&st.students)||0}</b></p>`}catch(e){c.innerHTML='<h3>🤖 مساعد الطلبة</h3><p class="bad">'+esc(e.message)+'</p>'}}
+async function saveAI(on){const cap=+((($('#aicap')||{}).value)||20);const {error}=await sb.rpc('p_ai_set',{on_:on,cap_:cap});if(error){alert(error.message);return}fillAI()}
 function resBox(a){const t=total(a);return `<p>الأسئلة الموضوعية: <b class="good">${fmt(a.auto_score)}</b>${a.manual_score==null?` <span class="tag">المقالي بانتظار تصحيح المدرّس</span>`:` · المقالي: <b class="good">${fmt(a.manual_score)}</b>`}</p>${t!=null?`<h3>النتيجة النهائية: <span class="gold">${fmt(t)} / ${fmt(a.max_score)}</span></h3>`:`<p style="color:var(--mut)">الحد الأقصى: ${fmt(a.max_score)}</p>`}`}
 function inp(q){const n='q'+q.id;
  if(q.type=='mcq')return (q.options||[]).map((o,j)=>`<label class="opt"><input type="radio" name="${n}" value="${j}">${esc(o)}</label>`).join('');
@@ -209,7 +242,7 @@ async function login(f){const d=Object.fromEntries(new FormData(f));
  if(error){$('#e').innerHTML='<div class="msg">بيانات غير صحيحة</div>';return false}
  await loadMe();if(!me){await sb.auth.signOut();$('#e').innerHTML='<div class="msg">هذا الحساب غير مسجّل في هذه المنصة</div>';return false}
  location.hash=me.admin?'#/admin':'#/exams';route();return false}
-async function route(){clearInterval(timer);const p=location.hash.replace(/^#/,'')||'/';const a=p.split('/').filter(Boolean);const h=R['/'+(a[0]||'')]||R['/'];menu();if(!OPEN&&!(me&&me.admin)){app.innerHTML=closedPage();return}const _m=document.querySelector('link[rel=manifest]');if(_m)_m.href=(me&&me.admin&&p.startsWith('/admin'))?'admin-manifest.webmanifest':'manifest.json';app.innerHTML=await h(a.slice(1));window.scrollTo(0,0);fx()}
+async function route(){clearInterval(timer);const p=location.hash.replace(/^#/,'')||'/';const a=p.split('/').filter(Boolean);const h=R['/'+(a[0]||'')]||R['/'];menu();if(!OPEN&&!(me&&me.admin)){app.innerHTML=closedPage();return}const _m=document.querySelector('link[rel=manifest]');if(_m)_m.href=(me&&me.admin&&p.startsWith('/admin'))?'admin-manifest.webmanifest':'manifest.json';app.innerHTML=await h(a.slice(1));window.scrollTo(0,0);fx();if(a[0]=='admin'&&!a[1])fillAI()}
 addEventListener('hashchange',route);
 (async()=>{await loadMe();try{const {data:st}=await sb.rpc('p_status');OPEN=!(st&&st.open===false)}catch(e){}try{let v=localStorage.vid;if(!v){v=localStorage.vid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())}sb.rpc('p_visit',{v}).then(()=>{})}catch(e){}route()})();
 
