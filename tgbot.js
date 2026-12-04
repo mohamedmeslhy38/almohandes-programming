@@ -49,10 +49,8 @@
   window.tgSetup=async function(){
     var i=document.getElementById('tgtok'),m=document.getElementById('tgmsg');if(!i||!i.value.trim())return;
     m.textContent='جاري التشغيل...';
-    var k=await sb.functions.invoke('ai9',{body:{mode:'setkey',name:'tgbot',value:i.value.trim()}});
-    i.value='';
-    if(k.error||(k.data&&k.data.error)){m.textContent='تعذر حفظ التوكن';return;}
-    var r=await sb.functions.invoke('tgbot',{body:{mode:'setup'}});
+    var tv=i.value.trim();i.value='';
+    var r=await sb.functions.invoke('tgbot',{body:{mode:'setup',token:tv}});
     if(r.error||!r.data||!r.data.ok){m.textContent=(r.data&&r.data.error)||'تعذر تشغيل البوت، اتأكد من التوكن';return;}
     m.textContent='تم تشغيل البوت ✅ @'+r.data.username;toast('تم تشغيل البوت');
   };
