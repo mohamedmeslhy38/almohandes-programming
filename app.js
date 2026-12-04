@@ -92,7 +92,6 @@ async '/ai'(){if(!me)return need();if(!me.admin&&!me.approved)return pend();
  <div class="card" style="margin-top:16px"><div id="aichat" style="max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px">${AIH.map(m=>`<div class="aibub ${m.role=='user'?'me':''}">${esc(m.content).replace(/\n/g,'<br>')}</div>`).join('')}</div>
  <div class="row" style="margin-top:12px;align-items:end"><div style="flex:1"><input id="aiq" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key=='Enter'){event.preventDefault();sendAI()}"></div><div><button class="btn" onclick="sendAI()">إرسال</button></div></div>
  <p class="hint" style="margin-top:8px">المساعد مجاني بالكامل. لو وصلت للحد اليومي استنى بكرة.</p><div id="aierr"></div></div>`},
-function openNew(){const d=document.getElementById('adv');if(d)d.open=true;const f=document.getElementById('newexam');if(f)setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'center'}),60)}
 async '/admin'(p){if(!me||!me.admin)return need();
  if(p[0]=='exam')return adminExam(+p[1]);
  if(p[0]=='files')return adminFiles();
@@ -122,6 +121,8 @@ async '/admin'(p){if(!me||!me.admin)return need();
  '<form class="card" style="margin-top:12px" id="newexam" onsubmit="addExam(this);return false"><h3>➕ اختبار جديد</h3><div id="ae"></div><div class="row"><div><label>العنوان</label><input name="t" required></div><div><label>الصف</label><select name="g">'+gopts('g1',true)+'</select></div><div><label>المدة (دقيقة)</label><input name="d" type="number" min="1" value="30" required></div></div><label>وصف</label><input name="ds"><div class="row"><div><label>وقت الفتح (القاهرة، اختياري)</label><input name="o" type="datetime-local"></div><div><label>وقت الإغلاق (اختياري)</label><input name="c" type="datetime-local"></div></div><button class="btn">إنشاء ثم إضافة الأسئلة</button></form>'+
  '</div></details>'}
 };
+
+window.openNew(){const d=document.getElementById('adv');if(d)d.open=true;const f=document.getElementById('newexam');if(f)setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'center'}),60)}
 
 let AIH=[];
 async function askAI(msgs,mode){const {data,error}=await sb.functions.invoke('ai9',{body:{messages:msgs,mode}});
