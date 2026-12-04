@@ -137,3 +137,66 @@ try{ const _r=window.route; if(typeof _r==='function'){ window.route=async funct
   addEventListener('hashchange',function(){ setTimeout(fix,0); setTimeout(fix,120); setTimeout(fix,600); });
   setTimeout(fix,0); setTimeout(fix,300);
 })();
+
+/* ===== RANDOM EXAM GENERATOR ===== */
+function bankGenOpen(){
+  let grades={}; try{ grades=(typeof GR!=='undefined'&&GR)?GR:{}; }catch(e){ grades={}; }
+  const gopts=Object.keys(grades).map(function(k){return '<option value="'+k+'">'+esc(grades[k])+'</option>';}).join('')||'<option value="all">كل الصفوف</option>';
+  let el=document.getElementById('genModal');
+  if(!el){ el=document.createElement('div'); el.id='genModal'; document.body.appendChild(el); }
+  el.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(6,8,20,.72);display:flex;align-items:flex-end;justify-content:center');
+  el.innerHTML='<div class="card" style="width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px">'
+   +'<div class="row" style="justify-content:space-between;align-items:center"><b>🎲 توليد امتحان عشوائي من البنك</b><button class="btn ghost sm" onclick="bankGenClose()">إغلاق</button></div>'
+   +'<label class="mut" style="display:block;margin-top:12px">عنوان الاختبار</label><input class="searc" id="gnTitle" style="width:100%;margin:6px 0 10px" placeholder="مثال: اختبار الوحدة الأولى">'
+   +'<div class="row" style="gap:8px;flex-wrap:wrap">'
+   +'<div style="flex:1;min-width:130px"><label class="mut">الصف</label><select class="searc" id="gnGrade" style="width:100%">'+gopts+'</select></div>'
+   +'<div style="flex:1;min-width:110px"><label class="mut">المدة (دقيقة)</label><input class="searc" id="gnDur" type="number" min="5" value="30" style="width:100%"></div>'
+   +'<div style="flex:1;min-width:110px"><label class="mut">عدد الأسئلة</label><input class="searc" id="gnN" type="number" min="1" value="10" style="width:100%"></div>'
+   +'</div>'
+   +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">'
+   +'<div style="flex:1;min-width:130px"><label class="mut">المادة (اختياري)</label><input class="searc" id="gnSub" style="width:100%" placeholder="أي مادة"></div>'
+   +'<div style="flex:1;min-width:130px"><label class="mut">الصعوبة</label><select class="searc" id="gnDiff" style="width:100%"><option value="">مختلطة</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select></div>'
+   +'</div>'
+   +'<div class="row" style="gap:8px;margin-top:14px;align-items:center"><button class="btn" onclick="bankGenGo()">🎲 توليد الاختبار</button><span class="mut" id="gnMsg"></span></div>'
+   +'</div>';
+}
+function bankGenClose(){ const el=document.getElementById('genModal'); if(el)el.remove(); }
+async function bankGenGo(){
+  const msg=document.getElementById('gnMsg');
+  const title=(document.getElementById('gnTitle').value||'').trim();
+  const grade=document.getElementById('gnGrade').value;
+  const dur=Number(document.getElementById('gnDur').value)||30;
+  const n=Math.max(1,Number(document.getElementById('gnN').value)||10);
+  const sub=(document.getElementById('gnSub').value||'').trim();
+  const diff=document.getElementById('gnDiff').value;
+  if(!title){ if(msg)msg.textContent='اكتب عنوان الاختبار'; return; }
+  let q=sb.from('p_bank').select('*').limit(500);
+  if(sub)q=q.ilike('subject','%'+sub+'%');
+  if(diff)q=q.eq('difficulty',diff);
+  const {data,error}=await q;
+  if(error){ if(msg)msg.textContent='تعذر قراءة البنك'; return; }
+  const pool=(data||[]).slice();
+  if(!pool.length){ if(msg)msg.textContent='مفيش أسئلة في البنك بالفلتر ده'; return; }
+  if(pool.length<n){ if(msg)msg.textContent='البنك فيه '+pool.length+' سؤال بس بالفلتر ده'; return; }
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  const picked=pool.slice(0,n);
+  if(msg)msg.textContent='جاري التوليد…';
+  const ins=await sb.from('p_exams').insert({title:title,grade:grade,duration_min:dur}).select().single();
+  if(ins.error){ if(msg)msg.textContent='تعذر إنشاء الاختبار: '+ins.error.message; return; }
+  const eid=ins.data.id;
+  const list=picked.map(function(r){
+    const q2={type:r.type,body:r.body,points:Number(r.points)||1,answer:'',rubric:r.rubric||''};
+    if(r.type==='mcq'){ q2.options=Array.isArray(r.options)?r.options:[]; const a=String(r.answer==null?'':r.answer).trim();
+      let idx=-1; if(/^\d+$/.test(a))idx=Number(a)-1; else idx=q2.options.findIndex(function(o){return String(o).trim()===a});
+      q2.answer=idx; }
+    else if(r.type==='tf'){ const a=String(r.answer||'').trim(); q2.answer=/^(صح|true|1)$/i.test(a)?'true':'false'; }
+    else { q2.rubric=r.rubric||r.answer||''; }
+    return q2; });
+  const bad=list.filter(function(x){return x.type==='mcq'&&(x.answer<0||x.answer>=x.options.length)});
+  if(bad.length){ await sb.from('p_exams').delete().eq('id',eid); if(msg)msg.textContent='فيه سؤال اختيار من متعدد من غير إجابة صحيحة واضحة'; return; }
+  const er=await saveQs(eid,list);
+  if(er){ if(msg)msg.textContent='تعذر إضافة الأسئلة: '+(er.message||''); return; }
+  bankGenClose(); toast('تم توليد اختبار فيه '+list.length+' سؤال'); location.hash='#/ex/'+eid; route();
+}
+
+try{ const _bankR=R['/bank']; R['/bank']=async function(){ const h=await _bankR.apply(this,arguments); try{ return String(h).replace('>رجوع للوحة</a>','>رجوع للوحة</a><button class="btn sm" onclick="bankGenOpen()">🎲 توليد امتحان عشوائي</button>'); }catch(e){ return h; } }; }catch(e){}
