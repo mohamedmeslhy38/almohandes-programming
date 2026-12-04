@@ -11,7 +11,7 @@ async function loadMe(){const {data:{session}}=await sb.auth.getSession();if(!se
  const {data}=await sb.from('p_profiles').select('*').eq('id',session.user.id).maybeSingle();me=data?{id:data.id,user:data.username,name:data.full_name||data.username,admin:data.role=='admin',grade:data.grade||null,approved:!!data.approved}:null}
 function navItems(){
  const admin=me&&me.admin;
- if(!me)return{main:[{h:'#/',t:'الرئيسية',e:'🏠'},{h:'#/login',t:'دخول',e:'🔑'},{h:'#/register',t:'حساب جديد',e:'✨'}],more:[]};
+ if(!me)return{main:[{h:'#/',t:'الرئيسية',e:'🏠'},{h:'#/exams',t:'الاختبارات',e:'📝'}],more:[]};
  return{main:[{h:'#/',t:'الرئيسية',e:'🏠'},{h:'#/exams',t:'الاختبارات',e:'📝'},admin?{h:'#/admin',t:'لوحة التحكم',e:'📊'}:{h:'#/me',t:'نتائجي',e:'📊'},{h:'#/ai',t:'المساعد',e:'🤖'}],
   more:[{h:'#/files',t:'الملفات',e:'📁'}].concat(admin?[{h:'#/me',t:'نتائجي',e:'📊'}]:[])};
 }
