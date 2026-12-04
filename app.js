@@ -191,7 +191,7 @@ function drawPV(){$('#pv').innerHTML=PV.map((q,i)=>`<div class="pv"><div class="
  ${q.type=='short'?`<label>الإجابات المقبولة (|)</label><input value="${esc(q.answer)}" onchange="PV[${i}].answer=this.value">`:''}
  ${!AUTO.includes(q.type)?`<label>الإجابة النموذجية (يستخدمها الذكاء الاصطناعي في التصحيح)</label><textarea rows="3" onchange="PV[${i}].rubric=this.value">${esc(q.rubric||'')}</textarea>`:''}
  <button class="btn ghost" style="padding:3px 14px" onclick="PV.splice(${i},1);drawPV()">إزالة</button></div>`).join('')+(PV.length?`<button class="btn" onclick="savePV()">حفظ كل الأسئلة في الاختبار</button>`:'')}
-function pvMissing(q){const m=[];if(!String(q.body||'').trim())m.push('نص السؤال');if(q.type=='mcq'&&(q.options||[]).length<2)m.push('الاختيارات');const a=String(q.answer==null?'':q.answer).trim();if(q.type=='mcq'&&!a)m.push('الإجابة الصحيحة');if((q.type=='tf'||q.type=='short')&&!a)m.push('الإجابة');return m}
+function pvMissing(q){const m=[];if(!String(q.body||'').trim())m.push('نص السؤال');if(q.type=='mcq'&&(q.options||[]).length<2)m.push('الاختيارات');const a=String(q.answer==null?'':q.answer).trim();if(q.type=='mcq'&&!a)m.push('الإجابة الصحيحة');if((q.type=='tf'||q.type=='short')&&q.answer==='')m.push('الإجابة');return m}
 async function savePV(){const id=+location.hash.split('/').pop();
  const bad=PV.map((q,i)=>({i,m:pvMissing(q)})).filter(x=>x.m.length);
  const box=document.querySelector('#pvmsg');
