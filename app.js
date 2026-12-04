@@ -144,12 +144,30 @@ const EXP='You are reading an exam page (Arabic and/or English). Extract EVERY q
 function normQ(q){let type=['mcq','tf','short','essay','code'].includes(q.type)?q.type:'essay';let opts=(Array.isArray(q.options)?q.options:[]).map(o=>String(o).replace(/^\s*(?:\(?[A-Da-dأ-د]\s*[.)\-:]\s*)/,'').trim()).filter(Boolean);
  if(type=='mcq'&&opts.length<2)type='essay';let ans='';if(type=='mcq'){const n=parseInt(q.answer);ans=Number.isInteger(n)&&n>=0&&n<opts.length?n:''}else if(type=='tf'){ans=q.answer===true||String(q.answer)=='true'?'true':q.answer===false||String(q.answer)=='false'?'false':''}else if(type=='short')ans=q.answer==null?'':String(q.answer);
  return {type,body:String(q.body||'').trim(),options:opts,points:1,answer:ans,rubric:AUTO.includes(type)?'':String(q.model_answer||'')}}
-async function shrink(f){const bm=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
-async function ocr(){const files=[...$('#img').files],st=$('#ost');if(!files.length){st.textContent='اختر صورة أولاً';return}PV=[];$('#pv').innerHTML='';
- try{for(const [i,f] of files.entries()){const url=await shrink(f);const t=await ai([{type:'text',text:EXP},{type:'image_url',image_url:{url}}],VM,s=>st.innerHTML=`<span class="pulse">صورة ${i+1}/${files.length}: ${s}</span>`);
-   const j=parseJ(t);PV.push(...(j.questions||j).map(normQ).filter(q=>q.body))}
-  st.textContent=PV.length?`✓ تم استخراج ${PV.length} سؤال. راجعها وحدد الإجابة الصحيحة ثم احفظ.`:'لم أجد أسئلة في الصورة. جرّب صورة أوضح.';drawPV()}
- catch(e){st.innerHTML='<div class="msg">تعذر قراءة الصورة بالذكاء الاصطناعي: '+esc(e.message||e)+'<br>الصور مش بتضيع — تقدر تحاول تاني، أو تستخدم القراءة المجانية بالمتصفح، أو تدخل الأسئلة يدوياً من تبويب "يدوياً".</div> <button class="btn ghost" style="padding:4px 14px" onclick="ocr()">🔄 حاول تاني</button> <button class="btn ghost" style="padding:4px 14px" onclick="ocrFallback()">📷 قراءة بالمتصفح (بدون ذكاء اصطناعي)</button> <button class="btn ghost" style="padding:4px 14px" onclick="tab(1)">✍️ أدخل يدوياً</button>'}}
+async function shrink(f){const bm=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+async function ocrOne(f){const url=await shrink(f);
+ const {data,error}=await sb.functions.invoke('ai-chat',{body:{mode:'ocr',image:url}});
+ if(error){let m='تعذر الاتصال بالسيرفر';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){if(error.message)m=error.message}throw new Error(m)}
+ if(!data||data.error)throw new Error((data&&data.error)||'رد غير مفهوم');
+ return data}
+async function ocr(){const files=[...($('#img').files||[])],st=$('#ost');if(!files.length){st.textContent='اختار صورة الأول';return}
+ PV=[];$('#pv').innerHTML='';const msg=document.querySelector('#pvmsg');if(msg)msg.innerHTML='';
+ st.innerHTML=files.map((f,i)=>`<div class="hint" id="pgr${i}">صفحة ${i+1}: في الانتظار...</div>`).join('')+'<div class="hint" id="pgsum"></div>';
+ let done=0,fail=0;const t0=Date.now();
+ await Promise.all(files.map(async(f,i)=>{const el=document.getElementById('pgr'+i);
+  try{if(el)el.innerHTML='<span class="pulse">صفحة '+(i+1)+': بيقرا الصفحة...</span>';
+   const d=await ocrOne(f);const j=parseJ(d.text);const qs=(j.questions||j).map(normQ).filter(q=>q.body);
+   PV.push(...qs);done++;
+   if(el)el.innerHTML='✓ صفحة '+(i+1)+': '+qs.length+' سؤال'+(d.ms?' · '+Math.round(d.ms/1000)+' ث':'');
+  }catch(e){fail++;if(el)el.innerHTML='<span class="bad">✗ صفحة '+(i+1)+': '+esc(e.message||e)+'</span>'}
+  const s2=document.getElementById('pgsum');
+  if(s2)s2.innerHTML='خلص '+done+' من '+files.length+' صفحة'+(fail?' · فشل '+fail:'')+' · '+(Math.round((Date.now()-t0)/1000))+' ث';
+  drawPV()}));
+ const s3=document.getElementById('pgsum');
+ if(s3)s3.innerHTML='خلص '+done+' من '+files.length+' صفحة'+(fail?' · فشل '+fail:'')+' · '+(Math.round((Date.now()-t0)/1000))+' ث';
+ if(!PV.length){st.innerHTML='<div class="msg">مقدرتش أقرا أسئلة من الصور دي. جرّب صورة أوضح أو أقرب للورقة، أو استخدم قراءة المتصفح، أو أدخل يدوياً.</div><button class="btn ghost" style="padding:4px 14px" onclick="ocr()">🔄 حاول تاني</button> <button class="btn ghost" style="padding:4px 14px" onclick="ocrFallback()">📷 قراءة بالمتصفح</button> <button class="btn ghost" style="padding:4px 14px" onclick="tab(1)">✍️ أدخل يدوياً</button>';return}
+ if(fail){const w=document.getElementById('pgsum');if(w)w.innerHTML+=' <button class="btn ghost" style="padding:2px 12px" onclick="ocr()">🔄 أعد قراءة الصفحات</button>'}
+}
 async function ocrFallback(){const files=[...$('#img').files],st=$('#ost');PV=[];try{for(const f of files){const r=await Tesseract.recognize(f,'ara+eng',{logger:m=>{if(m.status)st.textContent=m.status+' '+Math.round((m.progress||0)*100)+'%'}});PV.push(...parseQs(r.data.text).map(q=>({...q,rubric:''})))}st.textContent=PV.length?`تم استخراج ${PV.length} سؤال (OCR). راجعها.`:'لم أتمكن من التمييز.';drawPV()}catch(e){st.innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
 async function fromText(){const t=$('#ptxt').value.trim(),st=$('#pst');if(!t){st.textContent='الصق النص أولاً';return}PV=[];
  try{const r=await ai(EXP.replace('reading an exam page','reading exam text')+'\n\nTEXT:\n'+t,TM,s=>st.innerHTML=`<span class="pulse">${s}</span>`);const j=parseJ(r);PV=(j.questions||j).map(normQ).filter(q=>q.body);st.textContent=PV.length?`✓ ${PV.length} سؤال. راجعها ثم احفظ.`:'لم أجد أسئلة.';drawPV()}
