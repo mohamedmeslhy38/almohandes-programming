@@ -6,7 +6,7 @@
   +'.chw .chrow.new{border-color:#f3b4b4;background:#fff6f6}.chw .chrow b{display:block;font-size:1rem}.chw .chrow small{color:#5b6178;display:block;margin-top:3px}'
   +'.chw .chn{min-width:46px;height:46px;border-radius:50%;background:#eef0fb;color:#3b2a8f;font-weight:700;display:grid;place-items:center;font-size:1.05rem}'
   +'.chw .chrow.new .chn{background:#ef4444;color:#fff}.chw .flag{font-size:.8rem;color:#b42318;font-weight:700}.chw .okf{font-size:.8rem;color:#12643f;font-weight:700}'
-  +'.chw .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chw .chip{background:#eef0fb;color:#2b2f55;border-radius:99px;padding:6px 12px;font-size:.88rem;font-weight:600}'
+  +'.chw .cchips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chw .cchip{background:#eef0fb;color:#2b2f55;border-radius:99px;padding:6px 12px;font-size:.88rem;font-weight:600}'
   +'.chw .chx{border:1px solid #dfe2ee;border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff;color:#0d1020}.chw .chx h4{margin:0 0 6px;font-size:1rem}'
   +'.chw .tl{margin:8px 0 0;padding:0;list-style:none;border-inline-start:2px solid #dfe2ee}.chw .tl li{padding:4px 12px;font-size:.9rem;color:#2b2f55}.chw .tl li span{color:#5b6178;font-size:.82rem;display:block}'
   +'.chw .chs{color:#5b6178}.chw h3,.chw h2{color:#0d1020}.chw .chb{display:inline-block;margin-top:8px}';
@@ -84,7 +84,7 @@
     var g=group(d.rows.filter(function(r){return r.student_id===sid;}))[0],pr=d.pm[sid]||{};
     var name=esc(pr.full_name||pr.username||'طالب');
     if(!g)return '<div class="crumbs"><a href="#/cheat">ملفات الغش</a> ‹ <b>'+name+'</b></div><div class="card chw"><p class="chs">لا توجد بلاغات لهذا الطالب.</p></div>';
-    var chips=Object.keys(g.kinds).map(function(k){return '<span class="chip">'+ph(k,g.kinds[k])+'</span>';}).join('');
+    var chips=Object.keys(g.kinds).map(function(k){return '<span class="cchip">'+ph(k,g.kinds[k])+'</span>';}).join('');
     var ex=Object.keys(g.exams).map(function(k){return g.exams[k];}).sort(function(a,b){return a.last<b.last?1:-1;}).map(function(e){
       var kc=Object.keys(e.kinds).map(function(k){return ph(k,e.kinds[k]);}).join(' · ');
       /* collapse repeats: same attempt + same kind = one line */
@@ -102,7 +102,7 @@
     }).join('');
     return '<div class="crumbs"><a href="#/cheat">ملفات الغش</a> ‹ <b>'+name+'</b></div>'
       +'<div class="card chw"><h2 style="margin:0">'+name+'</h2><div class="chs">'+esc(GR[pr.grade]||'')+'</div>'
-      +'<div class="chips"><span class="chip" style="background:#fde8e8;color:#b42318">الإجمالي: '+ar(g.n)+'</span>'+chips+'</div>'
+      +'<div class="cchips"><span class="cchip" style="background:#fde8e8;color:#b42318">الإجمالي: '+ar(g.n)+'</span>'+chips+'</div>'
       +'<div class="chs" style="font-size:.85rem">أول حدث: '+esc(fdt(g.first))+' · آخر حدث: '+esc(fdt(g.last))+'</div>'
       +ex
       +(g.un?'<button class="btn chb" onclick="chReview(\''+g.sid+'\')">تمت المراجعة</button>':'<div class="okf" style="margin-top:10px">✔ تمت المراجعة</div>')
