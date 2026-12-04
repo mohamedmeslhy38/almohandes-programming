@@ -83,7 +83,7 @@ async '/admin'(p){if(!me||!me.admin)return need();
 };
 
 let AIH=[];
-async function askAI(msgs,mode){const {data,error}=await sb.functions.invoke('ai-chat',{body:{messages:msgs,mode}});
+async function askAI(msgs,mode){const {data,error}=await sb.functions.invoke('ai2',{body:{messages:msgs,mode}});
  if(error){let m='تعذر الاتصال بالمساعد';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){if(error.message)m=error.message}throw new Error(m)}
  if(!data||data.error)throw new Error((data&&data.error)||'رد غير مفهوم');return data}
 let WQ=[];
@@ -146,7 +146,7 @@ function normQ(q){let type=['mcq','tf','short','essay','code'].includes(q.type)?
  return {type,body:String(q.body||'').trim(),options:opts,points:1,answer:ans,rubric:AUTO.includes(type)?'':String(q.model_answer||'')}}
 async function shrink(f){const bm=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
 async function ocrOne(f){const url=await shrink(f);
- const {data,error}=await sb.functions.invoke('ai-chat',{body:{mode:'ocr',image:url}});
+ const {data,error}=await sb.functions.invoke('ai2',{body:{mode:'ocr',image:url}});
  if(error){let m='تعذر الاتصال بالسيرفر';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){if(error.message)m=error.message}throw new Error(m)}
  if(!data||data.error)throw new Error((data&&data.error)||'رد غير مفهوم');
  return data}
