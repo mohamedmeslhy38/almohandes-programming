@@ -89,13 +89,14 @@
     document.body.appendChild(f);
     S.timer=setTimeout(function(){if(done)return;add('e','⏱ الكود اتأخر أكتر من ٥ ثواني واتوقف (غالبًا حلقة مالهاش نهاية). راجع شرط الحلقة.');S.err='الكود اتوقف بعد 5 ثواني (حلقة لا نهائية محتملة)';fin();showAi();},5000);
   }
-  var PYV='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
-  function runPY(code,inputs){
+  var PYB=['https://cdn.jsdelivr.net/pyodide/v0.26.4/full/','https://cdn.jsdelivr.net/npm/pyodide@0.26.4/','https://unpkg.com/pyodide@0.26.4/'];
+  function runPY(code,inputs,idx){
+    idx=idx||0;var BL=window.__jsePyBases||PYB;var PYV=BL[idx%BL.length];
     var out=document.getElementById('jseOut');
     stop();out.innerHTML='';S.err='';S.lastOut='';
     var id=++S.runId;
     function add(cls,txt){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;out.appendChild(d);S.lastOut+=txt+'\n';}
-    var st=document.createElement('div');st.style.opacity='.7';st.textContent='⏳ بجهّز بايثون... (أول مرة بتاخد وقت أطول شوية)';out.appendChild(st);
+    var st=document.createElement('div');st.style.opacity='.7';st.textContent=idx?('⏳ بجرّب مصدر تاني لتحميل بايثون ('+(idx+1)+'/'+BL.length+')...'):'⏳ بجهّز بايثون... (أول مرة بتاخد وقت أطول شوية، خليك فاتح الصفحة)';out.appendChild(st);
     var wcode='importScripts('+JSON.stringify(PYV+'pyodide.js')+');'
       +'var INP='+JSON.stringify(String(inputs||'').split('\n')).replace(/</g,'\\u003c')+';if(!String(INP.join("")).length&&INP.length===1)INP=[];'
       +'(async function(){try{var py=await loadPyodide({indexURL:'+JSON.stringify(PYV)+'});postMessage({t:"ready"});'
@@ -115,13 +116,20 @@
       if(m.t==='ready'){if(st.parentNode)st.parentNode.removeChild(st);clearTimeout(loadT);runT=setTimeout(function(){if(done)return;add('e','⏱ الكود اتأخر أكتر من ٨ ثواني واتوقف (غالبًا حلقة مالهاش نهاية). راجع شرط الحلقة.');S.err='الكود اتوقف بعد 8 ثواني (حلقة لا نهائية محتملة)';fin();},8000);}
       else if(m.t==='log')add('',m.v);
       else if(m.t==='warn')add('w',m.v);
+      else if(m.t==='err'&&m.load){
+        S.lastLoadErr=String(m.v);fin();
+        if(idx+1<BL.length){runPY(code,inputs,idx+1);return;}
+        if(st.parentNode)st.parentNode.removeChild(st);
+        add('e','❌ بايثون مقدرش يتحمّل على جهازك بعد ما جربنا '+BL.length+' مصادر.');add('w','السبب التقني: '+S.lastLoadErr.slice(0,200));add('','اتأكد إن النت شغال ومش موفّر بيانات، وبعدين اضغط «جرّب تاني».');
+        var rb=document.createElement('button');rb.textContent='🔄 جرّب تاني';rb.style.cssText='margin-top:8px;padding:10px 16px;border:0;border-radius:10px;font-weight:700;background:#2a7de1;color:#fff;cursor:pointer';rb.onclick=function(){runPY(code,inputs,0);};out.appendChild(rb);
+      }
       else if(m.t==='err'){if(st.parentNode)st.parentNode.removeChild(st);var tx=tidy(m.v);add('e','❌ '+tx);S.err=tx;}
       else if(m.t==='done'){if(st.parentNode)st.parentNode.removeChild(st);if(out.children.length===0)add('ok','✔ اتنفّذ الكود من غير ما يطبع حاجة');fin();}
     }
     window.addEventListener('message',onm);
     S.stop=function(){if(!done){fin();}};
     setBusy(true);document.body.appendChild(f);
-    loadT=setTimeout(function(){if(done)return;if(st.parentNode)st.parentNode.removeChild(st);add('e','⏱ بايثون اتأخر في التحميل. اتأكد من النت وجرّب تاني.');fin();},90000);
+    loadT=setTimeout(function(){if(done)return;S.lastLoadErr='timeout';fin();if(idx+1<BL.length){runPY(code,inputs,idx+1);return;}if(st.parentNode)st.parentNode.removeChild(st);add('e','⏱ بايثون اتأخر في التحميل. اتأكد من النت وجرّب تاني.');var rb=document.createElement('button');rb.textContent='🔄 جرّب تاني';rb.style.cssText='margin-top:8px;padding:10px 16px;border:0;border-radius:10px;font-weight:700;background:#2a7de1;color:#fff;cursor:pointer';rb.onclick=function(){runPY(code,inputs,0);};out.appendChild(rb);},60000);
   }
   function stop(){if(S.stop){try{S.stop();}catch(e){}S.stop=null;}}
   function setBusy(b){S.busy=b;var r=document.getElementById('jseRun');if(r){r.disabled=b;r.textContent=b?'⏳ بيشتغل...':'▶ تشغيل';}}
