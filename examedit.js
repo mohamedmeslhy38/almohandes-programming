@@ -28,16 +28,20 @@
           h+='<div class="exe-card"><h3>✏️ بيانات الامتحان</h3><label>اسم الامتحان</label><input id="exeT" value="'+esc(e.title)+'"><label>الصف</label><input id="exeG" value="'+esc(e.grade)+'"><label>الوصف</label><textarea id="exeD">'+esc(e.description)+'</textarea><button class="exe-b" onclick="exeSave('+Number(id)+')">💾 حفظ البيانات</button></div>'
            +'<div class="exe-card dz"><h3>🗑️ حذف الامتحان</h3><p style="margin:0 0 6px;line-height:1.8;color:#5b6178">الحذف نهائي، وبيمسح معاه الأسئلة وكل محاولات الطلاب وتقارير الغش الخاصة بالامتحان.</p><button class="exe-b d" onclick="exeDel('+Number(id)+')">حذف الامتحان</button></div>';
         }
-      }else if(tab==='q'){var n=0;(function w(){var bs=document.querySelectorAll('button[onclick^="delQ("]');if(bs.length){decorate(bs,id);}else if(n++<40)setTimeout(w,100);})();}
+      }else if(!tab||tab==='q'){var n=0;(function w(){if(document.querySelector('.qrow')){decorate(id);}else if(n++<60)setTimeout(w,100);})();}
     }catch(er){}
     return h;
   };
-  function decorate(bs,eid){
-    bs.forEach(function(b){
-      if(b.parentNode.querySelector('.exe-edit'))return;
-      var m=/delQ\(\s*(\d+)/.exec(b.getAttribute('onclick')||'');if(!m)return;
-      var x=document.createElement('button');x.className='exe-edit';x.textContent='✏️ تعديل';x.onclick=function(ev){ev.preventDefault();ev.stopPropagation();exeEditQ(+m[1],eid);};
-      b.parentNode.insertBefore(x,b);
+  async function decorate(eid){
+    var r=await sb.from('p_questions').select('id,body').eq('exam_id',eid);var qs=r.data||[];
+    document.querySelectorAll('.qrow').forEach(function(row){
+      if(row.querySelector('.exe-act'))return;
+      var bt=row.querySelector('b');if(!bt)return;var t=bt.textContent.trim();
+      var q=qs.filter(function(x){return String(x.body).trim()===t;})[0];if(!q)return;
+      var d=document.createElement('div');d.className='exe-act';d.style.cssText='display:flex;gap:6px;margin-top:6px';
+      var e=document.createElement('button');e.className='exe-edit';e.textContent='✏️ تعديل';e.onclick=function(ev){ev.preventDefault();exeEditQ(q.id,eid);};
+      var x=document.createElement('button');x.className='exe-edit';x.style.background='#fde8e8';x.style.color='#9b1c1c';x.textContent='🗑️ حذف';x.onclick=function(ev){ev.preventDefault();delQ(q.id,eid);};
+      d.appendChild(e);d.appendChild(x);(bt.parentElement||row).appendChild(d);
     });
   }
   window.exeSave=async function(id){
