@@ -89,7 +89,7 @@
     document.body.appendChild(f);
     S.timer=setTimeout(function(){if(done)return;add('e','⏱ الكود اتأخر أكتر من ٥ ثواني واتوقف (غالبًا حلقة مالهاش نهاية). راجع شرط الحلقة.');S.err='الكود اتوقف بعد 5 ثواني (حلقة لا نهائية محتملة)';fin();showAi();},5000);
   }
-  var PYB=['https://cdn.jsdelivr.net/pyodide/v0.26.4/full/','https://cdn.jsdelivr.net/npm/pyodide@0.26.4/','https://unpkg.com/pyodide@0.26.4/'];
+  var PYB=['https://cdn.jsdelivr.net/pyodide/v0.26.4/full/','https://cdn.jsdelivr.net/npm/pyodide@0.26.4/','https://unpkg.com/pyodide@0.26.4/','https://cdn.jsdelivr.net/pyodide/v0.25.1/full/','https://cdn.jsdelivr.net/pyodide/v0.23.4/full/'];
   function runPY(code,inputs,idx){
     idx=idx||0;var BL=window.__jsePyBases||PYB;var PYV=BL[idx%BL.length];
     var out=document.getElementById('jseOut');
