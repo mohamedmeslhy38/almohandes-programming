@@ -338,3 +338,188 @@ async function adminSubs(){const [{data:ex},{data:us},{data:at},{data:qs}]=await
  return subnav('subs')+`<div class="card"><h3>تسليمات الطلاب والتصحيح</h3><button class="btn sm" onclick="gradeAll()">🤖 صحّح كل التسليمات المعلّقة بالذكاء الاصطناعي</button> <span id="gall"></span><br><br>${A.map(a=>attemptCard(a,nm(a.student_id),et(a.exam_id),Q.filter(q=>q.exam_id==a.exam_id))).join('')||'<p style="color:var(--mut)">لا تسليمات بعد.</p>'}</div>`}
 
 window.__menu0=menu;window.menu=function(){window.__menu0();document.body.classList.toggle('auth',!!me);var l=document.getElementById('mlogin');if(l)l.style.display=me?'none':''};
+
+/* ==== EXAM WORKSPACE v1 ==== */
+const EX_OLD=R['/exams'];
+function exAvg(s){return s.cnt?Math.round(s.sum/s.cnt):null}
+function toast(t,ms){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(window.__tt);window.__tt=setTimeout(()=>d.classList.remove('on'),ms||6000)}
+R['/exams']=async function(p){
+ if(!me)return need();
+ if(!me.admin)return EX_OLD(p);
+ const [{data:ex0},{data:qs},{data:at}]=await Promise.all([
+  sb.from('p_exams').select('*').order('id',{ascending:false}),
+  sb.from('p_questions').select('exam_id'),
+  sb.from('p_attempts').select('exam_id,auto_score,manual_score,max_score')]);
+ const ex=ex0||[],stat={};
+ ex.forEach(e=>stat[e.id]={q:0,n:0,sum:0,cnt:0});
+ (qs||[]).forEach(q=>{if(stat[q.exam_id])stat[q.exam_id].q++});
+ (at||[]).forEach(a=>{const s=stat[a.exam_id];if(s){s.n++;if(+a.max_score>0){s.sum+=100*((+a.auto_score||0)+(+a.manual_score||0))/a.max_score;s.cnt++}}});
+ window.__EXS=stat;
+ return `<div class="exhead"><div><h2 class="sec" style="margin:0">الاختبارات</h2><p class="sub" style="margin:4px 0 0">كل اختبار له ملفه الخاص: أسئلته، محاولاته، بلاغاته وإعداداته.</p></div><a class="btn" href="#/admin">➕ اختبار جديد</a></div>
+ <div class="exbar"><input id="exq" placeholder="ابحث باسم الاختبار" oninput="exFilter()"><select id="exst" onchange="exFilter()"><option value="">كل الحالات</option><option value="open">مفتوح</option><option value="closed">مغلق</option></select><select id="exg" onchange="exFilter()"><option value="">كل الصفوف</option><option value="g1">${GR.g1}</option><option value="bac">${GR.bac}</option></select></div>
+ <div class="grid excards" id="excards">${ex.map(e=>exCard(e,stat[e.id]||{q:0,n:0})).join('')||'<div class="card"><p style="color:var(--mut)">لا يوجد اختبار بعد. اضغط «اختبار جديد» للبدء.</p></div>'}</div>`;
+};
+function exCard(e,s){const a=exAvg(s),st=xst(e);
+ return `<a class="card excard" href="#/ex/${e.id}/q" data-t="${esc(e.title)}" data-s="${st}" data-g="${e.grade||''}">
+  <div class="exct"><b>${esc(e.title)}</b><span class="tag ${st=='open'?'good':'bad'}">${st=='open'?'مفتوح':'مغلق'}</span></div>
+  <div class="exmeta"><span>📚 ${GR[e.grade]||'كل الصفوف'}</span><span>❓ ${s.q} سؤال</span><span>📝 ${s.n} محاولة</span></div>
+  <div class="exfoot"><span>متوسط الدرجات: <b>${a==null?'—':a+'%'}</b></span><span class="mut">${e.created_at?fdt(e.created_at).split('،')[0]:''}</span></div></a>`}
+function exFilter(){const q=(document.getElementById('exq')||{}).value||'',st=(document.getElementById('exst')||{}).value||'',g=(document.getElementById('exg')||{}).value||'';
+ document.querySelectorAll('#excards .excard').forEach(c=>{
+  const ok=(!q||c.dataset.t.includes(q))&&(!st||c.dataset.s==st)&&(!g||c.dataset.g==g);
+  c.style.display=ok?'':'none'})}
+function exShare(id){const u=location.origin+location.pathname+'#/exam/'+id;try{navigator.clipboard.writeText(u)}catch(e){}toast('تم نسخ رابط الاختبار');return u}
+async function exDelAttempt(eid,sid,name){
+ if(!confirm('حذف محاولة '+name+'؟ هتتمسح درجته وإجاباته، وهيرجع يقدر يمتحن تاني.'))return;
+ const {data,error}=await sb.rpc('p_reset_attempt',{eid:eid,sid:sid});
+ if(error){toast('تعذر الحذف: '+error.message);return}
+ await sb.from('p_del_log').insert({exam_id:eid,student_id:sid,who:me.id,kind:'attempt',student_name:name});
+ toast('اتمسحت محاولة '+name+' — الطالب يقدر يمتحن تاني الآن');
+ route()}
+async function exDelAll(eid,title){
+ const v=prompt('حذف كل محاولات «'+title+'»؟ اكتب اسم الاختبار للتأكيد:');
+ if(v==null)return;if(v.trim()!==title.trim()){toast('الاسم غير مطابق، لم يُحذف شيء');return}
+ const {data,error}=await sb.rpc('p_reset_exam_attempts',{eid:eid});
+ if(error){toast('تعذر الحذف: '+error.message);return}
+ await sb.from('p_del_log').insert({exam_id:eid,who:me.id,kind:'all',student_name:null});
+ toast('اتمسحت كل المحاولات ('+((data&&data.deleted)||0)+')');route()}
+async function rpDone(id){const {error}=await sb.from('p_reports').update({reviewed:true}).eq('id',id);if(error){toast('تعذر التحديث');return}route()}
+async function exSave(id){
+ const g=k=>{const el=document.getElementById(k);return el?el.value:null};
+ const body={duration_min:+g('s_dur')||0,attempts_allowed:+g('s_att')||1,pass_pct:+g('s_pass')||50,
+  show_results:g('s_show')||'now',code:(g('s_code')||'').trim(),
+  shuffle:document.getElementById('s_shuf').checked,anti_cheat:document.getElementById('s_anti').checked,
+  opens_at:fromLocalInput(g('s_open')),closes_at:fromLocalInput(g('s_close'))};
+ const {error}=await sb.from('p_exams').update(body).eq('id',id);
+ if(error){toast('تعذر الحفظ: '+error.message);return}
+ toast('تم حفظ الإعدادات');route()}
+R['/ex']=async function(p){
+ if(!me)return need();
+ if(!me.admin)return '<div class="card"><p>هذه الصفحة للمدرّس.</p></div>';
+ const id=+p[0],tab=p[1]||'q';
+ const [{data:e},{data:qs},{data:at},{data:pf},{data:rp}]=await Promise.all([
+  sb.from('p_exams').select('*').eq('id',id).maybeSingle(),
+  sb.from('p_questions').select('*').eq('exam_id',id).order('pos').order('id'),
+  sb.from('p_attempts').select('*').eq('exam_id',id).order('submitted_at',{ascending:false}),
+  sb.from('p_profiles').select('id,username,full_name,grade'),
+  sb.from('p_reports').select('*').eq('exam_id',id).order('created_at',{ascending:false})]);
+ if(!e)return '<div class="card"><p>الاختبار غير موجود.</p><a class="btn" href="#/exams">رجوع</a></div>';
+ document.title=e.title+' · المهندس في البرمجة';
+ const pm={};(pf||[]).forEach(x=>pm[x.id]=x);
+ const st=xst(e);
+ const T=[['q','الأسئلة'],['a','المحاولات والنتائج'],['r','البلاغات'],['s','الإعدادات']];
+ const unreviewed=(rp||[]).filter(x=>!x.reviewed).length;
+ const tabs=T.map(([k,t])=>`<a class="etab ${tab==k?'on':''}" href="#/ex/${id}/${k}">${t}${k=='r'&&unreviewed?' <i>'+unreviewed+'</i>':''}</a>`).join('');
+ let body='';
+ if(tab=='q'){
+  body=`<div class="card"><div class="exct"><h3 style="margin:0">الأسئلة (${(qs||[]).length})</h3><a class="btn sm" href="#/admin/exam/${id}">✏️ إدارة وتعديل الأسئلة</a></div>
+  ${(qs||[]).length?(qs||[]).map((q,i)=>`<div class="qrow"><span class="qn">${i+1}</span><div><b>${esc(q.body)}</b><div class="mut">${TY[q.type]||q.type} · ${fmt(q.points)} درجة</div></div></div>`).join(''):'<p class="mut">لا يوجد أسئلة بعد. اضغط «إدارة وتعديل الأسئلة» وأضف أول سؤال.</p>'}</div>`}
+ if(tab=='a'){
+  const rows=(at||[]).map(a=>{const pr=pm[a.student_id]||{};const sc=(+a.auto_score||0)+(+a.manual_score||0);const mx=+a.max_score||0;
+   const pct=mx?Math.round(100*sc/mx):null;
+   const mins=(a.started_at&&a.submitted_at)?Math.max(1,Math.round((new Date(a.submitted_at)-new Date(a.started_at))/60000)):null;
+   return `<div class="attrow"><div class="attn"><b>${esc(pr.full_name||pr.username||'طالب')}</b><span class="mut">${GR[pr.grade]||''}</span></div>
+   <div class="atts"><b class="${pct!=null&&pct>=50?'good':''}">${pct==null?'—':pct+'%'}</b><span class="mut">${fmt(sc)} / ${fmt(mx)}</span></div>
+   <div class="attd"><span>${a.submitted_at?fdt(a.submitted_at):'—'}</span><span class="mut">${mins!=null?mins+' دقيقة':''}</span></div>
+   <button class="btn ghost sm danger" onclick="exDelAttempt(${id},'${a.student_id}','${esc(pr.full_name||pr.username||'طالب')}')">حذف المحاولة</button></div>`}).join('');
+  body=`<div class="card"><div class="exct"><h3 style="margin:0">المحاولات (${(at||[]).length})</h3>${(at||[]).length?`<button class="btn ghost sm danger" onclick="exDelAll(${id},'${esc(e.title)}')">حذف كل محاولات الامتحان</button>`:''}</div>${rows||'<p class="mut">لا توجد محاولات بعد.</p>'}</div>`}
+ if(tab=='r'){
+  const rows=(rp||[]).map(r=>{const pr=pm[r.student_id]||{};
+   const what=r.kind=='copy'?'حاول ينسخ من الصفحة':'خرج من الصفحة';
+   return `<div class="attrow ${r.reviewed?'done':''}"><div class="attn"><b>${esc(pr.full_name||pr.username||'طالب')}</b><span class="mut">${GR[pr.grade]||''}</span></div>
+   <div class="attd"><span>${what}</span><span class="mut">${r.created_at?fdt(r.created_at):''}</span></div>
+   <div class="atts"><span class="mut">${r.answered_after!=null?('أجاب '+r.answered_after+' سؤال بعدها'):'—'}</span></div>
+   ${r.reviewed?'<span class="tag">تمت المراجعة</span>':`<button class="btn ghost sm" onclick="rpDone(${r.id})">تمت المراجعة</button>`}</div>`}).join('');
+  body=`<div class="card"><h3 style="margin:0 0 6px">بلاغات الغش (${(rp||[]).length})</h3><p class="mut" style="margin:0 0 10px">تسجيل لما حدث فعلاً أثناء الاختبار، وليس حكماً على الطالب.</p>${rows||'<p class="mut">لا توجد بلاغات.</p>'}</div>`}
+ if(tab=='s'){
+  body=`<div class="card"><h3 style="margin:0 0 10px">الإعدادات</h3>
+  <div class="sf"><label>مدة الاختبار (دقيقة)</label><input id="s_dur" type="number" min="0" value="${e.duration_min||0}"></div>
+  <div class="sf"><label>عدد المحاولات المسموحة</label><input id="s_att" type="number" min="1" value="${e.attempts_allowed||1}"></div>
+  <div class="sf"><label>درجة النجاح (%)</label><input id="s_pass" type="number" min="0" max="100" value="${e.pass_pct||50}"></div>
+  <div class="sf"><label>إظهار النتائج</label><select id="s_show"><option value="now"${e.show_results!='after'?' selected':''}>فوراً بعد التسليم</option><option value="after"${e.show_results=='after'?' selected':''}>بعد مراجعة المدرّس</option></select></div>
+  <div class="sf"><label>كود دخول الاختبار (اختياري)</label><input id="s_code" value="${esc(e.code||'')}" placeholder="اتركه فاضي لو مفيش كود"></div>
+  <div class="sf"><label>يفتح من</label><input id="s_open" type="datetime-local" value="${toLocalInput(e.opens_at)}"></div>
+  <div class="sf"><label>يقفل في</label><input id="s_close" type="datetime-local" value="${toLocalInput(e.closes_at)}"></div>
+  <label class="sw"><input id="s_shuf" type="checkbox"${e.shuffle?' checked':''}> ترتيب عشوائي للأسئلة والاختيارات لكل طالب</label>
+  <label class="sw"><input id="s_anti" type="checkbox"${e.anti_cheat!==false?' checked':''}> منع النسخ وتنبيه الطالب لو خرج من الصفحة</label>
+  <button class="btn" onclick="exSave(${id})">حفظ الإعدادات</button></div>`}
+ return `<div class="crumbs"><a href="#/exams">الاختبارات</a> ‹ <b>${esc(e.title)}</b></div>
+ <div class="card exfile"><div class="exct"><h2 style="margin:0">${esc(e.title)}</h2><span class="tag ${st=='open'?'good':'bad'}">${st=='open'?'مفتوح':'مغلق'}</span></div>
+  <div class="exmeta"><span>${GR[e.grade]||'كل الصفوف'}</span><span>كود: <b>${esc(e.code||'—')}</b></span><span>${e.duration_min?e.duration_min+' دقيقة':'بلا وقت'}</span></div>
+  <div class="exshare"><code dir="ltr">${esc(location.origin+location.pathname+'#/exam/'+id)}</code><button class="btn ghost sm" onclick="exShare(${id})">نسخ الرابط</button></div></div>
+ <div class="etabs">${tabs}</div>${body}`;
+};
+
+/* ==== STUDENT EXAM PAGE (anti-cheat) v1 ==== */
+const XS={aid:null,eid:null,deadline:null,timer:null,ans:{},dirty:false,lastCopy:0,anti:true,leaves:0};
+function xfmt(ms){if(ms<0)ms=0;const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+async function xsave(){if(!XS.aid)return;XS.dirty=false;try{await sb.rpc('p_save',{aid:XS.aid,ans:XS.ans})}catch(e){}}
+function xchanged(){XS.dirty=true;clearTimeout(XS.sv);XS.sv=setTimeout(xsave,900);xnav()}
+function xnav(){const els=document.querySelectorAll('#xq .xq');els.forEach((el,i)=>{const b=document.querySelector('#xnav .xn[data-i="'+i+'"]');if(!b)return;const q=el.dataset.id;const v=XS.ans[q];b.classList.toggle('done',v!=null&&String(v).trim()!=='')})}
+function xgo(i){const el=document.querySelectorAll('#xq .xq')[i];if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+async function xleave(){if(!XS.aid)return;const r=await sb.rpc('p_leave',{aid:XS.aid});if(r&&r.data&&r.data.leaves){XS.leaves=r.data.leaves;toast('تنبيه: تم تسجيل خروجك من الصفحة ('+XS.leaves+'). فضل في الصفحة لحد ما تسلّم.',5000)}}
+async function xcopy(){if(!XS.aid)return;const n=Date.now();if(n-XS.lastCopy<3000)return;XS.lastCopy=n;toast('النسخ غير مسموح داخل الاختبار',3000);try{await sb.rpc('p_copy',{aid:XS.aid})}catch(e){}}
+function xguard(on){
+ if(window.__xguard)return;window.__xguard=true;
+ const block=e=>{e.preventDefault();e.returnValue='';xcopy();return false};
+ document.addEventListener('copy',block);document.addEventListener('cut',block);document.addEventListener('paste',block);
+ document.addEventListener('contextmenu',e=>{if(document.getElementById('xq')){e.preventDefault();xcopy()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&XS.aid)xleave()});
+ window.addEventListener('blur',()=>{if(XS.aid)xleave()});
+ document.addEventListener('selectstart',e=>{if(document.getElementById('xq'))e.preventDefault()});
+}
+async function xsubmit(force){
+ if(!XS.aid)return;
+ if(!force&&!confirm('تأكيد تسليم الاختبار؟ لا يمكن التعديل بعده.'))return;
+ clearInterval(XS.timer);
+ const {error}=await sb.rpc('p_submit',{eid:XS.eid,ans:XS.ans});
+ if(error){toast('تعذر التسليم: '+(error.error_description||error.message));return}
+ XS.aid=null;toast('تم تسليم الاختبار');location.hash='#/me';route();
+}
+R['/exam']=async function(p){
+ if(!me)return need();if(!me.admin&&!me.approved)return pend();
+ const id=+p[0];
+ const [{data:e},{data:qs}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('id,exam_id,pos,type,body,options,points').eq('exam_id',id).order('pos').order('id')]);
+ if(!e)return '<div class="card"><p>الاختبار غير مش موجود.</p></div>';
+ if(!okG(e))return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><p>هذا الاختبار لصف آخر (${GR[e.grade]}).</p><a class="btn" href="#/exams">رجوع</a></div>`;
+ if(me.admin)return `<div class="card" style="margin:40px auto;max-width:560px;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات.</p><a class="btn" href="#/ex/${id}/q">ملف الاختبار</a></div>`;
+ const st=xst(e);
+ if(st!='open')return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="font-size:1.2rem">${st=='soon'?'⏳ لم يبدأ الاختبار بعد':'⛔ انتهى وقت الاختبار'}</p>${xbadge(e)}<br><a class="btn" href="#/exams">رجوع</a></div>`;
+ let code=null;
+ if(e.code){code=prompt('اكتب كود الاختبار');if(code==null)return '<div class="card"><p>محتاج كود الاختبار للدخول.</p></div>'}
+ const {data:r,error}=await sb.rpc('p_start',{eid:id,code:code});
+ if(error){const m=(error.message||'');
+  if(m.includes('already'))return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p>سبق إنك أديت هذا الاختبار.</p><a class="btn" href="#/me">نتائجي</a></div>`;
+  if(m.includes('code'))return '<div class="card"><p>الكود غير صحيح.</p><a class="btn" href="#/exams">رجوع</a></div>';
+  return '<div class="card"><p>تعذر بدء الاختبار الآن. جرّب تاني.</p></div>'}
+ XS.aid=r.attempt_id;XS.eid=id;XS.deadline=new Date(r.deadline).getTime();XS.ans={};XS.anti=e.anti_cheat!==false;
+ const order=(r.qorder&&r.qorder.length)?r.qorder:(qs||[]).map(q=>q.id);
+ const byId={};(qs||[]).forEach(q=>byId[q.id]=q);
+ const list=order.map(qid=>byId[qid]).filter(Boolean);
+ const one=e.one_question===true;
+ const html=list.map((q,i)=>{
+  const opt=(q.options||[]);const oo=(r.optorder&&r.optorder[q.id])||opt.map((_,j)=>j);
+  const n='xq'+q.id;
+  let inner='';
+  if(q.type=='mcq')inner=oo.map(j=>`<label class="opt"><input type="radio" name="${n}" value="${j}" onchange="xchanged()">${esc(opt[j])}</label>`).join('');
+  else if(q.type=='tf')inner=`<label class="opt"><input type="radio" name="${n}" value="true" onchange="xchanged()">صح</label><label class="opt"><input type="radio" name="${n}" value="false" onchange="xchanged()">خطأ</label>`;
+  else if(q.type=='short'||q.type=='fill')inner=`<input name="${n}" placeholder="اكتب إجابتك" oninput="xset('${q.id}',this.value)">`;
+  else if(q.type=='match')inner=`<input name="${n}" placeholder="اكتب الترتيب الصحيح" oninput="xset('${q.id}',this.value)">`;
+  else inner=`<textarea name="${n}" rows="5" placeholder="اكتب إجابتك" oninput="xset('${q.id}',this.value)"></textarea>`;
+  return `<div class="xq" data-id="${q.id}" data-t="${q.type}"><div class="xqh"><span class="qn">${i+1}</span><div><b>${esc(q.body)}</b><div class="mut">${TY[q.type]||q.type} · ${fmt(q.points)} درجة</div></div></div><div class="xopts">${inner}</div></div>`}).join('');
+ setTimeout(()=>{
+  xguard();
+  clearInterval(XS.timer);
+  const tick=()=>{const el=document.getElementById('xtm');if(!el){clearInterval(XS.timer);return}
+   const left=XS.deadline-Date.now();el.textContent=xfmt(left);el.classList.toggle('warn',left<60000);
+   if(left<=0){clearInterval(XS.timer);xsave().then(()=>xsubmit(true))}};
+  tick();XS.timer=setInterval(tick,1000);
+  document.querySelectorAll('#xq input[type=radio]').forEach(inp=>inp.addEventListener('change',()=>{
+   const box=inp.closest('.xq');XS.ans[box.dataset.id]=inp.value;xchanged()}));
+ },0);
+ return `<div class="xbar"><div><b>${esc(e.title)}</b><span class="mut">${list.length} سؤال</span></div><div class="xtm" id="xtm">--:--</div></div>
+ <div id="xnav" class="xnav">${list.map((q,i)=>`<button class="xn" data-i="${i}" onclick="xgo(${i})">${i+1}</button>`).join('')}</div>
+ <div id="xq" class="${one?'one':''}">${html}</div>
+ <div class="xfoot"><button class="btn" onclick="xsubmit()">إنهاء الامتحان</button><span id="xres" class="mut"></span></div>`;
+};
+function xset(qid,v){XS.ans[qid]=v;xchanged()}
