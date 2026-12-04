@@ -102,7 +102,7 @@ async '/admin'(p){if(!me||!me.admin)return need();
  const E=ex||[],Q=qs||[],A=at||[];
  const pn=(us||[]).filter(u=>!u.approved).length;
  const mb=((fl||[]).reduce((s,f)=>s+(+f.size||0),0))/1048576;
- const box='background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(34,211,238,.12));border:1px solid rgba(139,92,246,.32);border-radius:18px;padding:16px 10px;text-align:center';
+ const box='background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.32);border-radius:18px;padding:16px 10px;text-align:center';
  const big=(n,l)=>'<div style="'+box+'"><div style="font-size:30px;font-weight:800;line-height:1.15">'+n+'</div><div class="hint" style="margin-top:2px">'+l+'</div></div>';
  const cards=E.slice(0,4).map(x=>{const nq=Q.filter(q=>q.exam_id==x.id).length,na=A.filter(a=>a.exam_id==x.id).length,o=xst(x)=='open';
   return '<a class="card xcard" href="#/admin/exam/'+x.id+'" style="display:block;text-decoration:none"><div class="exct"><b>'+esc(x.title)+'</b><span class="tag '+(o?'good':'bad')+'">'+(o?'مفتوح':'مغلق')+'</span></div><div class="exmeta"><span>'+nq+' سؤال</span><span>'+(x.duration_min||0)+' دقيقة</span><span>'+na+' تسليم</span></div></a>'}).join('');
