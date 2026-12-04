@@ -342,3 +342,11 @@ body.onlight .tabs .btn.ghost.on{background:#5b21b6!important;color:#fff!importa
 body.onlight a{color:#5b21b6}
 body.onlight .msg{background:#fdecec!important;color:#8a1c1c!important}
 body.onlight .good{color:#12643f!important}
+
+/* ===== MOBILE HERO: stack the code card and the chart card, no overlap ===== */
+@media (max-width:760px){
+  .hero{height:auto!important}
+  .hero .visual{height:auto!important;display:flex!important;flex-direction:column;gap:14px}
+  .hero .visual .win{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:100%!important;transform:none!important;margin:0!important}
+  .hero .visual .chip{display:none!important}
+}
