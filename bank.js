@@ -127,3 +127,5 @@ async function bankAddSel(){
   if(er)return toast('تعذر الإضافة: '+(er.message||''));
   bankClose(); toast('تمت إضافة '+list.length+' سؤال للاختبار'); route();
 }
+/* ===== LIGHT THEME FOR TEACHER ROUTES ===== */
+try{ const _r=window.route; if(typeof _r==='function'){ window.route=async function(){ const r=await _r.apply(this,arguments); try{ const a=location.hash.replace(/^#/,'').split('/').filter(Boolean); if(a[0]==='admin'||a[0]==='bank'||a[0]==='ex') document.body.classList.add('onlight'); }catch(e){} return r; }; } }catch(e){}

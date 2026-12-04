@@ -321,3 +321,24 @@ body.onlight footer a{color:#4b5163 !important;text-decoration:none}
 
 body.onlight .btn.ghost{color:#1a1330!important;background:#fff!important;border-color:#d8dbe8!important}
 body.onlight .btn.ghost:hover{background:#f2f3fa!important}
+
+/* ===== LIGHT THEME FOR ADMIN / TEACHER PAGES ===== */
+body.onlight{background:#f6f7fb!important;color:#0d1020!important}
+body.onlight #bg{display:none!important}
+body.onlight .nav{background:#fff!important;border-bottom:1px solid #e6e8f0!important}
+body.onlight .nav a,body.onlight .logo{color:#0d1020!important}
+body.onlight select,body.onlight input,body.onlight textarea{color:#0d1020!important;background:#fff!important;border-color:#dfe2ee!important}
+body.onlight select option{color:#0d1020!important;background:#fff!important}
+body.onlight .card,body.onlight .box{background:#fff!important;border-color:#e6e8f0!important;box-shadow:0 1px 2px rgba(16,20,40,.04)!important}
+body.onlight .tag{background:#eef0f8!important;color:#3b2a7a!important;border-color:#e0e3f2!important}
+body.onlight .tag.good{background:#e8f7ef!important;color:#12643f!important}
+body.onlight .q{background:#fff!important;border-color:#e6e8f0!important;color:#0d1020!important}
+body.onlight .sec,body.onlight h1,body.onlight h2,body.onlight h3,body.onlight b,body.onlight strong{color:#0d1020}
+body.onlight .mut,body.onlight .hint{color:#5b6178!important}
+body.onlight table,body.onlight td,body.onlight th{color:#0d1020!important;border-color:#e6e8f0!important}
+body.onlight tr{background:transparent}
+body.onlight .tabs .btn.ghost{background:#fff!important;color:#3b2a7a!important;border-color:#e0e3f2!important}
+body.onlight .tabs .btn.ghost.on{background:#5b21b6!important;color:#fff!important}
+body.onlight a{color:#5b21b6}
+body.onlight .msg{background:#fdecec!important;color:#8a1c1c!important}
+body.onlight .good{color:#12643f!important}
