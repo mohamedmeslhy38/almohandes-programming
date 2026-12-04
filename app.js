@@ -599,7 +599,7 @@ R['/exam']=async function(p){
   sb.from('p_exams').select('*').eq('id',id).maybeSingle(),
   sb.from('p_questions').select('id',{count:'exact'}).eq('exam_id',id),
   sb.from('p_attempts').select('id,submitted_at,deadline_at').eq('exam_id',id).eq('student_id',me.id)]);
- if(!e)return '<div class="card"><p>الاختبار غير موجود.</p></div>';
+ if(!e)return '<div class="card" style="text-align:center"><p>الاختبار ده مش موجود أو مش متاح لصفك.</p><a class="btn" href="#/exams">رجوع للاختبارات</a></div>';
  if(!okG(e))return `<div class="card"><p>هذا الاختبار لصف آخر.</p><a class="btn" href="#/exams">رجوع</a></div>`;
  if(me.admin)return `<div class="card" style="max-width:560px;margin:40px auto;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات.</p><a class="btn" href="#/ex/${id}/q">ملف الاختبار</a></div>`;
  const open=(at||[]).find(a=>!a.submitted_at),done=(at||[]).filter(a=>a.submitted_at).length;
