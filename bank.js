@@ -209,7 +209,7 @@ try{ const _home=R['/']; R['/']=async function(){ const h=await _home.apply(this
   function sheet(){ return document.getElementById('more'); }
   function isOpen(){ var s=sheet(); return !!(s && s.classList.contains('on')); }
   var pushed=false;
-  function flag(v){ try{ OPEN=v; }catch(e){} }
+  function flag(v){ try{ MOREOPEN=v; }catch(e){} }
   function close(useHistory){
     var s=sheet(); if(!s) return;
     if(s.classList.contains('on')) s.classList.remove('on');
