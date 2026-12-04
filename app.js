@@ -599,7 +599,7 @@ R['/exam']=async function(p){
   sb.from('p_exams').select('*').eq('id',id).maybeSingle(),
   sb.from('p_questions').select('id',{count:'exact'}).eq('exam_id',id),
   sb.from('p_attempts').select('id,submitted_at,deadline_at').eq('exam_id',id).eq('student_id',me.id)]);
- if(!e)return '<div class="card" style="text-align:center"><p>الاختبار ده مش موجود أو مش متاح لصفك.</p><a class="btn" href="#/exams">رجوع للاختبارات</a></div>';
+ if(!e)return '<div class="card wcard"><div class="ic">🔒</div><h3>الاختبار مش متاح لصفك</h3><p class="mut">الاختبار ده مش موجود أو مش متاح لصفك الدراسي.</p><a class="btn" href="#/exams">رجوع لاختباراتي</a></div>';
  if(!okG(e))return `<div class="card"><p>هذا الاختبار لصف آخر.</p><a class="btn" href="#/exams">رجوع</a></div>`;
  if(me.admin)return `<div class="card" style="max-width:560px;margin:40px auto;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات.</p><a class="btn" href="#/ex/${id}/q">ملف الاختبار</a></div>`;
  const open=(at||[]).find(a=>!a.submitted_at),done=(at||[]).filter(a=>a.submitted_at).length;
@@ -664,7 +664,7 @@ async function xStudentExams(){
   const n=(qs||[]).filter(q=>q.exam_id==e.id).length;
   return `<div class="card excard xcard">
    <div class="exct"><b>${esc(e.title)}</b><span class="tag ${st=='open'?'good':'bad'}">${st=='open'?'مفتوح':'مغلق'}</span></div>
-   <div class="exmeta"><span>❓ ${n} سؤال</span><span>⏱ ${e.duration_min||0} دقيقة</span><span>🔁 محاولات: ${left} من ${allowed}</span></div>
+   <div class="exmeta"><span>${n} سؤال</span><span>${e.duration_min||0} دقيقة</span><span>محاولات: ${left} من ${allowed}</span></div>
    <div class="exfoot"><span class="mut">${st=='open'?'متاح الآن':'غير متاح حالياً'}</span><a class="btn sm" href="${cta[1]}">${cta[0]}</a></div></div>`}).join('');
  return `<div class="exhead"><div><h2 class="sec" style="margin:0">اختبارات ${GR[me.grade]||''}</h2><p class="sub" style="margin:4px 0 0">الاختبارات المتاحة لصفك فقط.</p></div><a class="btn ghost sm" href="#/files">📁 ملفات الصف</a></div>
  <div class="grid excards">${cards||'<div class="card"><p class="mut">لا توجد اختبارات لصفك الآن. هتظهر هنا أول ما المدرّس يفتحها.</p></div>'}</div>`;
