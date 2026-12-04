@@ -207,7 +207,7 @@ async function login(f){const d=Object.fromEntries(new FormData(f));
  if(error){$('#e').innerHTML='<div class="msg">بيانات غير صحيحة</div>';return false}
  await loadMe();if(!me){await sb.auth.signOut();$('#e').innerHTML='<div class="msg">هذا الحساب غير مسجّل في هذه المنصة</div>';return false}
  location.hash=me.admin?'#/admin':'#/exams';route();return false}
-async function route(){clearInterval(timer);const p=location.hash.replace(/^#/,'')||'/';const a=p.split('/').filter(Boolean);const h=R['/'+(a[0]||'')]||R['/'];menu();app.innerHTML=await h(a.slice(1));window.scrollTo(0,0);fx()}
+async function route(){clearInterval(timer);const p=location.hash.replace(/^#/,'')||'/';const a=p.split('/').filter(Boolean);const h=R['/'+(a[0]||'')]||R['/'];menu();const _m=document.querySelector('link[rel=manifest]');if(_m)_m.href=(me&&me.admin&&p.startsWith('/admin'))?'admin-manifest.webmanifest':'manifest.json';app.innerHTML=await h(a.slice(1));window.scrollTo(0,0);fx()}
 addEventListener('hashchange',route);
 (async()=>{await loadMe();try{let v=localStorage.vid;if(!v){v=localStorage.vid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())}sb.rpc('p_visit',{v}).then(()=>{})}catch(e){}route()})();
 
