@@ -84,7 +84,7 @@ async '/admin'(p){if(!me||!me.admin)return need();
 };
 
 let AIH=[];
-async function askAI(msgs,mode){const {data,error}=await sb.functions.invoke('ai3',{body:{messages:msgs,mode}});
+async function askAI(msgs,mode){const {data,error}=await sb.functions.invoke('ai5',{body:{messages:msgs,mode}});
  if(error){let m='تعذر الاتصال بالمساعد';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){if(error.message)m=error.message}throw new Error(m)}
  if(!data||data.error)throw new Error((data&&data.error)||'رد غير مفهوم');return data}
 let WQ=[];
@@ -113,7 +113,7 @@ async function saveKey(){const i=document.getElementById('gk'),m=document.getEle
  const v=raw.replace(/[\s\u200b\u200e\u200f\u00a0]+/g,'');
  if(!v){if(m)m.innerHTML='<span class="bad">الصق المفتاح الأول في الخانة اللي فوق</span>';return}
  if(m)m.innerHTML='<span class="pulse">بيتحقق من المفتاح ويحفظه...</span>';i.value='';
- try{const {data,error}=await sb.functions.invoke('ai3',{body:{mode:'setkey',name:'gemini',value:v}});
+ try{const {data,error}=await sb.functions.invoke('ai5',{body:{mode:'setkey',name:'gemini',value:v}});
   if(error||!data||!data.ok){let e='تعذر الحفظ';try{const j=await error.context.json();if(j&&j.error)e=j.error}catch(_){}
    if(m)m.innerHTML='<span class="bad">'+esc(e)+'</span>';return}
   if(m)m.innerHTML='<span class="good">✓ المفتاح اتحفظ في السيرفر (طوله '+data.len+' حرف). جرّب تقرأ صورة دلوقتي.</span>'}
@@ -157,11 +157,12 @@ function normQ(q){let type=['mcq','tf','short','essay','code'].includes(q.type)?
  return {type,body:String(q.body||'').trim(),options:opts,points:1,answer:ans,rubric:AUTO.includes(type)?'':String(q.model_answer||'')}}
 async function shrink(f){const bm=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
 async function ocrOne(f){const url=await shrink(f);
- const {data,error}=await sb.functions.invoke('ai3',{body:{mode:'ocr',image:url}});
+ const {data,error}=await sb.functions.invoke('ai5',{body:{mode:'ocr',image:url}});
  if(error){let m='تعذر الاتصال بالسيرفر';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){if(error.message)m=error.message}throw new Error(m)}
  if(!data||data.error)throw new Error((data&&data.error)||'رد غير مفهوم');
  return data}
-async function ocr(){const files=[...($('#img').files||[])],st=$('#ost');if(!files.length){st.textContent='اختار صورة الأول';return}
+let LASTERR='';
+async function ocr(){LASTERR='';const files=[...($('#img').files||[])],st=$('#ost');if(!files.length){st.textContent='اختار صورة الأول';return}
  PV=[];$('#pv').innerHTML='';const msg=document.querySelector('#pvmsg');if(msg)msg.innerHTML='';
  st.innerHTML=files.map((f,i)=>`<div class="hint" id="pgr${i}">صفحة ${i+1}: في الانتظار...</div>`).join('')+'<div class="hint" id="pgsum"></div>';
  let done=0,fail=0;const t0=Date.now();
@@ -170,13 +171,13 @@ async function ocr(){const files=[...($('#img').files||[])],st=$('#ost');if(!fil
    const d=await ocrOne(f);const j=parseJ(d.text);const qs=(j.questions||j).map(normQ).filter(q=>q.body);
    PV.push(...qs);done++;
    if(el)el.innerHTML='✓ صفحة '+(i+1)+': '+qs.length+' سؤال'+(d.ms?' · '+Math.round(d.ms/1000)+' ث':'');
-  }catch(e){fail++;if(el)el.innerHTML='<span class="bad">✗ صفحة '+(i+1)+': '+esc(e.message||e)+'</span>'}
+  }catch(e){fail++;LASTERR=String(e.message||e);if(el)el.innerHTML='<span class="bad">✗ صفحة '+(i+1)+': '+esc(e.message||e)+'</span>'}
   const s2=document.getElementById('pgsum');
   if(s2)s2.innerHTML='خلص '+done+' من '+files.length+' صفحة'+(fail?' · فشل '+fail:'')+' · '+(Math.round((Date.now()-t0)/1000))+' ث';
   drawPV()}));
  const s3=document.getElementById('pgsum');
  if(s3)s3.innerHTML='خلص '+done+' من '+files.length+' صفحة'+(fail?' · فشل '+fail:'')+' · '+(Math.round((Date.now()-t0)/1000))+' ث';
- if(!PV.length){st.innerHTML='<div class="msg">مقدرتش أقرا أسئلة من الصور دي. جرّب صورة أوضح أو أقرب للورقة، أو استخدم قراءة المتصفح، أو أدخل يدوياً.</div><button class="btn ghost" style="padding:4px 14px" onclick="ocr()">🔄 حاول تاني</button> <button class="btn ghost" style="padding:4px 14px" onclick="ocrFallback()">📷 قراءة بالمتصفح</button> <button class="btn ghost" style="padding:4px 14px" onclick="tab(1)">✍️ أدخل يدوياً</button>';return}
+ if(!PV.length){st.insertAdjacentHTML('beforeend','<div class="msg"><b>مقدرتش أقرا أسئلة من الصور دي.</b><br>السبب الحقيقي: '+esc(LASTERR||'مفيش تفاصيل')+'</div><button class="btn ghost" style="padding:4px 14px" onclick="ocr()">🔄 حاول تاني</button> <button class="btn ghost" style="padding:4px 14px" onclick="ocrFallback()">📷 قراءة بالمتصفح</button> <button class="btn ghost" style="padding:4px 14px" onclick="tab(1)">✍️ أدخل يدوياً</button>');return}
  if(fail){const w=document.getElementById('pgsum');if(w)w.innerHTML+=' <button class="btn ghost" style="padding:2px 12px" onclick="ocr()">🔄 أعد قراءة الصفحات</button>'}
 }
 async function ocrFallback(){const files=[...$('#img').files],st=$('#ost');PV=[];try{for(const f of files){const r=await Tesseract.recognize(f,'ara+eng',{logger:m=>{if(m.status)st.textContent=m.status+' '+Math.round((m.progress||0)*100)+'%'}});PV.push(...parseQs(r.data.text).map(q=>({...q,rubric:''})))}st.textContent=PV.length?`تم استخراج ${PV.length} سؤال (OCR). راجعها.`:'لم أتمكن من التمييز.';drawPV()}catch(e){st.innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
