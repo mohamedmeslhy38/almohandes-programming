@@ -615,7 +615,7 @@ R['/exam']=async function(p){
  const id=+p[0];
  const [{data:e},{data:qs},{data:at}]=await Promise.all([
   sb.from('p_exams').select('*').eq('id',id).maybeSingle(),
-  sb.from('p_questions').select('id',{count:'exact'}).eq('exam_id',id),
+  sb.rpc('p_exam_count',{eid:id}),
   sb.from('p_attempts').select('id,submitted_at,deadline_at').eq('exam_id',id).eq('student_id',me.id)]);
  if(!e)return '<div class="card wcard"><div class="ic">🔒</div><h3>الاختبار مش متاح لصفك</h3><p class="mut">الاختبار ده مش موجود أو مش متاح لصفك الدراسي.</p><a class="btn" href="#/exams">رجوع لاختباراتي</a></div>';
  if(!okG(e))return `<div class="card"><p>هذا الاختبار لصف آخر.</p><a class="btn" href="#/exams">رجوع</a></div>`;
@@ -624,7 +624,7 @@ R['/exam']=async function(p){
  const st=xst(e);
  if(st!='open')return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p>${st=='soon'?'⏳ لم يبدأ بعد':'⛔ انتهى وقت الاختبار'}</p>${xbadge(e)}<br><a class="btn" href="#/exams">رجوع</a></div>`;
  if(!open&&done>=1&&(e.attempts_allowed||1)<=done)return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p>سبق إنك أديت هذا الاختبار.</p><a class="btn" href="#/me">نتائجي</a></div>`;
- const n=(qs&&qs.count)||0;
+ const n=(typeof qs==='number'?qs:0);
  const rows=[['عدد الأسئلة',n+' سؤال'],['مدة الاختبار',(e.duration_min||0)?e.duration_min+' دقيقة':'بلا وقت محدد'],
   ['المحاولات المسموحة',(e.attempts_allowed||1)],['ترتيب الأسئلة','عشوائي لكل طالب'],['إظهار النتيجة',e.show_results=='after'?'بعد مراجعة المدرّس':'فوراً بعد التسليم']];
  window.__xcode=null;
