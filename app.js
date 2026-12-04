@@ -619,3 +619,29 @@ R['/exam']=async function(p){
  <button class="btn" id="xgo2" disabled onclick="x2begin(${id})">${open?'أكمل الامتحان':'ابدأ الامتحان'}</button>
  ${open?'<p class="mut" style="margin-top:8px">عندك محاولة شغالة بالفعل — «أكمل الامتحان» هترجعك لنفس المحاولة.</p>':''}</div>`;
 };
+
+/* ==== EXAM PAGE v3: no watermark, fullscreen + overlay ==== */
+function x2wm(){return ''}
+function x2ov(){
+ let o=document.getElementById('xov');
+ if(!o){o=document.createElement('div');o.id='xov';o.innerHTML='<div class="ovc"><div class="ic">🔒</div><h3>الامتحان متوقف مؤقتاً</h3><p>رجعت للصفحة؟ كمّل من مكانك.</p><button class="btn" onclick="x2back()">رجوع للامتحان</button></div>';document.body.appendChild(o)}
+ return o;
+}
+function x2hide(on){const o=x2ov();o.classList.toggle('on',!!on)}
+function x2back(){x2hide(false);const q=document.getElementById('xq');if(q&&q.requestFullscreen){q.requestFullscreen().catch(()=>{})}}
+function x2fs(){
+ const el=document.getElementById('xq');
+ if(el&&el.requestFullscreen){el.requestFullscreen().catch(()=>{})}
+ if(!window.__xfs){window.__xfs=true;
+  document.addEventListener('fullscreenchange',()=>{
+   if(!X2.aid)return;
+   if(!document.fullscreenElement){x2leave();toast('تم تسجيل خروجك من وضع الامتحان',4000)}
+  })}
+}
+async function x2begin(id){
+ const {data:r,error}=await sb.rpc('p_start',{eid:id,code:(window.__xcode||null)});
+ if(error){const m=error.message||'';toast(m.includes('code')?'الكود غير صحيح':(m.includes('already')?'سبق إنك أديت الاختبار':'تعذر بدء الاختبار، جرّب تاني'));return}
+ const [{data:e},{data:qs}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('id,exam_id,pos,type,body,options,points').eq('exam_id',id).order('pos').order('id')]);
+ x2render(e,qs||[],r,e.one_question===true);
+ x2fs();
+}
