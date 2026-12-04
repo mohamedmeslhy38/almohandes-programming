@@ -1,4 +1,4 @@
-/* JavaScript code editor: sandboxed run, console, timeout, snippets, HTML/CSS preview, AI hint */
+/* JavaScript + Python code editor: sandboxed run, console, timeout, snippets, AI hint */
 (function(){
   if(window.__jse)return;window.__jse=1;
   var st=document.createElement('style');
@@ -10,7 +10,7 @@
   +'.jse .row .run{background:linear-gradient(135deg,#22c17a,#119a5c);color:#fff;flex:2 1 140px}.jse .row .ai{background:linear-gradient(135deg,#8b5cf6,#6d3ae0);color:#fff}'
   +'.jse .out{background:#0b0f1d;color:#d6e2ff;border-radius:14px;padding:12px;min-height:90px;direction:ltr;text-align:left;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:6px 0}'
   +'.jse .out .e{color:#ff8b8b}.jse .out .w{color:#ffd37a}.jse .out .ok{color:#7be3a6}.jse .lbl{font-weight:700;margin:12px 0 2px;color:#dfe6ff}body.onlight .jse .lbl{color:#2b2f55}'
-  +'.jse iframe.pv{width:100%;height:300px;border:1px solid #cfd3e6;border-radius:14px;background:#fff}'
+  +'.jse textarea.in{min-height:70px}'
   +'.jse .hint{color:#1b1f3a;background:#fff;border:1px solid #d9ccff;border-radius:16px;padding:14px;margin:10px 0;line-height:1.9;box-shadow:0 6px 18px rgba(80,40,160,.08)}.jse .hint pre{direction:ltr;text-align:left;background:#0f1424;color:#e6edff;padding:10px;border-radius:10px;overflow:auto;font-size:13.5px}'
   +'.jse .snips{color:#1b1f3a;background:#fff;border:1px solid #dfe2ee;border-radius:14px;padding:8px;margin:8px 0}.jse .snip{display:flex;gap:6px;align-items:center;padding:6px;border-bottom:1px solid #eef0f6}.jse .snip:last-child{border:0}.jse .snip span{flex:1;font-weight:600}.jse .snip button{border:0;border-radius:10px;padding:8px 12px;background:#eef0fb;font-weight:700;cursor:pointer}'
   +'.jsh{display:flex;align-items:center;gap:14px;text-decoration:none;margin:14px auto;max-width:560px;padding:14px 16px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#f7b733,#e8590c);box-shadow:0 10px 26px rgba(232,89,12,.3)}'
@@ -34,7 +34,15 @@
     {n:'مصفوفة',c:'const fruits = ["تفاح", "موز", "برتقال"];\nfruits.push("مانجا");\nfruits.forEach(function (f, i) {\n  console.log(i + 1, f);\n});\nconsole.log(fruits.length);'},
     {n:'فيها غلط (جرّب ساعدني)',c:'let total = 0;\nfor (let i = 1; i <= 3; i++) {\n  total = total + i\n}\nconsole.log(totl);'}
   ];
-  var HX='<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<style>\n  body{font-family:sans-serif;text-align:center;padding:20px;background:#f4f7ff}\n  h1{color:#1d6fd6}\n  button{background:#1d6fd6;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:16px}\n</style>\n</head>\n<body>\n  <h1>أهلاً بيك 👋</h1>\n  <p>ده أول صفحة HTML ليك</p>\n  <button>اضغط هنا</button>\n</body>\n</html>';
+  var PX=[
+    {n:'أهلاً بالعالم',c:'print("أهلاً يا مهندس 👋")\nname = "محمد"\nprint("اسمي", name)'},
+    {n:'جمع أرقام',c:'a = 5\nb = 7\nprint("المجموع =", a + b)\nprint("الضرب =", a * b)'},
+    {n:'قراءة مدخلات input',c:'name = input("اسمك ايه؟ ")\nage = int(input("عمرك كام؟ "))\nprint("أهلاً", name)\nprint("بعد سنة هيبقى عمرك", age + 1)',i:'محمد\n20'},
+    {n:'حلقة for',c:'for i in range(1, 6):\n    print("الرقم", i)'},
+    {n:'دالة',c:'def square(x):\n    return x * x\n\nprint(square(4))\nprint(square(9))'},
+    {n:'قائمة list',c:'fruits = ["تفاح", "موز", "برتقال"]\nfruits.append("مانجا")\nfor i, f in enumerate(fruits, 1):\n    print(i, f)\nprint(len(fruits))'},
+    {n:'فيها غلط (جرّب ساعدني)',c:'total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(totl)'}
+  ];
   var KEY='jse_snips_v1',DKEY='jse_draft_v1';
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
@@ -48,7 +56,7 @@
     return o;
   }
 
-  var S={mode:'js',js:null,html:null,err:'',busy:false,runId:0,frame:null,timer:null};
+  var S={mode:'js',js:null,py:null,pin:null,err:'',busy:false,runId:0,frame:null,timer:null};
   function runJS(code){
     var out=document.getElementById('jseOut');
     stop();
@@ -81,6 +89,40 @@
     document.body.appendChild(f);
     S.timer=setTimeout(function(){if(done)return;add('e','⏱ الكود اتأخر أكتر من ٥ ثواني واتوقف (غالبًا حلقة مالهاش نهاية). راجع شرط الحلقة.');S.err='الكود اتوقف بعد 5 ثواني (حلقة لا نهائية محتملة)';fin();showAi();},5000);
   }
+  var PYV='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+  function runPY(code,inputs){
+    var out=document.getElementById('jseOut');
+    stop();out.innerHTML='';S.err='';S.lastOut='';
+    var id=++S.runId;
+    function add(cls,txt){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;out.appendChild(d);S.lastOut+=txt+'\n';}
+    var st=document.createElement('div');st.style.opacity='.7';st.textContent='⏳ بجهّز بايثون... (أول مرة بتاخد وقت أطول شوية)';out.appendChild(st);
+    var wcode='importScripts('+JSON.stringify(PYV+'pyodide.js')+');'
+      +'var INP='+JSON.stringify(String(inputs||'').split('\n')).replace(/</g,'\\u003c')+';if(!String(INP.join("")).length&&INP.length===1)INP=[];'
+      +'(async function(){try{var py=await loadPyodide({indexURL:'+JSON.stringify(PYV)+'});postMessage({t:"ready"});'
+      +'py.setStdout({batched:function(s){postMessage({t:"log",v:s})}});py.setStderr({batched:function(s){postMessage({t:"warn",v:s})}});'
+      +'var q=INP.slice();py.setStdin({stdin:function(){return q.length?q.shift():undefined}});'
+      +'try{await py.runPythonAsync('+JSON.stringify(code).replace(/</g,'\\u003c')+');}catch(e){postMessage({t:"err",v:String(e&&e.message||e)});}'
+      +'postMessage({t:"done"});}catch(e){postMessage({t:"err",v:"مقدرتش أحمّل بايثون: "+String(e&&e.message||e),load:1});postMessage({t:"done"});}})();';
+    var boot='<!DOCTYPE html><html><body><script>var w=new Worker(URL.createObjectURL(new Blob(['+JSON.stringify(wcode).replace(/</g,'\\u003c')+'],{type:"text/javascript"})));'
+      +'w.onmessage=function(e){parent.postMessage({jse:'+id+',m:e.data},"*")};w.onerror=function(e){parent.postMessage({jse:'+id+',m:{t:"err",v:String(e.message||"error"),load:1}},"*");e.preventDefault&&e.preventDefault()};<\/script></body></html>';
+    var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.display='none';f.srcdoc=boot;S.frame=f;
+    var done=false,runT=null,loadT=null;
+    function fin(){done=true;clearTimeout(runT);clearTimeout(loadT);window.removeEventListener('message',onm);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},50);setBusy(false);}
+    function tidy(m){var L=String(m).split('\n'),o=[];for(var i=0;i<L.length;i++){if(/\/lib\/python|_pyodide|pyodide\/|File "<frozen/.test(L[i])){if(/^\s{4,}/.test(L[i+1]||''))i++;continue;}o.push(L[i]);}return o.join('\n').trim();}
+    function onm(e){
+      if(!e.data||e.data.jse!==id||e.source!==f.contentWindow)return;
+      var m=e.data.m||{};
+      if(m.t==='ready'){if(st.parentNode)st.parentNode.removeChild(st);clearTimeout(loadT);runT=setTimeout(function(){if(done)return;add('e','⏱ الكود اتأخر أكتر من ٨ ثواني واتوقف (غالبًا حلقة مالهاش نهاية). راجع شرط الحلقة.');S.err='الكود اتوقف بعد 8 ثواني (حلقة لا نهائية محتملة)';fin();},8000);}
+      else if(m.t==='log')add('',m.v);
+      else if(m.t==='warn')add('w',m.v);
+      else if(m.t==='err'){if(st.parentNode)st.parentNode.removeChild(st);var tx=tidy(m.v);add('e','❌ '+tx);S.err=tx;}
+      else if(m.t==='done'){if(st.parentNode)st.parentNode.removeChild(st);if(out.children.length===0)add('ok','✔ اتنفّذ الكود من غير ما يطبع حاجة');fin();}
+    }
+    window.addEventListener('message',onm);
+    S.stop=function(){if(!done){fin();}};
+    setBusy(true);document.body.appendChild(f);
+    loadT=setTimeout(function(){if(done)return;if(st.parentNode)st.parentNode.removeChild(st);add('e','⏱ بايثون اتأخر في التحميل. اتأكد من النت وجرّب تاني.');fin();},90000);
+  }
   function stop(){if(S.stop){try{S.stop();}catch(e){}S.stop=null;}}
   function setBusy(b){S.busy=b;var r=document.getElementById('jseRun');if(r){r.disabled=b;r.textContent=b?'⏳ بيشتغل...':'▶ تشغيل';}}
   function showAi(){}
@@ -89,68 +131,62 @@
     var snips=load(KEY,[]);
     var isJs=S.mode==='js';
     var h='<div class="jse"><h2>💻 محرر الأكواد</h2><p class="m">اكتب الكود وشغّله مباشرة. الكود بيتنفّذ في مكان معزول وآمن ومالوش علاقة بحسابك.</p>'
-      +'<div class="tabs"><button id="jseTJ" class="'+(isJs?'on':'')+'">JavaScript</button><button id="jseTH" class="'+(isJs?'':'on')+'">HTML + CSS</button></div>';
+      +'<div class="tabs"><button id="jseTJ" class="'+(isJs?'on':'')+'">JavaScript</button><button id="jseTP" class="'+(isJs?'':'on')+'">Python 🐍</button></div>';
     h+='<textarea id="jseCode" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>';
-    h+='<div class="row"><button class="run" id="jseRun">'+(isJs?'▶ تشغيل':'▶ معاينة')+'</button>'
-      +(isJs?'<button class="ai" id="jseAi">🤖 ساعدني في الكود</button>':'')
+    if(!isJs)h+='<div class="lbl">المدخلات (لو الكود بيستخدم input، اكتب كل قيمة في سطر)</div><textarea id="jseIn" class="in" spellcheck="false" placeholder="مثال:&#10;محمد&#10;20"></textarea>';
+    h+='<div class="row"><button class="run" id="jseRun">▶ تشغيل</button><button class="ai" id="jseAi">🤖 ساعدني في الكود</button>'
       +'<button id="jseSave">💾 حفظ</button><button id="jseClr">🧹 مسح</button></div>';
-    if(isJs){h+='<div class="lbl">النتيجة</div><div class="out" id="jseOut"><span style="opacity:.6">هتظهر النتيجة هنا بعد التشغيل</span></div>';}
-    else{h+='<div class="lbl">المعاينة</div><iframe class="pv" id="jsePv" sandbox=""></iframe>';}
+    h+='<div class="lbl">النتيجة</div><div class="out" id="jseOut"><span style="opacity:.6">هتظهر النتيجة هنا بعد التشغيل</span></div>';
     h+='<div id="jseHint"></div>';
-    h+='<div class="lbl">أمثلة جاهزة</div><div class="row">'
-      +'<select id="jseEx"><option value="">اختار مثال...</option>'+(isJs?EX.map(function(x,i){return '<option value="'+i+'">'+esc(x.n)+'</option>';}).join(''):'<option value="h">صفحة HTML بسيطة</option>')+'</select></div>';
+    var ex=isJs?EX:PX;
+    h+='<div class="lbl">أمثلة جاهزة</div><div class="row"><select id="jseEx"><option value="">اختار مثال...</option>'+ex.map(function(x,i){return '<option value="'+i+'">'+esc(x.n)+'</option>';}).join('')+'</select></div>';
     h+='<div class="lbl">أكوادك المحفوظة على الجهاز ('+snips.length+')</div><div class="snips" id="jseSn">'
-      +(snips.length?snips.map(function(s,i){return '<div class="snip"><span>'+(s.t==='h'?'🌐 ':'⚡ ')+esc(s.n)+'</span><button data-o="'+i+'">فتح</button><button data-d="'+i+'">حذف</button></div>';}).join(''):'<div style="padding:10px;color:#5b6178">لسه مفيش أكواد محفوظة.</div>')
+      +(snips.length?snips.map(function(s,i){return '<div class="snip"><span>'+(s.t==='p'?'🐍 ':'⚡ ')+esc(s.n)+'</span><button data-o="'+i+'">فتح</button><button data-d="'+i+'">حذف</button></div>';}).join(''):'<div style="padding:10px;color:#5b6178">لسه مفيش أكواد محفوظة.</div>')
       +'</div></div>';
     return h;
   }
-  function code(){return document.getElementById('jseCode').value;}
-  function setCode(v){document.getElementById('jseCode').value=v;if(S.mode==='js')S.js=v;else S.html=v;save(DKEY,{js:S.js,html:S.html});}
-  function preview(){var f=document.getElementById('jsePv');if(f)f.srcdoc=code();}
+  function persist(){save(DKEY,{js:S.js,py:S.py,pin:S.pin});}
+  function setCode(v,inp){var ta=document.getElementById('jseCode');ta.value=v;if(S.mode==='js')S.js=v;else{S.py=v;var ie=document.getElementById('jseIn');if(ie){ie.value=inp||'';S.pin=inp||'';}}persist();}
   function bind(){
     var ta=document.getElementById('jseCode');if(!ta)return;
-    ta.value=S.mode==='js'?(S.js==null?EX[0].c:S.js):(S.html==null?HX:S.html);
-    if(S.js==null)S.js=EX[0].c;if(S.html==null)S.html=HX;
-    ta.addEventListener('input',function(){if(S.mode==='js')S.js=ta.value;else S.html=ta.value;save(DKEY,{js:S.js,html:S.html});});
-    ta.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.value=ta.value.slice(0,s)+'  '+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+2;ta.dispatchEvent(new Event('input'));}});
+    if(S.js==null)S.js=EX[0].c;if(S.py==null)S.py=PX[0].c;if(S.pin==null)S.pin='';
+    ta.value=S.mode==='js'?S.js:S.py;
+    var ie=document.getElementById('jseIn');if(ie){ie.value=S.pin;ie.addEventListener('input',function(){S.pin=ie.value;persist();});}
+    ta.addEventListener('input',function(){if(S.mode==='js')S.js=ta.value;else S.py=ta.value;persist();});
+    ta.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.value=ta.value.slice(0,s)+(S.mode==='py'?'    ':'  ')+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+(S.mode==='py'?4:2);ta.dispatchEvent(new Event('input'));}});
     document.getElementById('jseTJ').onclick=function(){stop();S.mode='js';rerender();};
-    document.getElementById('jseTH').onclick=function(){stop();S.mode='html';rerender();};
-    document.getElementById('jseRun').onclick=function(){if(S.mode==='js')runJS(ta.value);else preview();};
-    document.getElementById('jseClr').onclick=function(){setCode('');var o=document.getElementById('jseOut');if(o)o.innerHTML='';var hh=document.getElementById('jseHint');hh.innerHTML='';};
-    document.getElementById('jseEx').onchange=function(){var v=this.value;if(v==='')return;if(v==='h')setCode(HX);else setCode(EX[+v].c);this.value='';};
+    document.getElementById('jseTP').onclick=function(){stop();S.mode='py';rerender();};
+    document.getElementById('jseRun').onclick=function(){if(S.busy)return;if(S.mode==='js')runJS(ta.value);else runPY(ta.value,ie?ie.value:'');};
+    document.getElementById('jseClr').onclick=function(){setCode('');var o=document.getElementById('jseOut');if(o)o.innerHTML='';document.getElementById('jseHint').innerHTML='';};
+    document.getElementById('jseEx').onchange=function(){var v=this.value;if(v==='')return;var x=(S.mode==='js'?EX:PX)[+v];setCode(x.c,x.i);this.value='';};
     document.getElementById('jseSave').onclick=function(){
       var n=prompt('اسم الكود المحفوظ:','');if(n===null)return;n=(n||'').trim()||'كود بدون اسم';
-      var l=load(KEY,[]);l.unshift({n:n.slice(0,40),c:ta.value,t:S.mode==='js'?'j':'h'});l=l.slice(0,30);
+      var l=load(KEY,[]);l.unshift({n:n.slice(0,40),c:ta.value,t:S.mode==='js'?'j':'p',i:ie?ie.value:''});l=l.slice(0,30);
       if(!save(KEY,l)){alert('مقدرتش أحفظ الكود على الجهاز.');return;}rerender();
     };
     document.getElementById('jseSn').onclick=function(e){
       var t=e.target,l=load(KEY,[]);
-      if(t.getAttribute('data-o')!=null){var s=l[+t.getAttribute('data-o')];if(!s)return;S.mode=s.t==='h'?'html':'js';if(S.mode==='js')S.js=s.c;else S.html=s.c;rerender();}
+      if(t.getAttribute('data-o')!=null){var s=l[+t.getAttribute('data-o')];if(!s)return;if(s.t==='p'){S.mode='py';S.py=s.c;S.pin=s.i||'';}else{S.mode='js';S.js=s.c;}persist();rerender();}
       else if(t.getAttribute('data-d')!=null){if(!confirm('تحذف الكود ده؟'))return;l.splice(+t.getAttribute('data-d'),1);save(KEY,l);rerender();}
     };
     var ai=document.getElementById('jseAi');
-    if(ai)ai.onclick=async function(){
+    ai.onclick=async function(){
       var hh=document.getElementById('jseHint');
       if(typeof me==='undefined'||!me){hh.innerHTML='<div class="hint">سجّل دخولك الأول عشان المساعد يقدر يساعدك. <a href="#/login">تسجيل الدخول</a></div>';return;}
       var c=ta.value.slice(0,4000);
       ai.disabled=true;hh.innerHTML='<div class="hint">🤖 بفكر في الغلط...</div>';
       try{
-        var r=await sb.functions.invoke('tgbot',{body:{mode:'codehint',code:c,error:String(S.err||'').slice(0,600),out:String(S.lastOut||'').slice(0,600)}});
+        var r=await sb.functions.invoke('tgbot',{body:{mode:'codehint',lang:S.mode==='py'?'python':'javascript',code:c,error:String(S.err||'').slice(0,600),out:String(S.lastOut||'').slice(0,600)}});
         var d=r.data,msg='';
         if(d&&d.text){hh.innerHTML='<div class="hint">'+fmtHint(d.text)+'</div>';}
-        else{
-          try{var tx=r.error&&r.error.context&&await r.error.context.json();msg=(tx&&tx.error)||'';}catch(e){}
-          hh.innerHTML='<div class="hint">'+esc(msg||'المساعد مش متاح دلوقتي، جرّب بعد شوية.')+'</div>';
-        }
+        else{try{var tx=r.error&&r.error.context&&await r.error.context.json();msg=(tx&&tx.error)||'';}catch(e){}hh.innerHTML='<div class="hint">'+esc(msg||'المساعد مش متاح دلوقتي، جرّب بعد شوية.')+'</div>';}
       }catch(e){hh.innerHTML='<div class="hint">المساعد مش متاح دلوقتي، جرّب بعد شوية.</div>';}
       ai.disabled=false;
     };
-    if(S.mode==='html')preview();
   }
-  var host=null;
   function rerender(){var el=document.getElementById('jseHost');if(!el)return;el.innerHTML=view();bind();}
   R['/code']=async function(){
-    var d=load(DKEY,null);if(d){if(S.js==null)S.js=d.js;if(S.html==null)S.html=d.html;}
+    var d=load(DKEY,null);if(d){if(S.js==null)S.js=d.js;if(S.py==null)S.py=d.py;if(S.pin==null)S.pin=d.pin;}
     var tries=0;(function w(){if(document.getElementById('jseCode'))bind();else if(tries++<40)setTimeout(w,50);})();
     return '<div id="jseHost">'+view()+'</div>';
   };
