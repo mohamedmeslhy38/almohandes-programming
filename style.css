@@ -255,3 +255,13 @@ body.auth #mlogin{display:none!important}
 #xq:fullscreen{background:var(--bg);padding:18px;overflow:auto}
 
 #mlogin.hide{display:none!important}
+
+/* ==== MODAL ==== */
+#xmdl{display:none}
+#xmdl.on{display:grid;position:fixed;inset:0;z-index:80;background:rgba(4,6,16,.62);place-items:center;padding:18px}
+#xmdl .mdlc{background:rgba(16,22,48,.99);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:420px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#xmdl h3{margin:0 0 6px}
+#xmdl p{margin:0 0 12px;font-size:.92rem}
+#xmdl input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px;font:inherit;margin-bottom:12px}
+#xmdl .mdlb{display:flex;gap:10px}
+#xmdl .btn{flex:1;justify-content:center;text-align:center}
