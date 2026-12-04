@@ -678,4 +678,4 @@ R['/exams']=async function(p){
  return EX_ADMIN(p);
 };
 const __m1=window.menu;
-window.menu=function(){__m1();var l=document.getElementById('mlogin');if(l&&!me){var h=location.hash||'';l.style.display=(h.indexOf('#/exams')===0||h.indexOf('#/login')===0)?'none':''}};
+window.menu=function(){__m1();var l=document.getElementById('mlogin');if(l&&!me){var h=location.hash||'';l.classList.toggle('hide',h.indexOf('#/exams')===0||h.indexOf('#/login')===0)}};
