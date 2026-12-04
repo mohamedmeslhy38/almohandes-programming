@@ -66,8 +66,8 @@ async '/exams'(){if(!me)return need();if(!me.admin&&!me.approved)return pend();
  if(!me.admin&&!me.grade)return `<h2 class="sec" style="margin-top:30px">اختر صفك الدراسي</h2><p class="sub">ستظهر لك اختبارات وملفات صفك فقط. يمكنك التغيير في أي وقت.</p><div class="grid gpick">${['g1','bac'].map(k=>`<button class="card gcard" onclick="setGrade('${k}')"><div class="ic">${k=='g1'?'📘':'🎓'}</div><h3>${GR[k]}</h3><p style="color:var(--mut)">ابدأ الآن</p></button>`).join('')}</div>`;
  const [{data:ex0},{data:at},{data:qs}]=await Promise.all([sb.from('p_exams').select('*').order('id',{ascending:false}),sb.from('p_attempts').select('*').eq('student_id',me.id),sb.from('p_questions').select('exam_id')]);
  const ex=(ex0||[]).filter(okG);
- return `<div class="phead"><div><h2 class="sec" style="margin:30px 0 0;text-align:right">اختبارات ${me.admin?'كل الصفوف':GR[me.grade]}</h2></div>${me.admin?'':`<div><span class="tag">${GR[me.grade]}</span> <button class="btn ghost sm" onclick="setGrade(null)">تغيير الصف</button> <a class="btn ghost sm" href="#/files">📁 ملفات الصف</a></div>`}</div><div class="grid">${ex.map(e=>{const a=(at||[]).find(x=>x.exam_id==e.id),n=(qs||[]).filter(q=>q.exam_id==e.id).length;
- return `<a class="card ex" href="#/exam/${e.id}"><div class="cover code">&lt;/&gt;</div><h3 style="margin-top:10px">${esc(e.title)}</h3><p style="color:var(--mut)">${esc(e.description)}</p><span class="tag">${n} سؤال</span> <span class="tag">⏱ ${e.duration_min} دقيقة</span> ${me.admin?`<span class="tag">${GR[e.grade||'all']}</span>`:''} ${xbadge(e)} ${a?`<span class="tag good">✓ تم التسليم</span>`:''}</a>`}).join('')||'<p style="text-align:center;color:var(--mut)">لا توجد اختبارات لصفك الآن.</p>'}</div>`},
+ return `<div class="phead"><div><h2 class="sec" style="margin:30px 0 0;text-align:right">اختبارات ${me.admin?'كل الصفوف':GR[me.grade]}</h2></div>${me.admin?'':`<div><span class="tag">${GR[me.grade]}</span> <button class="btn ghost sm" onclick="setGrade(null)">تغيير الصف</button> <a class="btn ghost sm" href="#/files">ملفات الصف</a></div>`}</div><div class="grid">${ex.map(e=>{const a=(at||[]).find(x=>x.exam_id==e.id),n=(qs||[]).filter(q=>q.exam_id==e.id).length;
+ return `<a class="card ex" href="#/exam/${e.id}"><div class="cover code">&lt;/&gt;</div><h3 style="margin-top:10px">${esc(e.title)}</h3><p style="color:var(--mut)">${esc(e.description)}</p><span class="tag">${n} سؤال</span> <span class="tag">${e.duration_min} دقيقة</span> ${me.admin?`<span class="tag">${GR[e.grade||'all']}</span>`:''} ${xbadge(e)} ${a?`<span class="tag good">✓ تم التسليم</span>`:''}</a>`}).join('')||'<p style="text-align:center;color:var(--mut)">لا توجد اختبارات لصفك الآن.</p>'}</div>`},
 async '/files'(){if(!me)return need();if(!me.admin&&!me.approved)return pend();if(me.admin){location.hash='#/admin/files';return ''}
  if(!me.grade)return `<form class="box"><h2>اختر صفك أولاً</h2><a class="btn" href="#/exams">اختيار الصف</a></form>`;
  const {data}=await sb.from('p_files').select('*').order('id',{ascending:false});const L=(data||[]).filter(okG);FL=L;
@@ -312,7 +312,7 @@ function fx(){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersec
 let FL=[];let OPEN=true;
 const SZ=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const FI=m=>/pdf/.test(m)?'📕':/image/.test(m)?'🖼️':/video/.test(m)?'🎬':/audio/.test(m)?'🎧':/zip|rar|7z/.test(m)?'🗜️':/word|document/.test(m)?'📝':/sheet|excel|csv/.test(m)?'📊':/presentation|powerpoint/.test(m)?'📽️':'📄';
-function subnav(a,pn){const L=[['','🏠 نظرة عامة'],['subs','📝 التسليمات'],['files','📁 الملفات'],['students','👥 الطلاب'+(pn?` <span class="cnt">${pn}</span>`:'')]];return `<div class="subnav">${L.map(([k,t])=>`<a class="${a===k?'on':''}" href="#/admin${k?'/'+k:''}">${t}</a>`).join('')}</div>`}
+function subnav(a,pn){const L=[['','🏠 نظرة عامة'],['subs','التسليمات'],['files','الملفات'],['students','👥 الطلاب'+(pn?` <span class="cnt">${pn}</span>`:'')]];return `<div class="subnav">${L.map(([k,t])=>`<a class="${a===k?'on':''}" href="#/admin${k?'/'+k:''}">${t}</a>`).join('')}</div>`}
 function drawFiles(){const q=($('#fq')?.value||'').trim().toLowerCase(),dn=JSON.parse(localStorage.fdone||'[]');const L=FL.filter(f=>!q||(f.title+' '+(f.description||'')).toLowerCase().includes(q));
  $('#fl').innerHTML=L.map(f=>`<div class="card fcard"><div class="ic">${FI(f.mime||'')}</div><h3>${esc(f.title)}</h3><p style="color:var(--mut)">${esc(f.description||'')}</p><span class="tag">${SZ(f.size||0)}</span> <span class="tag">${GR[f.grade]}</span><div class="row" style="margin-top:12px"><button class="btn sm" onclick="getFile(${f.id},false)">فتح</button><button class="btn ghost sm" onclick="getFile(${f.id},true)">⬇ تحميل</button><button class="btn ghost sm${dn.includes(f.id)?' on':''}" onclick="doneFile(${f.id})">${dn.includes(f.id)?'✓ تمت':'تمت المذاكرة'}</button></div></div>`).join('')||'<p style="text-align:center;color:var(--mut)">لا توجد ملفات.</p>'}
 function doneFile(id){const d=JSON.parse(localStorage.fdone||'[]'),i=d.indexOf(id);i<0?d.push(id):d.splice(i,1);localStorage.fdone=JSON.stringify(d);drawFiles()}
@@ -362,7 +362,7 @@ R['/exams']=async function(p){
 function exCard(e,s){const a=exAvg(s),st=xst(e);
  return `<a class="card excard" href="#/ex/${e.id}/q" data-t="${esc(e.title)}" data-s="${st}" data-g="${e.grade||''}">
   <div class="exct"><b>${esc(e.title)}</b><span class="tag ${st=='open'?'good':'bad'}">${st=='open'?'مفتوح':'مغلق'}</span></div>
-  <div class="exmeta"><span>📚 ${GR[e.grade]||'كل الصفوف'}</span><span>❓ ${s.q} سؤال</span><span>📝 ${s.n} محاولة</span></div>
+  <div class="exmeta"><span>${GR[e.grade]||'كل الصفوف'}</span><span>${s.q} سؤال</span><span>${s.n} محاولة</span></div>
   <div class="exfoot"><span>متوسط الدرجات: <b>${a==null?'—':a+'%'}</b></span><span class="mut">${e.created_at?fdt(e.created_at).split('،')[0]:''}</span></div></a>`}
 function exFilter(){const q=(document.getElementById('exq')||{}).value||'',st=(document.getElementById('exst')||{}).value||'',g=(document.getElementById('exg')||{}).value||'';
  document.querySelectorAll('#excards .excard').forEach(c=>{
@@ -666,7 +666,7 @@ async function xStudentExams(){
    <div class="exct"><b>${esc(e.title)}</b><span class="tag ${st=='open'?'good':'bad'}">${st=='open'?'مفتوح':'مغلق'}</span></div>
    <div class="exmeta"><span>${n} سؤال</span><span>${e.duration_min||0} دقيقة</span><span>محاولات: ${left} من ${allowed}</span></div>
    <div class="exfoot"><span class="mut">${st=='open'?'متاح الآن':'غير متاح حالياً'}</span><a class="btn sm" href="${cta[1]}">${cta[0]}</a></div></div>`}).join('');
- return `<div class="exhead"><div><h2 class="sec" style="margin:0">اختبارات ${GR[me.grade]||''}</h2><p class="sub" style="margin:4px 0 0">الاختبارات المتاحة لصفك فقط.</p></div><a class="btn ghost sm" href="#/files">📁 ملفات الصف</a></div>
+ return `<div class="exhead"><div><h2 class="sec" style="margin:0">اختبارات ${GR[me.grade]||''}</h2><p class="sub" style="margin:4px 0 0">الاختبارات المتاحة لصفك فقط.</p></div><a class="btn ghost sm" href="#/files">ملفات الصف</a></div>
  <div class="grid excards">${cards||'<div class="card"><p class="mut">لا توجد اختبارات لصفك الآن. هتظهر هنا أول ما المدرّس يفتحها.</p></div>'}</div>`;
 }
 const EX_ADMIN=R['/exams'];
