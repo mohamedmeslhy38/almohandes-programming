@@ -182,7 +182,7 @@ body{overflow-x:hidden}
 #bg{opacity:.26}
 
 #mlogin{display:none}
-@media(max-width:860px){body:not(.auth) #mlogin{display:inline-flex!important;align-items:center;height:40px;padding:0 18px;font-size:.95rem;margin-inline-start:auto}}
+@media(max-width:860px){body:not(.auth) #mlogin:not(.hide){display:inline-flex!important;align-items:center;height:40px;padding:0 18px;font-size:.95rem;margin-inline-start:auto}}
 
 body.auth #mlogin{display:none!important}
 
