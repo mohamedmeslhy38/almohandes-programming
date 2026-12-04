@@ -142,37 +142,4 @@ body{overflow-x:hidden}
 .aibub{max-width:86%;align-self:flex-start;background:rgba(124,107,255,.12);border:1px solid rgba(124,107,255,.3);padding:10px 14px;border-radius:14px;line-height:1.9;font-size:.95rem}
 .aibub.me{align-self:flex-end;background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.32)}
 
-/* ==== NAV v23 ==== */
-.nav{flex-wrap:nowrap;height:68px;padding:0 4vw;gap:16px;align-items:center}
-.logo{white-space:nowrap;line-height:1}
-.navmid{display:flex;align-items:center;gap:16px;flex:1;justify-content:flex-end;min-width:0}
-#menu{display:flex;align-items:center;gap:6px;line-height:1}
-#menu a{white-space:nowrap;margin:0;display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:12px;line-height:1;opacity:.9;font-size:.98rem}
-#menu a:hover{background:rgba(255,255,255,.05);color:var(--txt);opacity:1}
-#menu a.on{color:#fff;background:linear-gradient(135deg,rgba(124,107,255,.95),rgba(34,211,238,.8));box-shadow:0 8px 22px rgba(124,107,255,.28);opacity:1}
-.vdiv{width:1px;height:26px;background:var(--line);flex:none}
-.utils{display:flex;align-items:center;gap:10px;flex:none}
-.utils .who{white-space:nowrap;font-size:.9rem;color:var(--mut);max-width:130px;overflow:hidden;text-overflow:ellipsis;line-height:1}
-.icobtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);display:grid;place-items:center;cursor:pointer;font-size:1rem;line-height:1;padding:0}
-.btn.sm{padding:9px 16px;font-size:.9rem;box-shadow:none;margin:0;white-space:nowrap;line-height:1.2}
-#tabbar{display:none}
-#more{display:none}
-#more.on{display:block;position:fixed;inset:0;z-index:40;background:rgba(4,6,16,.5)}
-#more .sheet{position:absolute;inset-inline:10px;bottom:86px;background:rgba(16,22,48,.99);border:1px solid var(--line);border-radius:18px;padding:10px;display:grid;gap:2px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-#more .sheet-h{font-size:.8rem;color:var(--mut);padding:6px 14px}
-#more a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:12px;color:var(--txt);text-decoration:none;font-size:1rem;margin:0}
-#more a:active{background:rgba(255,255,255,.07)}
-[data-theme=light] #tabbar{background:rgba(255,255,255,.98)}
-[data-theme=light] #more .sheet{background:#fff}
-@media(max-width:860px){
- .nav{height:60px;padding:0 14px;gap:10px}
- .navmid{display:none}
- #tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset-inline:0;bottom:0;z-index:30;background:rgba(10,14,31,.97);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
- #tabbar a,#tabbar button{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.72rem;color:var(--mut);text-decoration:none;background:none;border:0;font-family:inherit;white-space:nowrap;line-height:1;padding:0;margin:0}
- #tabbar .em{font-size:1.15rem;line-height:1}
- #tabbar .on{color:var(--gold)}
- body{padding-bottom:78px}
- main{padding:16px 14px 24px;max-width:100%}
- footer{padding-bottom:86px}
- .logo small{display:none}
-}
+#bg{opacity:.26}
