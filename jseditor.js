@@ -108,7 +108,7 @@
     var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.display='none';f.srcdoc=boot;S.frame=f;
     var done=false,runT=null,loadT=null;
     function fin(){done=true;clearTimeout(runT);clearTimeout(loadT);window.removeEventListener('message',onm);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},50);setBusy(false);}
-    function tidy(m){var L=String(m).split('\n'),o=[];for(var i=0;i<L.length;i++){if(/\/lib\/python|_pyodide|pyodide\/|File "<frozen/.test(L[i])){if(/^\s{4,}/.test(L[i+1]||''))i++;continue;}o.push(L[i]);}return o.join('\n').trim();}
+    function tidy(m){var L=String(m).split('\n'),o=[];for(var i=0;i<L.length;i++){if(/^\s*[\^~]+\s*$/.test(L[i]))continue;if(/\/lib\/python|_pyodide|pyodide\/|File "<frozen/.test(L[i])){if(/^\s{4,}/.test(L[i+1]||''))i++;continue;}o.push(L[i]);}return o.join('\n').trim();}
     function onm(e){
       if(!e.data||e.data.jse!==id||e.source!==f.contentWindow)return;
       var m=e.data.m||{};
