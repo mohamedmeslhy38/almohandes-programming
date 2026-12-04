@@ -679,3 +679,33 @@ R['/exams']=async function(p){
 };
 const __m1=window.menu;
 window.menu=function(){__m1();var l=document.getElementById('mlogin');if(l&&!me){var h=location.hash||'';l.classList.toggle('hide',h.indexOf('#/exams')===0||h.indexOf('#/login')===0)}};
+
+/* ==== CONFIRM MODAL ==== */
+function xmodal(title,msg,okText,onOk,needText){
+ const id='xmdl';
+ let d=document.getElementById(id);
+ if(!d){d=document.createElement('div');d.id=id;document.body.appendChild(d)}
+ d.innerHTML=`<div class="mdlc"><h3>${esc(title)}</h3><p class="mut">${esc(msg)}</p>${needText?`<input id="xmdl_in" placeholder="${esc(needText)}">`:''}<div class="mdlb"><button class="btn" id="xmdl_ok">${esc(okText||'تأكيد')}</button><button class="btn ghost" id="xmdl_no">إلغاء</button></div></div>`;
+ d.classList.add('on');
+ document.getElementById('xmdl_no').onclick=()=>{d.classList.remove('on')};
+ document.getElementById('xmdl_ok').onclick=async()=>{
+  if(needText){const v=(document.getElementById('xmdl_in')||{}).value||'';if(v.trim()!==needText.trim()){toast('الاسم غير مطابق، لم يُحذف شيء');return}}
+  d.classList.remove('on');await onOk();
+ };
+}
+async function exDelAttempt(eid,sid,name){
+ xmodal('حذف المحاولة','حذف محاولة '+name+'؟ هتتمسح درجته وإجاباته، وهيرجع يقدر يمتحن تاني.','تأكيد الحذف',async()=>{
+  const {error}=await sb.rpc('p_reset_attempt',{eid:eid,sid:sid});
+  if(error){toast('تعذر الحذف: '+error.message);return}
+  try{await sb.from('p_del_log').insert({exam_id:eid,student_id:sid,who:me.id,kind:'attempt',student_name:name})}catch(e){}
+  toast('اتمسحت محاولة '+name+' — الطالب يقدر يمتحن تاني الآن');route();
+ });
+}
+async function exDelAll(eid,title){
+ xmodal('حذف كل المحاولات','هتتمسح كل محاولات «'+title+'» ودرجاتها. اكتب اسم الاختبار للتأكيد.','تأكيد الحذف',async()=>{
+  const {data,error}=await sb.rpc('p_reset_exam_attempts',{eid:eid});
+  if(error){toast('تعذر الحذف: '+error.message);return}
+  try{await sb.from('p_del_log').insert({exam_id:eid,who:me.id,kind:'all',student_name:null})}catch(e){}
+  toast('اتمسحت كل المحاولات ('+((data&&data.deleted)||0)+')');route();
+ },title);
+}
