@@ -77,7 +77,7 @@ async '/exam'(p){if(!me)return need();if(!me.admin&&!me.approved)return pend();c
  if(!e)return '<p>الاختبار غير موجود</p>';
  if(!a&&!okG(e))return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><p>هذا الاختبار لصف آخر (${GR[e.grade]}).</p><br><a class="btn" href="#/exams">رجوع</a></div>`;
  if(a)return `<div class="box card" style="max-width:640px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="color:var(--mut)">تم تسليم اختبارك.</p>${resBox(a)}${fbBox(a,qs||[])}${revBox(a,qs||[])}<br><a class="btn" href="#/exams">رجوع</a></div>`;
- if(me.admin)return `<div class="card" style="margin:40px auto;max-width:560px;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات. أدِر الأسئلة من لوحة التحكم.</p><br><a class="btn" href="#/admin/exam/${id}">إدارة الأسئلة</a></div>`;
+ if(me.admin)return `<div class="card" style="margin:40px auto;max-width:560px;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات. أدِر الأسئلة من لوحة التحكم.</p><br><a class="btn" href="#/ex/${id}">إدارة الأسئلة</a></div>`;
  const stt=xst(e);if(stt!='open')return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="font-size:1.2rem">${stt=='soon'?'⏳ لم يبدأ الاختبار بعد':'⛔ انتهى وقت الاختبار'}</p>${xbadge(e)}<br><br><a class="btn" href="#/exams">رجوع</a></div>`;
  const secs=Math.max(5,Math.min(e.duration_min*60,e.closes_at?Math.floor((+new Date(e.closes_at)-Date.now())/1000):1e9));
  setTimeout(()=>startTimer(secs,id),0);
@@ -105,7 +105,7 @@ async '/admin'(p){if(!me||!me.admin)return need();
  const box='background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.32);border-radius:18px;padding:16px 10px;text-align:center';
  const big=(n,l)=>'<div style="'+box+'"><div style="font-size:30px;font-weight:800;line-height:1.15">'+n+'</div><div class="hint" style="margin-top:2px">'+l+'</div></div>';
  const cards=E.slice(0,4).map(x=>{const nq=Q.filter(q=>q.exam_id==x.id).length,na=A.filter(a=>a.exam_id==x.id).length,o=xst(x)=='open';
-  return '<a class="card xcard" href="#/admin/exam/'+x.id+'" style="display:block;text-decoration:none"><div class="exct"><b>'+esc(x.title)+'</b><span class="tag '+(o?'good':'bad')+'">'+(o?'مفتوح':'مغلق')+'</span></div><div class="exmeta"><span>'+nq+' سؤال</span><span>'+(x.duration_min||0)+' دقيقة</span><span>'+na+' تسليم</span></div></a>'}).join('');
+  return '<a class="card xcard" href="#/ex/'+x.id+'" style="display:block;text-decoration:none"><div class="exct"><b>'+esc(x.title)+'</b><span class="tag '+(o?'good':'bad')+'">'+(o?'مفتوح':'مغلق')+'</span></div><div class="exmeta"><span>'+nq+' سؤال</span><span>'+(x.duration_min||0)+' دقيقة</span><span>'+na+' تسليم</span></div></a>'}).join('');
  const hd='<div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px"><h3 style="margin:0">اختباراتك</h3><a class="btn ghost sm" href="#/exams">كل الاختبارات</a></div>';
  return subnav('',pn)+
  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">'+big((us||[]).length,'طالب مسجّل')+big(E.length,'اختبار')+big(A.length,'تسليم')+big(vToday??0,'زائر اليوم')+'</div>'+
@@ -249,7 +249,7 @@ function attemptCard(a,name,title,qs){const ess=qs.filter(q=>!AUTO.includes(q.ty
  ${ess.map(q=>`<div style="margin-top:8px"><small class="hint">${esc(q.body)} (${fmt(q.points)})</small><div class="${q.type=='code'?'mono':''}" style="white-space:pre-wrap;color:var(--mut);background:rgba(255,255,255,.03);padding:8px;border-radius:10px">${esc((a.answers||{})[q.id])||'—'}</div>${fb[q.id]?`<div style="margin-top:4px;color:var(--gold)">🤖 ${fmt(fb[q.id].score)} / ${fmt(q.points)} · ${esc(fb[q.id].feedback)}</div>`:''}</div>`).join('')}
  ${ess.length?`<div class="row" style="margin-top:10px;align-items:end"><div><label>درجة المقالي (من ${fmt(mx)})</label><input type="number" step="0.5" min="0" max="${mx}" id="g${a.id}" value="${a.manual_score??''}"></div><div><button class="btn" style="padding:8px 20px" onclick="gradeAt(${a.id},${mx})">حفظ الدرجة</button> <button class="btn ghost" style="padding:8px 20px" onclick="gradeAI(${a.id})">🤖 صحّح بالذكاء الاصطناعي</button></div></div><div id="gs${a.id}" style="margin-top:6px"></div>`:''}</div>`}
 async function gradeAt(id,mx){const v=+$('#g'+id).value;if(isNaN(v)||v<0||v>mx){alert('درجة غير صحيحة');return}await sb.from('p_attempts').update({manual_score:v}).eq('id',id);route()}
-async function addExam(f){const d=Object.fromEntries(new FormData(f));const {data,error}=await sb.from('p_exams').insert({title:d.t.trim(),description:d.ds.trim(),duration_min:+d.d,grade:d.g||'all',opens_at:fromLocalInput(d.o),closes_at:fromLocalInput(d.c)}).select().single();if(error){$('#ae').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}location.hash='#/admin/exam/'+data.id}
+async function addExam(f){const d=Object.fromEntries(new FormData(f));const {data,error}=await sb.from('p_exams').insert({title:d.t.trim(),description:d.ds.trim(),duration_min:+d.d,grade:d.g||'all',opens_at:fromLocalInput(d.o),closes_at:fromLocalInput(d.c)}).select().single();if(error){$('#ae').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}location.hash='#/ex/'+data.id}
 async function saveExam(f,id){const d=Object.fromEntries(new FormData(f)),m=$('#se');const o=fromLocalInput(d.o),c=fromLocalInput(d.c);if(o&&c&&+new Date(c)<=+new Date(o)){m.innerHTML='<div class="msg">وقت الإغلاق يجب أن يكون بعد وقت الفتح</div>';return}
  const {error}=await sb.from('p_exams').update({title:d.t.trim(),description:d.ds.trim(),duration_min:+d.d,grade:d.g||'all',opens_at:o,closes_at:c}).eq('id',id);m.innerHTML=error?'<div class="msg">'+esc(error.message)+'</div>':'<div class="ok">✓ تم حفظ الإعدادات</div>';if(!error)setTimeout(route,900)}
 async function delExam(id){if(!confirm('حذف الاختبار بكل أسئلته ونتائجه؟'))return;await sb.from('p_exams').delete().eq('id',id);route()}
@@ -430,7 +430,7 @@ R['/ex']=async function(p){
  const tabs=T.map(([k,t])=>`<a class="etab ${tab==k?'on':''}" href="#/ex/${id}/${k}">${t}${k=='r'&&unreviewed?' <i>'+unreviewed+'</i>':''}</a>`).join('');
  let body='';
  if(tab=='q'){
-  body=`<div class="card"><div class="exct"><h3 style="margin:0">الأسئلة (${(qs||[]).length})</h3><a class="btn sm" href="#/admin/exam/${id}">✏️ إدارة وتعديل الأسئلة</a></div>
+  body=`<div class="card"><div class="exct"><h3 style="margin:0">الأسئلة (${(qs||[]).length})</h3><a class="btn sm" href="#/ex/${id}">✏️ إدارة وتعديل الأسئلة</a></div>
   ${(qs||[]).length?(qs||[]).map((q,i)=>`<div class="qrow"><span class="qn">${i+1}</span><div><b>${esc(q.body)}</b><div class="mut">${TY[q.type]||q.type} · ${fmt(q.points)} درجة</div></div></div>`).join(''):'<p class="mut">لا يوجد أسئلة بعد. اضغط «إدارة وتعديل الأسئلة» وأضف أول سؤال.</p>'}</div>`}
  if(tab=='a'){
   const rows=(at||[]).map(a=>{const pr=pm[a.student_id]||{};const sc=(+a.auto_score||0)+(+a.manual_score||0);const mx=+a.max_score||0;
