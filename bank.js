@@ -200,3 +200,6 @@ async function bankGenGo(){
 }
 
 try{ const _bankR=R['/bank']; R['/bank']=async function(){ const h=await _bankR.apply(this,arguments); try{ return String(h).replace('>رجوع للوحة</a>','>رجوع للوحة</a><button class="btn sm" onclick="bankGenOpen()">🎲 توليد امتحان عشوائي</button>'); }catch(e){ return h; } }; }catch(e){}
+
+/* ===== ARABIC UI: remove English chips on the landing hero ===== */
+try{ const _home=R['/']; R['/']=async function(){ const h=await _home.apply(this,arguments); try{ return String(h).replace(/>Quiz ✓<\/span>/g,'>اختبار ✓</span>').replace(/>Python<\/span>/g,'>بايثون</span>'); }catch(e){ return h; } }; }catch(e){}
