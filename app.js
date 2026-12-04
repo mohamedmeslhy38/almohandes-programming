@@ -35,7 +35,7 @@ function menu(){
 }
 function toggleTheme(){const l=document.documentElement.dataset.theme!='light';document.documentElement.dataset.theme=l?'light':'dark';localStorage.th=l?'light':'dark'}
 document.documentElement.dataset.theme=localStorage.th||'dark';
-const GR={g1:'الصف الأول الثانوي',bac:'الصف الثاني بكالوريا',all:'كل الصفوف'};
+const GR={g1:'الصف الأول الثانوي',bac:'الصف الثاني بكالوري',all:'كل الصفوف'};
 const gopts=(sel,all)=>(all?['all']:[]).concat(['g1','bac']).map(k=>`<option value="${k}"${sel==k?' selected':''}>${GR[k]}</option>`).join('');
 async function setGrade(g){await sb.rpc('p_set_grade',{g});await loadMe();route()}
 const closedPage=()=>`<div class="box card" style="max-width:560px;margin:60px auto;text-align:center"><div class="ic" style="margin-inline:auto">⛔</div><h2>المنصة مغلقة حالياً</h2><p style="color:var(--mut);margin:10px 0 18px">تم إغلاق المنصة مؤقتاً. سيتم فتحها في أقرب وقت. للاستفسار: </p><p dir="ltr" style="color:var(--gold);font-weight:700">01068664775</p></div>`;
