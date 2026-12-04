@@ -31,26 +31,28 @@ const R={
 async '/exams'(){if(!me)return need();
  const [{data:ex},{data:at},{data:qs}]=await Promise.all([sb.from('p_exams').select('*').order('id',{ascending:false}),sb.from('p_attempts').select('*').eq('student_id',me.id),sb.from('p_questions').select('exam_id')]);
  return `<h2 class="sec" style="margin-top:30px">الاختبارات</h2><div class="grid">${(ex||[]).map(e=>{const a=(at||[]).find(x=>x.exam_id==e.id),n=(qs||[]).filter(q=>q.exam_id==e.id).length;
- return `<a class="card" style="text-decoration:none;color:inherit" href="#/exam/${e.id}"><div class="cover code">&lt;/&gt;</div><h3 style="margin-top:10px">${esc(e.title)}</h3><p style="color:var(--mut)">${esc(e.description)}</p><span class="tag">${n} سؤال</span> <span class="tag">⏱ ${e.duration_min} دقيقة</span> ${a?`<span class="tag good">✓ تم التسليم</span>`:''}</a>`}).join('')||'<p style="text-align:center">لا توجد اختبارات بعد.</p>'}</div>`},
+ return `<a class="card" style="text-decoration:none;color:inherit" href="#/exam/${e.id}"><div class="cover code">&lt;/&gt;</div><h3 style="margin-top:10px">${esc(e.title)}</h3><p style="color:var(--mut)">${esc(e.description)}</p><span class="tag">${n} سؤال</span> <span class="tag">⏱ ${e.duration_min} دقيقة</span> ${xbadge(e)} ${a?`<span class="tag good">✓ تم التسليم</span>`:''}</a>`}).join('')||'<p style="text-align:center">لا توجد اختبارات بعد.</p>'}</div>`},
 async '/exam'(p){if(!me)return need();const id=+p[0];
  const [{data:e},{data:qs},{data:a}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('*').eq('exam_id',id).order('pos').order('id'),sb.from('p_attempts').select('*').eq('exam_id',id).eq('student_id',me.id).maybeSingle()]);
  if(!e)return '<p>الاختبار غير موجود</p>';
- if(a)return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="color:var(--mut)">تم تسليم اختبارك.</p>${resBox(a)}<br><a class="btn" href="#/exams">رجوع</a></div>`;
+ if(a)return `<div class="box card" style="max-width:640px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="color:var(--mut)">تم تسليم اختبارك.</p>${resBox(a)}${fbBox(a,qs||[])}<br><a class="btn" href="#/exams">رجوع</a></div>`;
  if(me.admin)return `<div class="card" style="margin:40px auto;max-width:560px;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات. أدِر الأسئلة من لوحة التحكم.</p><br><a class="btn" href="#/admin/exam/${id}">إدارة الأسئلة</a></div>`;
- setTimeout(()=>startTimer(e.duration_min*60,id),0);
+ const stt=xst(e);if(stt!='open')return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="font-size:1.2rem">${stt=='soon'?'⏳ لم يبدأ الاختبار بعد':'⛔ انتهى وقت الاختبار'}</p>${xbadge(e)}<br><br><a class="btn" href="#/exams">رجوع</a></div>`;
+ const secs=Math.max(5,Math.min(e.duration_min*60,e.closes_at?Math.floor((+new Date(e.closes_at)-Date.now())/1000):1e9));
+ setTimeout(()=>startTimer(secs,id),0);
  return `<h2 class="sec" style="margin-top:30px;text-align:right">${esc(e.title)} <span class="timer" id="tm">--:--</span></h2><p style="color:var(--mut)">${esc(e.description)}</p>
  <div id="qs">${(qs||[]).map((q,i)=>`<div class="q" data-id="${q.id}" data-t="${q.type}"><b>${i+1}. ${esc(q.body)}</b><span class="qt">${TY[q.type]} · ${fmt(q.points)} درجة</span><div style="margin-top:8px">${inp(q)}</div></div>`).join('')}</div>
  <button class="btn" id="sbm" onclick="submitExam(${id})">تسليم الاختبار</button> <span id="res"></span>`},
 async '/me'(){if(!me)return need();const [{data:at},{data:ex}]=await Promise.all([sb.from('p_attempts').select('*').eq('student_id',me.id).order('submitted_at',{ascending:false}),sb.from('p_exams').select('id,title')]);
- return `<h2 class="sec" style="margin-top:30px">أهلاً ${esc(me.name)}</h2><div class="card"><h3>نتائجي</h3>${(at||[]).map(a=>`<div class="q"><b>${esc((ex.find(e=>e.id==a.exam_id)||{}).title)}</b>${resBox(a)}</div>`).join('')||'<p style="color:var(--mut)">لم تؤدِّ أي اختبار بعد.</p>'}</div>`},
+ return `<h2 class="sec" style="margin-top:30px">أهلاً ${esc(me.name)}</h2><div class="card"><h3>نتائجي</h3>${(at||[]).map(a=>`<div class="q"><b>${esc((ex.find(e=>e.id==a.exam_id)||{}).title)}</b>${resBox(a)}<a href="#/exam/${a.exam_id}" style="color:var(--gold)">عرض التفاصيل والملاحظات ←</a></div>`).join('')||'<p style="color:var(--mut)">لم تؤدِّ أي اختبار بعد.</p>'}</div>`},
 async '/admin'(p){if(!me||!me.admin)return need();
  if(p[0]=='exam')return adminExam(+p[1]);
  const [{data:ex},{data:us},{data:at},{data:qs}]=await Promise.all([sb.from('p_exams').select('*').order('id',{ascending:false}),sb.from('p_profiles').select('*').eq('role','student').order('created_at',{ascending:false}),sb.from('p_attempts').select('*').order('submitted_at',{ascending:false}),sb.from('p_questions').select('*')]);
  const E=ex||[],U=us||[],A=at||[],Q=qs||[],nm=id=>esc((U.find(u=>u.id==id)||{}).full_name||'—'),et=id=>esc((E.find(x=>x.id==id)||{}).title);
  return `<h2 class="sec" style="margin-top:30px">لوحة التحكم</h2><div class="stats"><div><b>${U.length}</b>طالب</div><div><b>${E.length}</b>اختبار</div><div><b>${Q.length}</b>سؤال</div><div><b>${A.length}</b>تسليم</div></div>
- <form class="card" style="margin-top:20px" onsubmit="addExam(this);return false"><h3>➕ اختبار جديد</h3><div id="ae"></div><div class="row"><div><label>العنوان</label><input name="t" required></div><div><label>المدة (دقيقة)</label><input name="d" type="number" min="1" value="30" required></div></div><label>وصف</label><input name="ds"><button class="btn">إنشاء ثم إضافة الأسئلة</button></form>
- <div class="card" style="margin-top:20px"><h3>الاختبارات</h3><table>${E.map(x=>`<tr><td>${esc(x.title)}</td><td>${Q.filter(q=>q.exam_id==x.id).length} سؤال</td><td><a class="btn ghost" style="padding:4px 14px;margin:0" href="#/admin/exam/${x.id}">إدارة</a> <button class="btn ghost" style="padding:4px 14px;margin:0" onclick="delExam(${x.id})">حذف</button></td></tr>`).join('')||'<tr><td>لا توجد اختبارات</td></tr>'}</table></div>
- <div class="card" style="margin-top:20px"><h3>تسليمات الطلاب والتصحيح</h3>${A.map(a=>attemptCard(a,nm(a.student_id),et(a.exam_id),Q.filter(q=>q.exam_id==a.exam_id))).join('')||'<p style="color:var(--mut)">لا تسليمات بعد.</p>'}</div>
+ <form class="card" style="margin-top:20px" onsubmit="addExam(this);return false"><h3>➕ اختبار جديد</h3><div id="ae"></div><div class="row"><div><label>العنوان</label><input name="t" required></div><div><label>المدة (دقيقة)</label><input name="d" type="number" min="1" value="30" required></div></div><label>وصف</label><input name="ds"><div class="row"><div><label>وقت الفتح (القاهرة، اختياري)</label><input name="o" type="datetime-local"></div><div><label>وقت الإغلاق (اختياري)</label><input name="c" type="datetime-local"></div></div><button class="btn">إنشاء ثم إضافة الأسئلة</button></form>
+ <div class="card" style="margin-top:20px"><h3>الاختبارات</h3><table>${E.map(x=>`<tr><td>${esc(x.title)}<br>${xbadge(x)}</td><td>${Q.filter(q=>q.exam_id==x.id).length} سؤال</td><td><a class="btn ghost" style="padding:4px 14px;margin:0" href="#/admin/exam/${x.id}">إدارة</a> <button class="btn ghost" style="padding:4px 14px;margin:0" onclick="delExam(${x.id})">حذف</button></td></tr>`).join('')||'<tr><td>لا توجد اختبارات</td></tr>'}</table></div>
+ <div class="card" style="margin-top:20px"><h3>تسليمات الطلاب والتصحيح</h3><button class="btn" style="padding:8px 20px" onclick="gradeAll()">🤖 صحّح كل التسليمات المعلّقة بالذكاء الاصطناعي</button> <span id="gall"></span><br><br>${A.map(a=>attemptCard(a,nm(a.student_id),et(a.exam_id),Q.filter(q=>q.exam_id==a.exam_id))).join('')||'<p style="color:var(--mut)">لا تسليمات بعد.</p>'}</div>
  <div class="card" style="margin-top:20px"><h3>الطلاب</h3><div style="overflow:auto"><table><tr><th>الاسم</th><th>المستخدم</th><th>الهاتف</th><th>الاختبارات</th></tr>${U.map(u=>`<tr><td>${esc(u.full_name)}</td><td dir="ltr">${esc(u.username)}</td><td dir="ltr">${esc(u.phone)}</td><td>${A.filter(a=>a.student_id==u.id).length}</td></tr>`).join('')||'<tr><td colspan=4>لا طلاب بعد</td></tr>'}</table></div></div>`}
 };
 
@@ -67,43 +69,109 @@ async function submitExam(id,auto){const b=$('#sbm');if(!b||b.disabled)return;if
  clearInterval(timer);const {error}=await sb.rpc('p_submit',{eid:id,ans});
  if(error){b.disabled=false;$('#res').innerHTML='<span class="bad">تعذر التسليم: '+esc(error.message)+'</span>';return}
  route()}
-function attemptCard(a,name,title,qs){const ess=qs.filter(q=>!AUTO.includes(q.type)),mx=ess.reduce((s,q)=>s+ +q.points,0),t=total(a);
+const CAIRO='Africa/Cairo';
+const fdt=s=>s?new Date(s).toLocaleString('ar-EG',{timeZone:CAIRO,dateStyle:'medium',timeStyle:'short'}):'';
+function toLocalInput(s){if(!s)return'';const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:CAIRO,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(s)).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`}
+function fromLocalInput(v){if(!v)return null;const [d,t]=v.split('T'),[y,m,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);for(const off of [2,3]){const dt=new Date(Date.UTC(y,m-1,dd,h-off,mi));if(toLocalInput(dt.toISOString())==v)return dt.toISOString()}return new Date(v).toISOString()}
+function xst(e){const n=Date.now();if(e.opens_at&&n<+new Date(e.opens_at))return 'soon';if(e.closes_at&&n>+new Date(e.closes_at))return 'closed';return 'open'}
+function xbadge(e){const s=xst(e);return s=='soon'?`<span class="tag">⏳ يبدأ ${fdt(e.opens_at)}</span>`:s=='closed'?`<span class="tag bad">⛔ مغلق منذ ${fdt(e.closes_at)}</span>`:`<span class="tag good">● مفتوح${e.closes_at?' حتى '+fdt(e.closes_at):''}</span>`}
+function fbBox(a,qs){const f=a.feedback||{};const L=qs.filter(q=>!AUTO.includes(q.type)&&f[q.id]);if(!L.length)return '';return `<div style="text-align:right;margin-top:14px"><h3>🤖 تصحيح الذكاء الاصطناعي</h3>${L.map(q=>`<div class="q"><b>${esc(q.body)}</b><span class="qt">${fmt(f[q.id].score)} / ${fmt(q.points)}</span><div style="color:var(--mut);margin-top:6px">${esc(f[q.id].feedback)}</div></div>`).join('')}<p class="hint">التصحيح بالذكاء الاصطناعي قد يُراجَع من المدرّس.</p></div>`}
+
+/* ===== الذكاء الاصطناعي (OpenRouter - نماذج مجانية) ===== */
+let ORKEY=null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function orKey(){if(ORKEY)return ORKEY;const {data}=await sb.from('p_secrets').select('value').eq('name','openrouter').maybeSingle();if(!data)throw new Error('مفتاح الذكاء الاصطناعي غير مضبوط');return ORKEY=data.value}
+const VM=['google/gemma-4-31b-it:free','nvidia/nemotron-3.5-super-vl:free','google/gemma-4-26b-a4b-it:free'];
+const TM=['google/gemma-4-31b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free','nvidia/nemotron-3.5-super-vl:free','google/gemma-4-26b-a4b-it:free'];
+async function ai(content,models,say){const k=await orKey();let last='';
+ for(let round=0;round<3;round++){for(const m of models){try{say&&say('🤖 جارٍ التحليل ('+m.split('/')[1].replace(':free','')+')...');
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({model:m,temperature:.1,max_tokens:6000,messages:[{role:'user',content}]})});
+  const j=await r.json();if(!r.ok){last=j.error?.message||('HTTP '+r.status);continue}const t=j.choices?.[0]?.message?.content;if(t&&t.trim())return t;last='رد فارغ'}catch(e){last=e.message}}await sleep(4000)}
+ throw new Error('النماذج المجانية مشغولة الآن، حاول بعد دقيقة. ('+last+')')}
+function parseJ(t){t=String(t).replace(/```json|```/gi,'');const a=t.search(/[\[{]/);if(a<0)throw new Error('رد غير مفهوم');const o=t[a],c=o=='{'?'}':']',b=t.lastIndexOf(c);return JSON.parse(t.slice(a,b+1))}
+const EXP='You are reading an exam page (Arabic and/or English). Extract EVERY question exactly as written. For multiple-choice questions keep exactly the options shown (usually 4) in the same order, WITHOUT their letter/number markers (أ ب ج د / A B C D). Never invent options or questions. If the correct answer is marked in the source, give its 0-based index in "answer", otherwise null. For essay/code questions also write a short ideal "model_answer" in the question language. Return ONLY JSON: {"questions":[{"type":"mcq|tf|short|essay|code","body":"...","options":["..."],"answer":null,"model_answer":""}]}';
+function normQ(q){let type=['mcq','tf','short','essay','code'].includes(q.type)?q.type:'essay';let opts=(Array.isArray(q.options)?q.options:[]).map(o=>String(o).replace(/^\s*(?:\(?[A-Da-dأ-د]\s*[.)\-:]\s*)/,'').trim()).filter(Boolean);
+ if(type=='mcq'&&opts.length<2)type='essay';let ans='';if(type=='mcq'){const n=parseInt(q.answer);ans=Number.isInteger(n)&&n>=0&&n<opts.length?n:''}else if(type=='tf'){ans=q.answer===true||String(q.answer)=='true'?'true':q.answer===false||String(q.answer)=='false'?'false':''}else if(type=='short')ans=q.answer==null?'':String(q.answer);
+ return {type,body:String(q.body||'').trim(),options:opts,points:1,answer:ans,rubric:AUTO.includes(type)?'':String(q.model_answer||'')}}
+async function shrink(f){const bm=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
+async function ocr(){const files=[...$('#img').files],st=$('#ost');if(!files.length){st.textContent='اختر صورة أولاً';return}PV=[];$('#pv').innerHTML='';
+ try{for(const [i,f] of files.entries()){const url=await shrink(f);const t=await ai([{type:'text',text:EXP},{type:'image_url',image_url:{url}}],VM,s=>st.innerHTML=`<span class="pulse">صورة ${i+1}/${files.length}: ${s}</span>`);
+   const j=parseJ(t);PV.push(...(j.questions||j).map(normQ).filter(q=>q.body))}
+  st.textContent=PV.length?`✓ تم استخراج ${PV.length} سؤال. راجعها وحدد الإجابة الصحيحة ثم احفظ.`:'لم أجد أسئلة في الصورة. جرّب صورة أوضح.';drawPV()}
+ catch(e){st.innerHTML='<span class="bad">'+esc(e.message||e)+'</span> <button class="btn ghost" style="padding:4px 14px" onclick="ocrFallback()">جرّب القراءة المجانية بالمتصفح (OCR)</button>'}}
+async function ocrFallback(){const files=[...$('#img').files],st=$('#ost');PV=[];try{for(const f of files){const r=await Tesseract.recognize(f,'ara+eng',{logger:m=>{if(m.status)st.textContent=m.status+' '+Math.round((m.progress||0)*100)+'%'}});PV.push(...parseQs(r.data.text).map(q=>({...q,rubric:''})))}st.textContent=PV.length?`تم استخراج ${PV.length} سؤال (OCR). راجعها.`:'لم أتمكن من التمييز.';drawPV()}catch(e){st.innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+async function fromText(){const t=$('#ptxt').value.trim(),st=$('#pst');if(!t){st.textContent='الصق النص أولاً';return}PV=[];
+ try{const r=await ai(EXP.replace('reading an exam page','reading exam text')+'\n\nTEXT:\n'+t,TM,s=>st.innerHTML=`<span class="pulse">${s}</span>`);const j=parseJ(r);PV=(j.questions||j).map(normQ).filter(q=>q.body);st.textContent=PV.length?`✓ ${PV.length} سؤال. راجعها ثم احفظ.`:'لم أجد أسئلة.';drawPV()}
+ catch(e){st.innerHTML='<span class="bad">'+esc(e.message||e)+'</span>'}}
+function drawPV(){$('#pv').innerHTML=PV.map((q,i)=>`<div class="pv"><div class="row"><div><label>النوع</label><select onchange="PV[${i}].type=this.value;drawPV()">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${q.type==k?' selected':''}>${v}</option>`).join('')}</select></div><div><label>الدرجة</label><input type="number" step="0.5" value="${q.points}" onchange="PV[${i}].points=+this.value"></div></div>
+ <label>السؤال</label><textarea rows="2" onchange="PV[${i}].body=this.value">${esc(q.body)}</textarea>
+ ${q.type=='mcq'?`<label>الاختيارات (سطر لكل اختيار)</label><textarea rows="4" onchange="PV[${i}].options=this.value.split('\\n').map(x=>x.trim()).filter(Boolean);drawPV()">${esc(q.options.join('\n'))}</textarea><label>الإجابة الصحيحة</label><select onchange="PV[${i}].answer=this.value===''?'':+this.value"><option value="">— اختر —</option>${q.options.map((o,j)=>`<option value="${j}"${q.answer===j?' selected':''}>${j+1}. ${esc(o).slice(0,50)}</option>`).join('')}</select>`:''}
+ ${q.type=='tf'?`<label>الإجابة</label><select onchange="PV[${i}].answer=this.value"><option value="">— اختر —</option><option value="true"${q.answer=='true'?' selected':''}>صح</option><option value="false"${q.answer=='false'?' selected':''}>خطأ</option></select>`:''}
+ ${q.type=='short'?`<label>الإجابات المقبولة (|)</label><input value="${esc(q.answer)}" onchange="PV[${i}].answer=this.value">`:''}
+ ${!AUTO.includes(q.type)?`<label>الإجابة النموذجية (يستخدمها الذكاء الاصطناعي في التصحيح)</label><textarea rows="3" onchange="PV[${i}].rubric=this.value">${esc(q.rubric||'')}</textarea>`:''}
+ <button class="btn ghost" style="padding:3px 14px" onclick="PV.splice(${i},1);drawPV()">إزالة</button></div>`).join('')+(PV.length?`<button class="btn" onclick="savePV()">حفظ كل الأسئلة في الاختبار</button>`:'')}
+async function savePV(){const id=+location.hash.split('/').pop();const bad=PV.findIndex(q=>!q.body.trim()||(q.type=='mcq'&&(q.options.length<2||q.answer===''))||((q.type=='tf'||q.type=='short')&&q.answer===''));
+ if(bad>=0){alert('السؤال رقم '+(bad+1)+' ناقص (نص أو اختيارات أو إجابة صحيحة)');return}
+ const er=await saveQs(id,PV);if(er){alert(er.message);return}route()}
+
+/* ===== التصحيح بالذكاء الاصطناعي ===== */
+async function gradeAI(aid,silent){const st=$('#gs'+aid);const say=s=>{if(st)st.innerHTML='<span class="pulse">'+s+'</span>'};
+ try{const {data:a}=await sb.from('p_attempts').select('*').eq('id',aid).single();const [{data:qs},{data:rb}]=await Promise.all([sb.from('p_questions').select('*').eq('exam_id',a.exam_id),sb.from('p_rubrics').select('*')]);
+  const ess=(qs||[]).filter(q=>!AUTO.includes(q.type));if(!ess.length)return;const fb={};const items=[];
+  for(const q of ess){const ans=String((a.answers||{})[q.id]||'').trim();if(!ans)fb[q.id]={score:0,feedback:'لم تُكتب إجابة.'};else items.push({id:q.id,type:q.type,question:q.body,max_points:+q.points,model_answer:(rb||[]).find(r=>r.question_id==q.id)?.answer||'',student_answer:ans})}
+  if(items.length){const prompt='You are a fair, careful programming-exam grader. For each item grade the student_answer from 0 to max_points (partial credit allowed, steps of 0.5). Compare with model_answer when given; otherwise judge correctness yourself. For code, judge logic and correctness, not style. Write "feedback" in Arabic: one or two short sentences saying what is right and what is missing. Return ONLY JSON: {"results":[{"id":<id>,"score":<number>,"feedback":"..."}]}\n\nITEMS:\n'+JSON.stringify(items);
+   const r=parseJ(await ai(prompt,TM,say));for(const it of items){const x=(r.results||r).find(z=>z.id==it.id);if(x)fb[it.id]={score:Math.max(0,Math.min(it.max_points,Math.round((+x.score||0)*2)/2)),feedback:String(x.feedback||'')}}}
+  if(items.some(it=>!fb[it.id]))throw new Error('رد النموذج ناقص');
+  const sum=Object.values(fb).reduce((s,x)=>s+x.score,0);const {error}=await sb.from('p_attempts').update({manual_score:sum,feedback:fb}).eq('id',aid);if(error)throw error;if(!silent)route()}
+ catch(e){if(st)st.innerHTML='<span class="bad">'+esc(e.message||e)+'</span>';if(silent)throw e}}
+async function gradeAll(){const st=$('#gall');const {data:at}=await sb.from('p_attempts').select('id').is('manual_score',null);let n=0,f=0;for(const a of at||[]){st.innerHTML=`<span class="pulse">يتم تصحيح ${n+f+1} من ${at.length}...</span>`;try{await gradeAI(a.id,true);n++}catch(e){f++}}st.textContent=`تم تصحيح ${n}${f?' وتعذر '+f+' (حاول لاحقاً)':''}`;setTimeout(route,1500)}
+function attemptCard(a,name,title,qs){const ess=qs.filter(q=>!AUTO.includes(q.type)),mx=ess.reduce((s,q)=>s+ +q.points,0),t=total(a),fb=a.feedback||{};
  return `<div class="q"><b>${name}</b> · ${title} <span class="tag">${fmt(a.auto_score)} موضوعي</span> ${t!=null?`<span class="tag good">النهائي ${fmt(t)} / ${fmt(a.max_score)}</span>`:'<span class="tag">بانتظار التصحيح</span>'}
- ${ess.map(q=>`<div style="margin-top:8px"><small class="hint">${esc(q.body)} (${fmt(q.points)})</small><div class="${q.type=='code'?'mono':''}" style="white-space:pre-wrap;color:var(--mut);background:rgba(255,255,255,.03);padding:8px;border-radius:10px">${esc((a.answers||{})[q.id])||'—'}</div></div>`).join('')}
- ${ess.length?`<div class="row" style="margin-top:10px;align-items:end"><div><label>درجة المقالي (من ${fmt(mx)})</label><input type="number" step="0.5" min="0" max="${mx}" id="g${a.id}" value="${a.manual_score??''}"></div><div><button class="btn" style="padding:8px 20px" onclick="gradeAt(${a.id},${mx})">حفظ الدرجة</button></div></div>`:''}</div>`}
+ ${ess.map(q=>`<div style="margin-top:8px"><small class="hint">${esc(q.body)} (${fmt(q.points)})</small><div class="${q.type=='code'?'mono':''}" style="white-space:pre-wrap;color:var(--mut);background:rgba(255,255,255,.03);padding:8px;border-radius:10px">${esc((a.answers||{})[q.id])||'—'}</div>${fb[q.id]?`<div style="margin-top:4px;color:var(--gold)">🤖 ${fmt(fb[q.id].score)} / ${fmt(q.points)} · ${esc(fb[q.id].feedback)}</div>`:''}</div>`).join('')}
+ ${ess.length?`<div class="row" style="margin-top:10px;align-items:end"><div><label>درجة المقالي (من ${fmt(mx)})</label><input type="number" step="0.5" min="0" max="${mx}" id="g${a.id}" value="${a.manual_score??''}"></div><div><button class="btn" style="padding:8px 20px" onclick="gradeAt(${a.id},${mx})">حفظ الدرجة</button> <button class="btn ghost" style="padding:8px 20px" onclick="gradeAI(${a.id})">🤖 صحّح بالذكاء الاصطناعي</button></div></div><div id="gs${a.id}" style="margin-top:6px"></div>`:''}</div>`}
 async function gradeAt(id,mx){const v=+$('#g'+id).value;if(isNaN(v)||v<0||v>mx){alert('درجة غير صحيحة');return}await sb.from('p_attempts').update({manual_score:v}).eq('id',id);route()}
-async function addExam(f){const d=Object.fromEntries(new FormData(f));const {data,error}=await sb.from('p_exams').insert({title:d.t.trim(),description:d.ds.trim(),duration_min:+d.d}).select().single();if(error){$('#ae').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}location.hash='#/admin/exam/'+data.id}
+async function addExam(f){const d=Object.fromEntries(new FormData(f));const {data,error}=await sb.from('p_exams').insert({title:d.t.trim(),description:d.ds.trim(),duration_min:+d.d,opens_at:fromLocalInput(d.o),closes_at:fromLocalInput(d.c)}).select().single();if(error){$('#ae').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}location.hash='#/admin/exam/'+data.id}
+async function saveExam(f,id){const d=Object.fromEntries(new FormData(f)),m=$('#se');const o=fromLocalInput(d.o),c=fromLocalInput(d.c);if(o&&c&&+new Date(c)<=+new Date(o)){m.innerHTML='<div class="msg">وقت الإغلاق يجب أن يكون بعد وقت الفتح</div>';return}
+ const {error}=await sb.from('p_exams').update({title:d.t.trim(),description:d.ds.trim(),duration_min:+d.d,opens_at:o,closes_at:c}).eq('id',id);m.innerHTML=error?'<div class="msg">'+esc(error.message)+'</div>':'<div class="ok">✓ تم حفظ الإعدادات</div>';if(!error)setTimeout(route,900)}
 async function delExam(id){if(!confirm('حذف الاختبار بكل أسئلته ونتائجه؟'))return;await sb.from('p_exams').delete().eq('id',id);route()}
 
-/* ===== إدارة اختبار + الذكاء الاصطناعي ===== */
+/* ===== إدارة اختبار ===== */
 let PV=[];
-async function adminExam(id){const [{data:e},{data:qs},{data:ks}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('*').eq('exam_id',id).order('pos').order('id'),sb.from('p_keys').select('*')]);
- if(!e)return '<p>غير موجود</p>';PV=[];const gk=i=>(ks||[]).find(k=>k.question_id==i)?.answer;
- return `<p><a href="#/admin" style="color:var(--gold)">← لوحة التحكم</a></p><h2 class="sec" style="margin-top:10px;text-align:right">${esc(e.title)}</h2>
- <div class="card"><h3>الأسئلة (${(qs||[]).length})</h3>${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.body)}</b><span class="qt">${TY[q.type]} · ${fmt(q.points)}</span>${q.options?`<div style="color:var(--mut)">${q.options.map((o,j)=>`<div>${j==gk(q.id)?'✓ ':'○ '}${esc(o)}</div>`).join('')}</div>`:''}${AUTO.includes(q.type)&&q.type!='mcq'?`<div class="good">الإجابة: ${esc(gk(q.id))}</div>`:''}<button class="btn ghost" style="padding:3px 14px;margin-top:6px" onclick="delQ(${q.id},${id})">حذف</button></div>`).join('')||'<p style="color:var(--mut)">لا أسئلة بعد.</p>'}</div>
- <form class="card" style="margin-top:20px" onsubmit="addQ(this,${id},${(qs||[]).length});return false"><h3>➕ إضافة سؤال</h3><div id="qe"></div>
+function tab(n){[1,2,3].forEach(i=>{$('#t'+i).style.display=i==n?'block':'none';$('#b'+i).classList.toggle('on',i==n)})}
+async function adminExam(id){const [{data:e},{data:qs},{data:ks},{data:rb}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('*').eq('exam_id',id).order('pos').order('id'),sb.from('p_keys').select('*'),sb.from('p_rubrics').select('*')]);
+ if(!e)return '<p>غير موجود</p>';PV=[];const gk=i=>(ks||[]).find(k=>k.question_id==i)?.answer,gr=i=>(rb||[]).find(k=>k.question_id==i)?.answer;
+ return `<p><a href="#/admin" style="color:var(--gold)">← لوحة التحكم</a></p><h2 class="sec" style="margin-top:10px;text-align:right">${esc(e.title)} ${xbadge(e)}</h2>
+ <form class="card" onsubmit="saveExam(this,${id});return false"><h3>⚙️ إعدادات الاختبار ومواعيده</h3><div id="se"></div>
+ <div class="row"><div><label>العنوان</label><input name="t" value="${esc(e.title)}" required></div><div><label>المدة (دقيقة)</label><input name="d" type="number" min="1" value="${e.duration_min}" required></div></div>
+ <label>وصف</label><input name="ds" value="${esc(e.description)}">
+ <div class="row"><div><label>🟢 وقت فتح الاختبار (بتوقيت القاهرة)</label><input name="o" type="datetime-local" value="${toLocalInput(e.opens_at)}"></div><div><label>🔴 وقت إغلاق الاختبار (بتوقيت القاهرة)</label><input name="c" type="datetime-local" value="${toLocalInput(e.closes_at)}"></div></div>
+ <p class="hint">اترك الحقل فارغاً = بدون قيد. لا يستطيع الطالب رؤية الأسئلة قبل الفتح ولا التسليم بعد الإغلاق.</p><button class="btn">حفظ الإعدادات</button></form>
+ <div class="card" style="margin-top:20px"><h3>➕ إضافة أسئلة</h3>
+ <div class="tabs"><button class="btn ghost on" id="b1" onclick="tab(1)">✍️ يدوياً</button><button class="btn ghost" id="b2" onclick="tab(2)">🖼️ من صورة (AI)</button><button class="btn ghost" id="b3" onclick="tab(3)">📋 من نص (AI)</button></div>
+ <div id="t1"><form onsubmit="addQ(this,${id});return false"><div id="qe"></div>
  <div class="row"><div><label>نوع السؤال</label><select name="t" onchange="qtype(this)">${Object.entries(TY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div><label>الدرجة</label><input name="pt" type="number" step="0.5" min="0.5" value="1"></div></div>
  <label>نص السؤال</label><textarea name="b" rows="3" required></textarea>
- <div id="qx"><label>الاختيارات (كل اختيار في سطر)</label><textarea name="o" rows="4"></textarea><label>رقم الإجابة الصحيحة (1 = أول اختيار)</label><input name="a" type="number" min="1"></div><button class="btn">حفظ السؤال</button></form>
- <div class="card" style="margin-top:20px"><h3>🤖 استخراج الأسئلة من صورة (ذكاء اصطناعي)</h3>
- <p style="color:var(--mut)">ارفع صورة لصفحة أسئلة. يقرأ المتصفح النص (OCR مجاني بالعربية والإنجليزية)، ويحوّله إلى أسئلة قابلة للتعديل قبل الحفظ. راجع كل سؤال وحدد الإجابة الصحيحة.</p>
- <div class="drop"><input type="file" id="img" accept="image/*" multiple></div>
- <details><summary>اختياري: دقة أعلى بمفتاح Gemini المجاني</summary><p>أنشئ مفتاحاً مجانياً من Google AI Studio والصقه هنا (يُحفظ في متصفحك فقط).</p><input id="gk" dir="ltr" placeholder="Gemini API key" value="${esc(localStorage.gk||'')}"><input id="gm" dir="ltr" value="${esc(localStorage.gm||'gemini-2.0-flash')}"></details>
- <div class="row"><button class="btn" onclick="ocr('ocr')">استخراج بالـ OCR المجاني</button><button class="btn ghost" onclick="ocr('gem')">استخراج بـ Gemini (اختياري)</button></div>
- <div id="ost" style="margin:10px 0;color:var(--gold)"></div><div id="pv"></div></div>`}
-function qtype(s){$('#qx').style.display=s.value=='mcq'?'block':'none';const f=s.form;if(s.value=='tf'){$('#qx').style.display='block';$('#qx').innerHTML='<label>الإجابة الصحيحة</label><select name="a"><option value="true">صح</option><option value="false">خطأ</option></select>'}
- else if(s.value=='short'){$('#qx').style.display='block';$('#qx').innerHTML='<label>الإجابات المقبولة (افصل بينها بـ |)</label><input name="a">'}
- else if(s.value=='mcq'){$('#qx').style.display='block';$('#qx').innerHTML='<label>الاختيارات (كل اختيار في سطر)</label><textarea name="o" rows="4"></textarea><label>رقم الإجابة الصحيحة (1 = أول اختيار)</label><input name="a" type="number" min="1">'}
- else $('#qx').style.display='none'}
+ <div id="qx"><label>الاختيارات (كل اختيار في سطر)</label><textarea name="o" rows="4"></textarea><label>رقم الإجابة الصحيحة (1 = أول اختيار)</label><input name="a" type="number" min="1"></div>
+ <div id="qr" style="display:none"><label>الإجابة النموذجية (اختياري، يساعد الذكاء الاصطناعي في التصحيح)</label><textarea name="r" rows="3"></textarea></div><button class="btn">حفظ السؤال</button></form></div>
+ <div id="t2" style="display:none"><p style="color:var(--mut)">ارفع صورة (أو عدة صور) لأسئلة. يقرأها نموذج ذكاء اصطناعي مجاني ويكتب سؤال الاختيار من متعدد بنفس اختياراته. راجع قبل الحفظ.</p><div class="drop"><input type="file" id="img" accept="image/*" multiple></div><button class="btn" onclick="ocr()">🤖 استخراج الأسئلة من الصورة</button><div id="ost" style="margin:10px 0;color:var(--gold)"></div></div>
+ <div id="t3" style="display:none"><p style="color:var(--mut)">الصق نص الأسئلة بأي شكل، والذكاء الاصطناعي ينظّمها.</p><textarea id="ptxt" rows="7" placeholder="الصق الأسئلة هنا"></textarea><button class="btn" onclick="fromText()">🤖 تنظيم الأسئلة</button><div id="pst" style="margin:10px 0;color:var(--gold)"></div></div>
+ <div id="pv"></div></div>
+ <div class="card" style="margin-top:20px"><h3>الأسئلة (${(qs||[]).length})</h3>${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.body)}</b><span class="qt">${TY[q.type]} · ${fmt(q.points)}</span>${q.options?`<div style="color:var(--mut)">${q.options.map((o,j)=>`<div>${j==gk(q.id)?'✓ ':'○ '}${esc(o)}</div>`).join('')}</div>`:''}${AUTO.includes(q.type)&&q.type!='mcq'?`<div class="good">الإجابة: ${esc(gk(q.id))}</div>`:''}${!AUTO.includes(q.type)?`<div style="color:var(--mut);white-space:pre-wrap">الإجابة النموذجية: ${esc(gr(q.id))||'— (لم تُحدد)'}</div><button class="btn ghost" style="padding:3px 14px;margin:6px 6px 0 0" onclick="editRub(${q.id})">تعديل الإجابة النموذجية</button>`:''}<button class="btn ghost" style="padding:3px 14px;margin-top:6px" onclick="delQ(${q.id},${id})">حذف</button></div>`).join('')||'<p style="color:var(--mut)">لا أسئلة بعد.</p>'}</div>`}
+async function editRub(q){const {data}=await sb.from('p_rubrics').select('answer').eq('question_id',q).maybeSingle();const v=prompt('الإجابة النموذجية:',data?.answer||'');if(v==null)return;const {error}=await sb.from('p_rubrics').upsert({question_id:q,answer:v});if(error)alert(error.message);route()}
+function qtype(s){const x=$('#qx'),r=$('#qr');r.style.display='none';x.style.display='block';
+ if(s.value=='tf')x.innerHTML='<label>الإجابة الصحيحة</label><select name="a"><option value="true">صح</option><option value="false">خطأ</option></select>';
+ else if(s.value=='short')x.innerHTML='<label>الإجابات المقبولة (افصل بينها بـ |)</label><input name="a">';
+ else if(s.value=='mcq')x.innerHTML='<label>الاختيارات (كل اختيار في سطر)</label><textarea name="o" rows="4"></textarea><label>رقم الإجابة الصحيحة (1 = أول اختيار)</label><input name="a" type="number" min="1">';
+ else{x.style.display='none';r.style.display='block'}}
 async function saveQs(id,arr){let pos=Date.now()%100000;for(const q of arr){const {data,error}=await sb.from('p_questions').insert({exam_id:id,pos:pos++,type:q.type,body:q.body,options:q.type=='mcq'?q.options:null,points:q.points}).select().single();if(error)return error;
-  if(AUTO.includes(q.type)&&q.answer!==''&&q.answer!=null)await sb.from('p_keys').insert({question_id:data.id,answer:String(q.answer)})}return null}
-async function addQ(f,id){const d=Object.fromEntries(new FormData(f)),e=$('#qe');const q={type:d.t,body:d.b.trim(),points:+d.pt||1,answer:''};
+  if(AUTO.includes(q.type)&&q.answer!==''&&q.answer!=null)await sb.from('p_keys').insert({question_id:data.id,answer:String(q.answer)});
+  if(!AUTO.includes(q.type)&&q.rubric&&q.rubric.trim())await sb.from('p_rubrics').insert({question_id:data.id,answer:q.rubric.trim()})}return null}
+async function addQ(f,id){const d=Object.fromEntries(new FormData(f)),e=$('#qe');const q={type:d.t,body:d.b.trim(),points:+d.pt||1,answer:'',rubric:d.r||''};
  if(q.type=='mcq'){q.options=(d.o||'').split('\n').map(x=>x.trim()).filter(Boolean);if(q.options.length<2||!d.a||+d.a>q.options.length){e.innerHTML='<div class="msg">أدخل اختيارين على الأقل ورقم إجابة صحيح</div>';return}q.answer=+d.a-1}
  else if(AUTO.includes(q.type)){q.answer=(d.a||'').trim();if(!q.answer){e.innerHTML='<div class="msg">أدخل الإجابة الصحيحة</div>';return}}
  const er=await saveQs(id,[q]);if(er){e.innerHTML='<div class="msg">'+esc(er.message)+'</div>';return}route()}
 async function delQ(q,id){if(!confirm('حذف السؤال؟'))return;await sb.from('p_questions').delete().eq('id',q);route()}
 
-/* OCR + محلل الأسئلة */
+/* OCR احتياطي + محلل الأسئلة */
 function parseQs(t){t=t.replace(/\r/g,'').replace(/[ \t]+/g,' ');const lines=t.split('\n').map(l=>l.trim()).filter(Boolean),out=[];let cur=null;
  const qs=/^(?:Q(?:uestion)?\s*)?(\d{1,3})\s*[.)\-–:،]\s*(.+)/i,qa=/^(?:س|سؤال)\s*(\d{1,3})?\s*[.)\-–:،]?\s*(.+)/,op=/^\(?([A-Da-dأ-د])\s*[.)\-–:]\s*(.+)/;
  const push=()=>{if(cur&&cur.body)out.push(cur);cur=null};
@@ -112,27 +180,6 @@ function parseQs(t){t=t.replace(/\r/g,'').replace(/[ \t]+/g,' ');const lines=t.s
   if((m=l.match(qs))||(m=l.match(qa))){push();cur={type:'essay',body:m[2].trim(),options:[],points:1,answer:''};continue}
   if(cur&&!cur.options.length)cur.body+=' '+l;else if(cur)cur.options[cur.options.length-1]+=' '+l;else cur={type:'essay',body:l,options:[],points:1,answer:''}}
  push();out.forEach(q=>{if(q.options.length>=2)q.type='mcq';else if(/(صح|true).*(خطأ|false)|(true|false)\s*\?/i.test(q.body))q.type='tf';else if(/(اكتب|برنامج|دالة|code|function|write a)/i.test(q.body))q.type='code'});return out}
-async function ocr(mode){const files=[...$('#img').files],st=$('#ost');if(!files.length){st.textContent='اختر صورة أولاً';return}PV=[];
- try{if(mode=='gem'){const key=$('#gk').value.trim(),model=$('#gm').value.trim();if(!key){st.textContent='ألصق مفتاح Gemini أولاً';return}localStorage.gk=key;localStorage.gm=model;
-   for(const f of files){st.textContent='جارٍ التحليل بـ Gemini...';const b64=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
-    const prompt='Extract every exam question from this image. Return ONLY a JSON array. Each item: {"type":"mcq|tf|short|essay|code","body":"question text in its original language","options":["..."],"answer":"correct option index (0-based) for mcq, true/false for tf, text for short, or empty if unknown"}. Keep the original language.';
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:f.type||'image/png',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Gemini error');const arr=JSON.parse(j.candidates[0].content.parts[0].text);arr.forEach(q=>PV.push({type:['mcq','tf','short','essay','code'].includes(q.type)?q.type:'essay',body:q.body||'',options:q.options||[],points:1,answer:q.answer??''}))}}
-  else{for(const f of files){st.innerHTML='<span class="pulse">جارٍ قراءة الصورة (أول مرة يحمّل نموذج اللغة، قد يستغرق دقيقة)...</span>';
-   const r=await Tesseract.recognize(f,'ara+eng',{logger:m=>{if(m.status)st.textContent=m.status+' '+Math.round((m.progress||0)*100)+'%'}});PV.push(...parseQs(r.data.text));window.lastText=r.data.text}}
-  st.textContent=PV.length?`تم استخراج ${PV.length} سؤال. راجعها وعدّلها ثم احفظ.`:'لم أتمكن من تمييز أسئلة. جرّب صورة أوضح أو أضف الأسئلة يدوياً.';
-  if(!PV.length&&window.lastText)$('#pv').innerHTML=`<label>النص المقروء (للنسخ)</label><textarea rows="6">${esc(window.lastText)}</textarea>`;else drawPV()}
- catch(e){st.innerHTML='<span class="bad">تعذر الاستخراج: '+esc(e.message||e)+'</span>'}}
-function drawPV(){$('#pv').innerHTML=PV.map((q,i)=>`<div class="pv"><div class="row"><div><label>النوع</label><select onchange="PV[${i}].type=this.value;drawPV()">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${q.type==k?' selected':''}>${v}</option>`).join('')}</select></div><div><label>الدرجة</label><input type="number" step="0.5" value="${q.points}" onchange="PV[${i}].points=+this.value"></div></div>
- <label>السؤال</label><textarea rows="2" onchange="PV[${i}].body=this.value">${esc(q.body)}</textarea>
- ${q.type=='mcq'?`<label>الاختيارات (سطر لكل اختيار)</label><textarea rows="4" onchange="PV[${i}].options=this.value.split('\\n').map(x=>x.trim()).filter(Boolean);drawPV()">${esc(q.options.join('\n'))}</textarea><label>الإجابة الصحيحة</label><select onchange="PV[${i}].answer=this.value">${'<option value="">— اختر —</option>'+q.options.map((o,j)=>`<option value="${j}"${q.answer===j||q.answer==String(j)&&q.answer!==''?' selected':''}>${j+1}. ${esc(o).slice(0,50)}</option>`).join('')}</select>`:''}
- ${q.type=='tf'?`<label>الإجابة</label><select onchange="PV[${i}].answer=this.value"><option value="">— اختر —</option><option value="true"${q.answer=='true'?' selected':''}>صح</option><option value="false"${q.answer=='false'?' selected':''}>خطأ</option></select>`:''}
- ${q.type=='short'?`<label>الإجابات المقبولة (|)</label><input value="${esc(q.answer)}" onchange="PV[${i}].answer=this.value">`:''}
- <button class="btn ghost" style="padding:3px 14px" onclick="PV.splice(${i},1);drawPV()">إزالة</button></div>`).join('')+(PV.length?`<button class="btn" onclick="savePV()">حفظ كل الأسئلة في الاختبار</button>`:'')}
-async function savePV(){const id=+location.hash.split('/').pop();const bad=PV.findIndex(q=>!q.body.trim()||(q.type=='mcq'&&(q.options.length<2||q.answer===''))||((q.type=='tf'||q.type=='short')&&q.answer===''));
- if(bad>=0){alert('السؤال رقم '+(bad+1)+' ناقص (نص أو اختيارات أو إجابة صحيحة)');return}
- const er=await saveQs(id,PV);if(er){alert(er.message);return}route()}
-
 async function reg(f){const d=Object.fromEntries(new FormData(f)),u=d.u.trim();const e=$('#e');
  if(!/^[A-Za-z0-9_.]{3,20}$/.test(u)||u.toLowerCase()==ADMIN_USER){e.innerHTML='<div class="msg">اسم المستخدم غير صالح أو محجوز</div>';return false}
  const {error}=await sb.auth.signUp({email:mail(u),password:d.p,options:{data:{full_name:d.n.trim(),phone:d.ph.trim()}}});
