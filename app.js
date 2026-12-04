@@ -156,14 +156,21 @@ async function fromText(){const t=$('#ptxt').value.trim(),st=$('#pst');if(!t){st
  catch(e){st.innerHTML='<span class="bad">'+esc(e.message||e)+'</span>'}}
 function drawPV(){$('#pv').innerHTML=PV.map((q,i)=>`<div class="pv"><div class="row"><div><label>النوع</label><select onchange="PV[${i}].type=this.value;drawPV()">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${q.type==k?' selected':''}>${v}</option>`).join('')}</select></div><div><label>الدرجة</label><input type="number" step="0.5" value="${q.points}" onchange="PV[${i}].points=+this.value"></div></div>
  <label>السؤال</label><textarea rows="2" onchange="PV[${i}].body=this.value">${esc(q.body)}</textarea>
- ${q.type=='mcq'?`<label>الاختيارات (سطر لكل اختيار)</label><textarea rows="4" onchange="PV[${i}].options=this.value.split('\\n').map(x=>x.trim()).filter(Boolean);drawPV()">${esc(q.options.join('\n'))}</textarea><label>الإجابة الصحيحة</label><select onchange="PV[${i}].answer=this.value===''?'':+this.value"><option value="">— اختر —</option>${q.options.map((o,j)=>`<option value="${j}"${q.answer===j?' selected':''}>${j+1}. ${esc(o).slice(0,50)}</option>`).join('')}</select>`:''}
+ ${q.type=='mcq'?`<label>الاختيارات (سطر لكل اختيار)</label><textarea rows="4" onchange="PV[${i}].options=this.value.split('\\n').map(x=>x.trim()).filter(Boolean);drawPV()">${esc(q.options.join('\n'))}</textarea><label>الإجابة الصحيحة ${q.answer===''?'<span class="tag bad">لازم تحددها</span>':''}</label><select onchange="PV[${i}].answer=this.value===''?'':+this.value"><option value="">— اختر —</option>${q.options.map((o,j)=>`<option value="${j}"${q.answer===j?' selected':''}>${j+1}. ${esc(o).slice(0,50)}</option>`).join('')}</select>`:''}
  ${q.type=='tf'?`<label>الإجابة</label><select onchange="PV[${i}].answer=this.value"><option value="">— اختر —</option><option value="true"${q.answer=='true'?' selected':''}>صح</option><option value="false"${q.answer=='false'?' selected':''}>خطأ</option></select>`:''}
  ${q.type=='short'?`<label>الإجابات المقبولة (|)</label><input value="${esc(q.answer)}" onchange="PV[${i}].answer=this.value">`:''}
  ${!AUTO.includes(q.type)?`<label>الإجابة النموذجية (يستخدمها الذكاء الاصطناعي في التصحيح)</label><textarea rows="3" onchange="PV[${i}].rubric=this.value">${esc(q.rubric||'')}</textarea>`:''}
  <button class="btn ghost" style="padding:3px 14px" onclick="PV.splice(${i},1);drawPV()">إزالة</button></div>`).join('')+(PV.length?`<button class="btn" onclick="savePV()">حفظ كل الأسئلة في الاختبار</button>`:'')}
-async function savePV(){const id=+location.hash.split('/').pop();const bad=PV.findIndex(q=>!q.body.trim()||(q.type=='mcq'&&(q.options.length<2||q.answer===''))||((q.type=='tf'||q.type=='short')&&q.answer===''));
- if(bad>=0){alert('السؤال رقم '+(bad+1)+' ناقص (نص أو اختيارات أو إجابة صحيحة)');return}
- const er=await saveQs(id,PV);if(er){alert(er.message);return}route()}
+function pvMissing(q){const m=[];if(!String(q.body||'').trim())m.push('نص السؤال');if(q.type=='mcq'&&(q.options||[]).length<2)m.push('الاختيارات');if(q.type=='mcq'&&q.answer==='')m.push('الإجابة الصحيحة');if((q.type=='tf'||q.type=='short')&&q.answer==='')m.push('الإجابة');return m}
+async function savePV(){const id=+location.hash.split('/').pop();
+ const bad=PV.map((q,i)=>({i,m:pvMissing(q)})).filter(x=>x.m.length);
+ const box=document.querySelector('#pvmsg');
+ if(bad.length){const txt=bad.map(x=>'السؤال '+(x.i+1)+': '+x.m.join(' و ')).join(' • ');
+  if(box)box.innerHTML='<div class="msg">لسه محتاج تكمّل: '+esc(txt)+'<br>عدّل السؤال المعلّم بالأحمر ثم اضغط حفظ تاني.</div>';
+  document.querySelectorAll('#pv .pv').forEach((el,i)=>{el.style.borderColor=bad.some(b=>b.i==i)?'#f87171':''});
+  const first=document.querySelectorAll('#pv .pv')[bad[0].i];if(first)first.scrollIntoView({block:'center',behavior:'smooth'});
+  return}
+ const er=await saveQs(id,PV);if(er){if(box)box.innerHTML='<div class="msg">تعذر الحفظ: '+esc(er.message)+'</div>';return}route()}
 
 /* ===== التصحيح بالذكاء الاصطناعي ===== */
 async function gradeAI(aid,silent){const st=$('#gs'+aid);const say=s=>{if(st)st.innerHTML='<span class="pulse">'+s+'</span>'};
@@ -206,7 +213,7 @@ async function adminExam(id){const [{data:e},{data:qs},{data:ks},{data:rb}]=awai
  <div id="qr" style="display:none"><label>الإجابة النموذجية (اختياري، يساعد الذكاء الاصطناعي في التصحيح)</label><textarea name="r" rows="3"></textarea></div><button class="btn">حفظ السؤال</button></form></div>
  <div id="t2"><p style="color:var(--mut)">صوّر ورقة الأسئلة بالموبايل أو ارفع صورها (تقدر ترفع 3-4 صفحات مرة واحدة). الذكاء الاصطناعي يقرأها ويكتب الأسئلة والاختيارات والإجابة الصح. راجعها قبل الحفظ.</p><div class="drop"><input type="file" id="img" accept="image/*" multiple></div><p class="hint">من الموبايل: اضغط الزر واختار الكاميرا لتصوير الورقة مباشرة.</p><button class="btn" onclick="ocr()">🤖 استخرج الأسئلة من الصور</button><div id="ost" style="margin:10px 0;color:var(--gold)"></div></div>
  <div id="t3" style="display:none"><p style="color:var(--mut)">الصق نص الأسئلة بأي شكل، والذكاء الاصطناعي ينظّمها.</p><textarea id="ptxt" rows="7" placeholder="الصق الأسئلة هنا"></textarea><button class="btn" onclick="fromText()">🤖 تنظيم الأسئلة</button><div id="pst" style="margin:10px 0;color:var(--gold)"></div></div>
- <div id="pv"></div></div>
+ <div id="pvmsg"></div><div id="pv"></div></div>
  <div class="card" style="margin-top:20px"><h3>الأسئلة (${(qs||[]).length})</h3>${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.body)}</b><span class="qt">${TY[q.type]} · ${fmt(q.points)}</span>${q.options?`<div style="color:var(--mut)">${q.options.map((o,j)=>`<div>${j==gk(q.id)?'✓ ':'○ '}${esc(o)}</div>`).join('')}</div>`:''}${AUTO.includes(q.type)&&q.type!='mcq'?`<div class="good">الإجابة: ${esc(gk(q.id))}</div>`:''}${!AUTO.includes(q.type)?`<div style="color:var(--mut);white-space:pre-wrap">الإجابة النموذجية: ${esc(gr(q.id))||'— (لم تُحدد)'}</div><button class="btn ghost" style="padding:3px 14px;margin:6px 6px 0 0" onclick="editRub(${q.id})">تعديل الإجابة النموذجية</button>`:''}<button class="btn ghost" style="padding:3px 14px;margin-top:6px" onclick="delQ(${q.id},${id})">حذف</button></div>`).join('')||'<p style="color:var(--mut)">لا أسئلة بعد.</p>'}</div>`}
 async function editRub(q){const {data}=await sb.from('p_rubrics').select('answer').eq('question_id',q).maybeSingle();const v=prompt('الإجابة النموذجية:',data?.answer||'');if(v==null)return;const {error}=await sb.from('p_rubrics').upsert({question_id:q,answer:v});if(error)alert(error.message);route()}
 function qtype(s){const x=$('#qx'),r=$('#qr');r.style.display='none';x.style.display='block';
