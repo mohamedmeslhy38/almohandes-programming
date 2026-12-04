@@ -50,10 +50,10 @@ async '/files'(){if(!me)return need();if(!me.admin&&!me.approved)return pend();i
  const {data}=await sb.from('p_files').select('*').order('id',{ascending:false});const L=(data||[]).filter(okG);FL=L;
  return `<div class="phead"><h2 class="sec" style="margin:30px 0 0;text-align:right">ملفات ${GR[me.grade]}</h2><span class="tag">${L.length} ملف</span></div><input id="fq" class="search" placeholder="🔍 ابحث عن ملف..." oninput="drawFiles()"><div id="fl" class="grid"></div>${setTimeout(drawFiles,0)&&''}`},
 async '/exam'(p){if(!me)return need();if(!me.admin&&!me.approved)return pend();const id=+p[0];
- const [{data:e},{data:qs},{data:a},{data:kk}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('*').eq('exam_id',id).order('pos').order('id'),sb.from('p_attempts').select('*').eq('exam_id',id).eq('student_id',me.id).maybeSingle(),sb.from('p_keys').select('question_id,answer')]);
+ const [{data:e},{data:qs},{data:a}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('*').eq('exam_id',id).order('pos').order('id'),sb.from('p_attempts').select('*').eq('exam_id',id).eq('student_id',me.id).maybeSingle()]);
  if(!e)return '<p>الاختبار غير موجود</p>';
  if(!a&&!okG(e))return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><p>هذا الاختبار لصف آخر (${GR[e.grade]}).</p><br><a class="btn" href="#/exams">رجوع</a></div>`;
- if(a)return `<div class="box card" style="max-width:640px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="color:var(--mut)">تم تسليم اختبارك.</p>${resBox(a)}${fbBox(a,qs||[])}${revBox(a,qs||[],kk||[])}<br><a class="btn" href="#/exams">رجوع</a></div>`;
+ if(a)return `<div class="box card" style="max-width:640px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="color:var(--mut)">تم تسليم اختبارك.</p>${resBox(a)}${fbBox(a,qs||[])}${revBox(a,qs||[])}<br><a class="btn" href="#/exams">رجوع</a></div>`;
  if(me.admin)return `<div class="card" style="margin:40px auto;max-width:560px;text-align:center"><p>حساب المدرّس لا يؤدي الاختبارات. أدِر الأسئلة من لوحة التحكم.</p><br><a class="btn" href="#/admin/exam/${id}">إدارة الأسئلة</a></div>`;
  const stt=xst(e);if(stt!='open')return `<div class="box card" style="max-width:560px;margin:50px auto;text-align:center"><h2>${esc(e.title)}</h2><p style="font-size:1.2rem">${stt=='soon'?'⏳ لم يبدأ الاختبار بعد':'⛔ انتهى وقت الاختبار'}</p>${xbadge(e)}<br><br><a class="btn" href="#/exams">رجوع</a></div>`;
  const secs=Math.max(5,Math.min(e.duration_min*60,e.closes_at?Math.floor((+new Date(e.closes_at)-Date.now())/1000):1e9));
@@ -88,23 +88,9 @@ async function askAI(msgs,mode){const {data,error}=await sb.functions.invoke('ai
  if(error){let m='تعذر الاتصال بالمساعد';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){if(error.message)m=error.message}throw new Error(m)}
  if(!data||data.error)throw new Error((data&&data.error)||'رد غير مفهوم');return data}
 let WQ=[];
-function nm(s){return String(s==null?'':s).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[أإآٱىةؤئ]/g,c=>({'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ة':'ه','ؤ':'و','ئ':'ي'}[c])).replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ').trim()}
-function revBox(a,qs,kk){const ans=a.answers||{};const K={};(kk||[]).forEach(k=>K[k.question_id]=k.answer);
- const items=qs.map(q=>({q,v:ans[q.id]}));
- if(!items.some(x=>x.v!==''&&x.v!=null))return '';
- WQ=items;
- const disp=(q,v)=>{if(v==null||v==='')return '—';if(q.type=='mcq'||q.type=='tf'){const o=(q.options||[])[+v];return o!=null?o:v}return v};
- const isOk=(q,v)=>{const k=K[q.id];if(k==null||v==null||v==='')return null;if(q.type=='essay'||q.type=='code')return null;
-  const kv=nm(k),av=nm(v);if(kv===av)return true;
-  const ko=(q.options||[])[+k],ao=(q.options||[])[+v];
-  if(ko!=null&&nm(ko)===av)return true;
-  if(ao!=null&&nm(ao)===kv)return true;
-  if(ko!=null&&ao!=null&&nm(ko)===nm(ao))return true;
-  return false};
- return `<div style="text-align:right;margin-top:18px"><h3>📋 مراجعة إجاباتك</h3>${items.map((x,i)=>{const st=isOk(x.q,x.v);const mark=st===null?'<span class="tag">⏳ بانتظار تصحيح المدرّس</span>':st?'<span class="tag good">✓ صح</span>':'<span class="tag bad">✗ غلط</span>';
-  const corr=(x.q.type=='essay'||x.q.type=='code')?'':`<div style="margin:6px 0;color:#34d399"><b>الإجابة الصحيحة:</b> ${esc(disp(x.q,K[x.q.id]))}</div>`;
-  const btn=st===false?`<button class="btn ghost sm" onclick="explainWrong(${i},this)">🤖 اشرحلي غلطي</button><div class="aix" style="margin-top:8px"></div>`:'';
-  return `<div class="q" style="text-align:right"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${i+1}. ${esc(x.q.body)}</b>${mark}</div><div style="margin:6px 0;color:var(--mut)"><b>إجابتك:</b> ${esc(disp(x.q,x.v))}</div>${corr}${btn}</div>`}).join('')}</div>`}
+function revBox(a,qs){const ans=a.answers||{};const items=qs.filter(q=>ans[q.id]!==''&&ans[q.id]!=null).map(q=>({q,v:ans[q.id]}));
+ if(!items.length)return '';WQ=items;
+ return `<div style="text-align:right;margin-top:18px"><h3>🎯 راجع غلطك مع المساعد</h3><p class="hint">لو إجابتك غلط، المساعد يشرحلك ليه وازاي توصل للإجابة الصح.</p>${items.map((x,i)=>`<div class="q"><b>${esc(x.q.body)}</b><div style="color:var(--mut);margin:6px 0">إجابتك: ${esc(x.q.type=='mcq'?((x.q.options||[])[+x.v]||x.v):x.v)}</div><button class="btn ghost sm" onclick="explainWrong(${i},this)">🤖 اشرحلي غلطي</button><div class="aix" style="margin-top:8px"></div></div>`).join('')}</div>`}
 async function explainWrong(i,btn){const x=WQ[i];if(!x)return;const box=btn.parentElement.querySelector('.aix');btn.disabled=true;box.innerHTML='<span class="pulse">المساعد بيكتب الشرح...</span>';
  const opts=x.q.type=='mcq'?'الاختيارات: '+(x.q.options||[]).map((o,j)=>`${j+1}) ${o}`).join(' | '):'';
  try{const d=await askAI([{role:'system',content:'انت مساعد تعليمي مصري ودود لمادة البرمجة. لو إجابة الطالب غلط اشرحله بالعربي البسيط ليه غلط، والإجابة الصح إيه وليه، في أقل من 120 كلمة. لو إجابته صح طمنه وأكد السبب في سطرين.'},{role:'user',content:`السؤال: ${x.q.body}\n${opts}\nإجابة الطالب: ${x.q.type=='mcq'?((x.q.options||[])[+x.v]||x.v):x.v}`}],'explain');
@@ -133,7 +119,7 @@ async function saveKey(){const i=document.getElementById('gk'),m=document.getEle
   if(m)m.innerHTML='<span class="good">✓ المفتاح اتحفظ في السيرفر (طوله '+data.len+' حرف). جرّب تقرأ صورة دلوقتي.</span>'}
  catch(e){if(m)m.innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
 async function saveAI(on){const cap=+((($('#aicap')||{}).value)||20);const {error}=await sb.rpc('p_ai_set',{on_:on,cap_:cap});if(error){alert(error.message);return}fillAI()}
-function resBox(a){const t=total(a);return `<p>الأسئلة الموضوعية: <b class="good">${fmt(a.auto_score)}</b>${a.manual_score==null?` <span class="tag">المقالي بانتظار تصحيح المدرّس</span>`:` · المقالي: <b class="good">${fmt(a.manual_score)}</b>`}</p>${t!=null?`<h3>النتيجة النهائية: <span class="gold">${fmt(t)} / ${fmt(a.max_score)}</span>${+a.max_score?` · <span class="gold">${Math.round((+t/+a.max_score)*100)}%</span>`:''}</h3>`:`<p style="color:var(--mut)">الحد الأقصى: ${fmt(a.max_score)}</p>`}`}
+function resBox(a){const t=total(a);return `<p>الأسئلة الموضوعية: <b class="good">${fmt(a.auto_score)}</b>${a.manual_score==null?` <span class="tag">المقالي بانتظار تصحيح المدرّس</span>`:` · المقالي: <b class="good">${fmt(a.manual_score)}</b>`}</p>${t!=null?`<h3>النتيجة النهائية: <span class="gold">${fmt(t)} / ${fmt(a.max_score)}</span></h3>`:`<p style="color:var(--mut)">الحد الأقصى: ${fmt(a.max_score)}</p>`}`}
 function inp(q){const n='q'+q.id;
  if(q.type=='mcq')return (q.options||[]).map((o,j)=>`<label class="opt"><input type="radio" name="${n}" value="${j}">${esc(o)}</label>`).join('');
  if(q.type=='tf')return `<label class="opt"><input type="radio" name="${n}" value="true">صح</label><label class="opt"><input type="radio" name="${n}" value="false">خطأ</label>`;
@@ -242,7 +228,8 @@ let PV=[];
 function tab(n){[1,2,3].forEach(i=>{$('#t'+i).style.display=i==n?'block':'none';$('#b'+i).classList.toggle('on',i==n)})}
 async function adminExam(id){const [{data:e},{data:qs},{data:ks},{data:rb}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('*').eq('exam_id',id).order('pos').order('id'),sb.from('p_keys').select('*'),sb.from('p_rubrics').select('*')]);
  if(!e)return '<p>غير موجود</p>';PV=[];const gk=i=>(ks||[]).find(k=>k.question_id==i)?.answer,gr=i=>(rb||[]).find(k=>k.question_id==i)?.answer;
- return `${subnav('')}<h2 class="sec" style="margin-top:10px;text-align:right">${esc(e.title)} <span class="tag">${GR[e.grade||'all']}</span> ${xbadge(e)}</h2>
+ const missQ=(qs||[]).filter(q=>['mcq','tf','short'].includes(q.type)&&!(ks||[]).some(k=>k.question_id==q.id)).length;
+ return `${subnav('')}${missQ?`<div class="msg">⚠️ ${missQ} سؤال بدون إجابة صحيحة — أي طالب هياخد غلط فيه. حدّد الإجابة الصح قبل ما تفتح الاختبار.</div>`:''}<h2 class="sec" style="margin-top:10px;text-align:right">${esc(e.title)} <span class="tag">${GR[e.grade||'all']}</span> ${xbadge(e)}</h2>
  <form class="card" onsubmit="saveExam(this,${id});return false"><h3>⚙️ إعدادات الاختبار ومواعيده</h3><div id="se"></div>
  <div class="row"><div><label>العنوان</label><input name="t" value="${esc(e.title)}" required></div><div><label>الصف</label><select name="g">${gopts(e.grade||'all',true)}</select></div><div><label>المدة (دقيقة)</label><input name="d" type="number" min="1" value="${e.duration_min}" required></div></div>
  <label>وصف</label><input name="ds" value="${esc(e.description)}">
