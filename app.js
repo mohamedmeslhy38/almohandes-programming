@@ -588,7 +588,7 @@ function x2pick(id,v){x2set(id,v)}
 async function x2begin(id){
  const code0=(window.__xcode||null);
  const {data:r,error}=await sb.rpc('p_start',{eid:id,code:code0});
- if(error){const m=error.message||'';toast(m.includes('code')?'الكود غير صحيح':(m.includes('already')?'سبق إنك أديت الاختبار':'تعذر بدء الاختبار، جرّب تاني'));return}
+ if(error){const m=error.message||'';toast(m.includes('grade')?'الاختبار ده مش لصفك':m.includes('code')?'الكود غير صحيح':(m.includes('already')?'سبق إنك أديت الاختبار':'تعذر بدء الاختبار، جرّب تاني'));return}
  const [{data:e},{data:qs}]=await Promise.all([sb.from('p_exams').select('*').eq('id',id).maybeSingle(),sb.from('p_questions').select('id,exam_id,pos,type,body,options,points').eq('exam_id',id).order('pos').order('id')]);
  x2render(e,qs||[],r,e.one_question===true);
 }
@@ -645,3 +645,37 @@ async function x2begin(id){
  x2render(e,qs||[],r,e.one_question===true);
  x2fs();
 }
+
+/* ==== STUDENT EXAM LIST (compact cards) ==== */
+async function xStudentExams(){
+ const [{data:ex0},{data:at},{data:qs}]=await Promise.all([
+  sb.from('p_exams').select('id,title,grade,duration_min,opens_at,closes_at,attempts_allowed').order('id',{ascending:false}),
+  sb.from('p_attempts').select('exam_id,submitted_at').eq('student_id',me.id),
+  sb.from('p_questions').select('exam_id')]);
+ const ex=(ex0||[]).filter(okG);
+ const cards=ex.map(e=>{
+  const mine=(at||[]).filter(a=>a.exam_id==e.id);
+  const done=mine.filter(a=>a.submitted_at).length;
+  const open=mine.find(a=>!a.submitted_at);
+  const allowed=e.attempts_allowed||1;
+  const left=Math.max(0,allowed-done);
+  const st=xst(e);
+  const cta=open?['أكمل الامتحان','#/exam/'+e.id]:left>0?['ابدأ الامتحان','#/exam/'+e.id]:['شوف نتيجتك','#/me'];
+  const n=(qs||[]).filter(q=>q.exam_id==e.id).length;
+  return `<div class="card excard xcard">
+   <div class="exct"><b>${esc(e.title)}</b><span class="tag ${st=='open'?'good':'bad'}">${st=='open'?'مفتوح':'مغلق'}</span></div>
+   <div class="exmeta"><span>❓ ${n} سؤال</span><span>⏱ ${e.duration_min||0} دقيقة</span><span>🔁 محاولات: ${left} من ${allowed}</span></div>
+   <div class="exfoot"><span class="mut">${st=='open'?'متاح الآن':'غير متاح حالياً'}</span><a class="btn sm" href="${cta[1]}">${cta[0]}</a></div></div>`}).join('');
+ return `<div class="exhead"><div><h2 class="sec" style="margin:0">اختبارات ${GR[me.grade]||''}</h2><p class="sub" style="margin:4px 0 0">الاختبارات المتاحة لصفك فقط.</p></div><a class="btn ghost sm" href="#/files">📁 ملفات الصف</a></div>
+ <div class="grid excards">${cards||'<div class="card"><p class="mut">لا توجد اختبارات لصفك الآن. هتظهر هنا أول ما المدرّس يفتحها.</p></div>'}</div>`;
+}
+const EX_ADMIN=R['/exams'];
+R['/exams']=async function(p){
+ if(!me)return need();
+ if(!me.admin&&!me.approved)return pend();
+ if(!me.admin&&!me.grade)return `<h2 class="sec" style="margin-top:30px">اختر صفك الدراسي</h2><p class="sub">ستظهر لك اختبارات وملفات صفك فقط.</p><div class="grid gpick">${['g1','bac'].map(k=>`<button class="card gcard" onclick="setGrade('${k}')"><div class="ic">${k=='g1'?'📘':'🎓'}</div><h3>${GR[k]}</h3><p style="color:var(--mut)">ابدأ الآن</p></button>`).join('')}</div>`;
+ if(!me.admin)return xStudentExams();
+ return EX_ADMIN(p);
+};
+const __m1=window.menu;
+window.menu=function(){__m1();var l=document.getElementById('mlogin');if(l&&!me){var h=location.hash||'';l.style.display=(h.indexOf('#/exams')===0||h.indexOf('#/login')===0)?'none':''}};
