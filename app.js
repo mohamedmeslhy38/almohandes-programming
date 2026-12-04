@@ -122,7 +122,7 @@ async '/admin'(p){if(!me||!me.admin)return need();
  '</div></details>'}
 };
 
-window.openNew(){const d=document.getElementById('adv');if(d)d.open=true;const f=document.getElementById('newexam');if(f)setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'center'}),60)}
+window.openNew=function(){const d=document.getElementById('adv');if(d)d.open=true;const f=document.getElementById('newexam');if(f)setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'center'}),60)}
 
 let AIH=[];
 async function askAI(msgs,mode){const {data,error}=await sb.functions.invoke('ai9',{body:{messages:msgs,mode}});
