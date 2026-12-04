@@ -5,7 +5,7 @@
   st.textContent='.ctl{max-width:620px;margin:0 auto;color:#0d1020}.ctl h2{margin:6px 0 14px}.ctl .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctl .t{display:block;background:#fff;border:1px solid #dfe2ee;border-radius:16px;padding:14px;text-decoration:none;color:#0d1020;box-shadow:0 6px 18px rgba(30,30,80,.06)}.ctl .t b{display:block;font-size:1.05rem;margin:4px 0}.ctl .t small{color:#5b6179}.ctl .t .e{font-size:1.6rem}'
   +'.ctl .c{background:#fff;border:1px solid #dfe2ee;border-radius:16px;padding:14px;margin:12px 0}.ctl .n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.ctl .n div{background:#f3f5fb;border-radius:12px;padding:10px 4px}.ctl .n b{display:block;font-size:1.4rem}'
   +'.ctl .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef0f6}.ctl .r:first-of-type{border-top:0}.ctl .sw{width:54px;height:30px;border-radius:99px;background:#c9cedd;position:relative;border:0;cursor:pointer;flex:none}.ctl .sw:after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.ctl .sw.on{background:#1fae6b}.ctl .sw.on:after{right:27px}'
-  +'.ctl .ms{margin-top:8px;font-weight:700;min-height:20px}.ctl .in{width:70px;padding:8px;border:1px solid #cfd4e6;border-radius:10px;text-align:center;font-size:1rem}.ctl .bt{background:#2a7de1;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700}';
+  +'.ctl .ms{margin-top:8px;font-weight:700;min-height:20px}.ctl .in{width:70px;padding:8px;border:1px solid #cfd4e6;border-radius:10px;text-align:center;font-size:1rem}.ctl .bt{background:#2a7de1;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700}.ctl textarea,.ctl .in{color:#0d1020;background:#fff}';
   document.head.appendChild(st);
   function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
   function pwa(){
@@ -36,7 +36,7 @@
     say('جاري الإرسال...',1);
     var r=await sb.functions.invoke('tgbot',{body:{mode:'broadcast',text:t,test:!!test}});var d=r.data;
     if(!d||typeof d.sent!=='number'){say('الإرسال فشل: '+((d&&d.error)||'جرّب تاني'),0);return;}
-    say('اتبعتت لـ '+ar(d.sent)+' طالب'+(d.failed?(' وفشلت مع '+ar(d.failed)):''),!d.failed);
+    say('اتبعت لـ '+ar(d.sent)+' طالب'+(d.failed?(' وفشلت مع '+ar(d.failed)):''),!d.failed);
   };
   R['/ctl']=async function(){
     pwa();
