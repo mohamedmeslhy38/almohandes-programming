@@ -36,7 +36,7 @@
     var mine=shown(q,q.ans),essay=(q.type==='essay'||q.type==='code'),k=keyShown(q);
     var cls=essay?'pe':(q.ok===true?'ok':(q.ok===false?'no':'pe'));
     var tag=essay?'⏳ المقالي بيتصحح عند المدرّس':(q.ok===true?'✔ إجابتك صحيحة':(q.ok===false?'✖ إجابتك غلط':'—'));
-    var h='<div class="rvq '+cls+'"><div class="rvh"><span class="rvn">'+ar(i+1)+'</span><div class="rvb">'+esc(q.body)+'<div class="rvt">'+esc((window.TY&&TY[q.type])||q.type)+' · '+ar(q.points)+' درجة</div></div></div>';
+    var h='<div class="rvq '+cls+'"><div class="rvh"><span class="rvn">'+ar(i+1)+'</span><div class="rvb">'+esc(q.body)+'<div class="rvt">'+esc((typeof TY!=='undefined'&&TY[q.type])||q.type)+' · '+ar(q.points)+' درجة</div></div></div>';
     h+='<div class="rvs '+cls+'">'+tag+'</div>';
     h+='<div class="rvl '+(q.ok===true?'good':(q.ok===false?'bad':''))+'"><span>إجابتك</span><b>'+(mine?esc(mine):'لم تجب على السؤال')+'</b></div>';
     if(k&&q.ok!==true)h+='<div class="rvl good"><span>'+(essay?'الإجابة النموذجية':'الإجابة الصحيحة')+'</span><b>'+esc(k)+'</b></div>';
