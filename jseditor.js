@@ -90,46 +90,70 @@
     S.timer=setTimeout(function(){if(done)return;add('e','⏱ الكود اتأخر أكتر من ٥ ثواني واتوقف (غالبًا حلقة مالهاش نهاية). راجع شرط الحلقة.');S.err='الكود اتوقف بعد 5 ثواني (حلقة لا نهائية محتملة)';fin();showAi();},5000);
   }
   var PYB=['https://cdn.jsdelivr.net/pyodide/v0.26.4/full/','https://cdn.jsdelivr.net/npm/pyodide@0.26.4/','https://unpkg.com/pyodide@0.26.4/','https://cdn.jsdelivr.net/pyodide/v0.25.1/full/','https://cdn.jsdelivr.net/pyodide/v0.23.4/full/'];
-  function runPY(code,inputs,idx){
-    idx=idx||0;var BL=window.__jsePyBases||PYB;var PYV=BL[idx%BL.length];
+  var PY={f:null,state:'idle',pct:0,idx:0,id:0,pending:null,run:null,runT:null,loadT:null,t0:0,ms:0,lastErr:''};
+  function pyKill(){clearTimeout(PY.loadT);clearTimeout(PY.runT);if(PY.f&&PY.f.parentNode)PY.f.parentNode.removeChild(PY.f);PY.f=null;}
+  function pyUI(){
+    var out=document.getElementById('jseOut');if(!out)return;
+    var ps=document.getElementById('jsePS');
+    if(S.mode!=='py'){if(ps&&ps.parentNode)ps.parentNode.removeChild(ps);return;}
+    if(!ps){ps=document.createElement('div');ps.id='jsePS';ps.style.cssText='margin:6px 0;font-size:13px';out.parentNode.insertBefore(ps,out);}
+    if(PY.state==='loading'){ps.style.display='block';ps.innerHTML='<div style="opacity:.8">⏳ بايثون بيتجهّز في الخلفية... '+PY.pct+'%'+(PY.idx?' (مصدر '+(PY.idx+1)+')':'')+'</div><div style="height:6px;border-radius:6px;background:#dde6f3;margin-top:4px;overflow:hidden"><div style="height:6px;width:'+PY.pct+'%;background:#2a7de1;transition:width .3s"></div></div>';}
+    else if(PY.state==='ready'||PY.state==='running'){ps.style.display='block';ps.innerHTML='<div style="color:#1a7f4b">✔ بايثون جاهز</div>';setTimeout(function(){var p=document.getElementById('jsePS');if(p&&PY.state!=='loading')p.style.display='none';},2500);}
+    else ps.style.display='none';
+  }
+  function pyFail(){
+    PY.state='failed';pyKill();pyUI();
     var out=document.getElementById('jseOut');
-    stop();out.innerHTML='';S.err='';S.lastOut='';
-    var id=++S.runId;
-    function add(cls,txt){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;out.appendChild(d);S.lastOut+=txt+'\n';}
-    var st=document.createElement('div');st.style.opacity='.7';st.textContent=idx?('⏳ بجرّب مصدر تاني لتحميل بايثون ('+(idx+1)+'/'+BL.length+')...'):'⏳ بجهّز بايثون... (أول مرة بتاخد وقت أطول شوية، خليك فاتح الصفحة)';out.appendChild(st);
-    var wcode='importScripts('+JSON.stringify(PYV+'pyodide.js')+');'
-      +'var INP='+JSON.stringify(String(inputs||'').split('\n')).replace(/</g,'\\u003c')+';if(!String(INP.join("")).length&&INP.length===1)INP=[];'
-      +'(async function(){try{var py=await loadPyodide({indexURL:'+JSON.stringify(PYV)+'});postMessage({t:"ready"});'
-      +'py.setStdout({batched:function(s){postMessage({t:"log",v:s})}});py.setStderr({batched:function(s){postMessage({t:"warn",v:s})}});'
-      +'var q=INP.slice();py.setStdin({stdin:function(){return q.length?q.shift():undefined}});'
-      +'try{await py.runPythonAsync('+JSON.stringify(code).replace(/</g,'\\u003c')+');}catch(e){postMessage({t:"err",v:String(e&&e.message||e)});}'
-      +'postMessage({t:"done"});}catch(e){postMessage({t:"err",v:"مقدرتش أحمّل بايثون: "+String(e&&e.message||e),load:1});postMessage({t:"done"});}})();';
+    if(PY.pending){var p=PY.pending;PY.pending=null;setBusy(false);if(out){out.innerHTML='';var a=function(c,t){var d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);};a('e','❌ بايثون مقدرش يتحمّل على جهازك بعد ما جربنا '+(window.__jsePyBases||PYB).length+' مصادر.');a('w','السبب التقني: '+String(PY.lastErr).slice(0,200));a('','اتأكد إن النت شغال ومش موفّر بيانات، وبعدين اضغط «جرّب تاني».');var rb=document.createElement('button');rb.textContent='🔄 جرّب تاني';rb.style.cssText='margin-top:8px;padding:10px 16px;border:0;border-radius:10px;font-weight:700;background:#2a7de1;color:#fff;cursor:pointer';rb.onclick=function(){runPY(p.code,p.inputs);};out.appendChild(rb);}}
+  }
+  function pyNext(){var BL=window.__jsePyBases||PYB;if(PY.idx+1<BL.length)pyStart(PY.idx+1);else pyFail();}
+  function pyStart(idx){
+    idx=idx||0;var BL=window.__jsePyBases||PYB;var base=BL[idx%BL.length];
+    pyKill();var id=++PY.id;PY.state='loading';PY.pct=0;PY.idx=idx;PY.t0=Date.now();
+    var wcode='var BASE='+JSON.stringify(base)+';var RP=null;onmessage=async function(e){var m=e.data;if(m.t!=="run")return;var py;try{py=await RP}catch(x){return}'
+      +'var INP=m.inp;var q=INP.slice();py.setStdout({batched:function(s){postMessage({t:"log",v:s})}});py.setStderr({batched:function(s){postMessage({t:"warn",v:s})}});py.setStdin({stdin:function(){return q.length?q.shift():undefined}});'
+      +'var g=py.globals.get("dict")();try{await py.runPythonAsync(m.code,{globals:g});}catch(er){postMessage({t:"err",v:String(er&&er.message||er)});}try{g.destroy()}catch(z){}postMessage({t:"done"});};'
+      +'importScripts(BASE+"pyodide.js");'
+      +'RP=(async function(){var files=["pyodide.asm.wasm","python_stdlib.zip","pyodide.asm.js","pyodide-lock.json"],est=[9000000,2400000,1000000,100000],tot=est.slice(),got=[0,0,0,0];'
+      +'function rep(){var T=0,G=0;for(var i=0;i<4;i++){T+=tot[i];G+=Math.min(got[i],tot[i]);}postMessage({t:"pct",v:Math.min(92,Math.round(G/T*92))});}'
+      +'await Promise.all(files.map(async function(fn,i){try{var r=await fetch(BASE+fn);var cl=+r.headers.get("content-length");if(cl)tot[i]=cl;var rd=r.body.getReader();for(;;){var c=await rd.read();if(c.done)break;got[i]+=c.value.length;rep();}got[i]=tot[i];rep();}catch(x){}}));'
+      +'postMessage({t:"pct",v:93});var py=await loadPyodide({indexURL:BASE});postMessage({t:"ready"});return py;})();'
+      +'RP.catch(function(e){postMessage({t:"err",v:String(e&&e.message||e),load:1})});';
     var boot='<!DOCTYPE html><html><body><script>var w=new Worker(URL.createObjectURL(new Blob(['+JSON.stringify(wcode).replace(/</g,'\\u003c')+'],{type:"text/javascript"})));'
+      +'window.onmessage=function(e){if(e.data&&e.data.t==="run")w.postMessage(e.data)};'
       +'w.onmessage=function(e){parent.postMessage({jse:'+id+',m:e.data},"*")};w.onerror=function(e){parent.postMessage({jse:'+id+',m:{t:"err",v:String(e.message||"error"),load:1}},"*");e.preventDefault&&e.preventDefault()};<\/script></body></html>';
-    var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.display='none';f.srcdoc=boot;S.frame=f;
-    var done=false,runT=null,loadT=null;
-    function fin(){done=true;clearTimeout(runT);clearTimeout(loadT);window.removeEventListener('message',onm);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},50);setBusy(false);}
+    var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.display='none';f.srcdoc=boot;PY.f=f;
+    PY.loadT=setTimeout(function(){if(PY.id!==id||PY.state!=='loading')return;PY.lastErr='timeout';pyNext();},60000);
+    document.body.appendChild(f);pyUI();
+  }
+  window.addEventListener('message',function(e){
+    var d=e.data;if(!d||!d.jse||d.jse!==PY.id||!PY.f||e.source!==PY.f.contentWindow)return;var m=d.m||{};
+    if(m.t==='pct'){PY.pct=m.v;pyUI();}
+    else if(m.t==='ready'){clearTimeout(PY.loadT);PY.state='ready';PY.pct=100;PY.ms=Date.now()-PY.t0;window.__jsePyMs=PY.ms;pyUI();if(PY.pending){var p=PY.pending;PY.pending=null;pyDispatch(p.code,p.inputs);}}
+    else if(m.t==='err'&&m.load){if(PY.state==='loading'){PY.lastErr=String(m.v);clearTimeout(PY.loadT);pyNext();}}
+    else if(PY.state==='running'&&PY.run)PY.run(m);
+  });
+  function pyDispatch(code,inputs){
+    var out=document.getElementById('jseOut');if(!out)return;out.innerHTML='';S.err='';S.lastOut='';
+    function add(cls,txt){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;out.appendChild(d);S.lastOut+=txt+'\n';}
     function tidy(m){var L=String(m).split('\n'),o=[];for(var i=0;i<L.length;i++){if(/^\s*[\^~]+\s*$/.test(L[i]))continue;if(/\/lib\/python|_pyodide|pyodide\/|File "<frozen/.test(L[i])){if(/^\s{4,}/.test(L[i+1]||''))i++;continue;}o.push(L[i]);}return o.join('\n').trim();}
-    function onm(e){
-      if(!e.data||e.data.jse!==id||e.source!==f.contentWindow)return;
-      var m=e.data.m||{};
-      if(m.t==='ready'){if(st.parentNode)st.parentNode.removeChild(st);clearTimeout(loadT);runT=setTimeout(function(){if(done)return;add('e','⏱ الكود اتأخر أكتر من ٨ ثواني واتوقف (غالبًا حلقة مالهاش نهاية). راجع شرط الحلقة.');S.err='الكود اتوقف بعد 8 ثواني (حلقة لا نهائية محتملة)';fin();},8000);}
-      else if(m.t==='log')add('',m.v);
-      else if(m.t==='warn')add('w',m.v);
-      else if(m.t==='err'&&m.load){
-        S.lastLoadErr=String(m.v);fin();
-        if(idx+1<BL.length){runPY(code,inputs,idx+1);return;}
-        if(st.parentNode)st.parentNode.removeChild(st);
-        add('e','❌ بايثون مقدرش يتحمّل على جهازك بعد ما جربنا '+BL.length+' مصادر.');add('w','السبب التقني: '+S.lastLoadErr.slice(0,200));add('','اتأكد إن النت شغال ومش موفّر بيانات، وبعدين اضغط «جرّب تاني».');
-        var rb=document.createElement('button');rb.textContent='🔄 جرّب تاني';rb.style.cssText='margin-top:8px;padding:10px 16px;border:0;border-radius:10px;font-weight:700;background:#2a7de1;color:#fff;cursor:pointer';rb.onclick=function(){runPY(code,inputs,0);};out.appendChild(rb);
-      }
-      else if(m.t==='err'){if(st.parentNode)st.parentNode.removeChild(st);var tx=tidy(m.v);add('e','❌ '+tx);S.err=tx;}
-      else if(m.t==='done'){if(st.parentNode)st.parentNode.removeChild(st);if(out.children.length===0)add('ok','✔ اتنفّذ الكود من غير ما يطبع حاجة');fin();}
-    }
-    window.addEventListener('message',onm);
-    S.stop=function(){if(!done){fin();}};
-    setBusy(true);document.body.appendChild(f);
-    loadT=setTimeout(function(){if(done)return;S.lastLoadErr='timeout';fin();if(idx+1<BL.length){runPY(code,inputs,idx+1);return;}if(st.parentNode)st.parentNode.removeChild(st);add('e','⏱ بايثون اتأخر في التحميل. اتأكد من النت وجرّب تاني.');var rb=document.createElement('button');rb.textContent='🔄 جرّب تاني';rb.style.cssText='margin-top:8px;padding:10px 16px;border:0;border-radius:10px;font-weight:700;background:#2a7de1;color:#fff;cursor:pointer';rb.onclick=function(){runPY(code,inputs,0);};out.appendChild(rb);},60000);
+    var INP=String(inputs||'').split('\n');if(!String(INP.join('')).length&&INP.length===1)INP=[];
+    var t1=Date.now();PY.state='running';setBusy(true);
+    PY.run=function(m){
+      if(m.t==='log')add('',m.v);else if(m.t==='warn')add('w',m.v);
+      else if(m.t==='err'){var tx=tidy(m.v);add('e','❌ '+tx);S.err=tx;}
+      else if(m.t==='done'){clearTimeout(PY.runT);PY.run=null;PY.state='ready';S.stop=null;window.__jsePyRunMs=Date.now()-t1;if(out.children.length===0)add('ok','✔ اتنفّذ الكود من غير ما يطبع حاجة');setBusy(false);}
+    };
+    S.stop=function(){if(PY.state==='running'){PY.run=null;pyKill();PY.state='idle';setBusy(false);pyStart(0);}else if(PY.pending){PY.pending=null;setBusy(false);}};
+    PY.runT=setTimeout(function(){if(PY.state!=='running')return;PY.run=null;add('e','⏱ الكود اتأخر أكتر من ٨ ثواني واتوقف (غالبًا حلقة مالهاش نهاية). راجع شرط الحلقة.');S.err='الكود اتوقف بعد 8 ثواني (حلقة لا نهائية محتملة)';pyKill();PY.state='idle';S.stop=null;setBusy(false);pyStart(0);},8000);
+    PY.f.contentWindow.postMessage({t:'run',code:code,inp:INP},'*');
+  }
+  function runPY(code,inputs){
+    var out=document.getElementById('jseOut');stop();
+    if(PY.state==='ready'){pyDispatch(code,inputs);return;}
+    if(PY.state==='idle'||PY.state==='failed')pyStart(0);
+    PY.pending={code:code,inputs:inputs};out.innerHTML='<div style="opacity:.7">⏳ شغّلت الكود، هيشتغل أول ما بايثون يخلّص تحميل (شوف الشريط فوق).</div>';
+    S.stop=function(){PY.pending=null;setBusy(false);};setBusy(true);pyUI();
   }
   function stop(){if(S.stop){try{S.stop();}catch(e){}S.stop=null;}}
   function setBusy(b){S.busy=b;var r=document.getElementById('jseRun');if(r){r.disabled=b;r.textContent=b?'⏳ بيشتغل...':'▶ تشغيل';}}
@@ -163,7 +187,7 @@
     ta.addEventListener('input',function(){if(S.mode==='js')S.js=ta.value;else S.py=ta.value;persist();});
     ta.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.value=ta.value.slice(0,s)+(S.mode==='py'?'    ':'  ')+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+(S.mode==='py'?4:2);ta.dispatchEvent(new Event('input'));}});
     document.getElementById('jseTJ').onclick=function(){stop();S.mode='js';rerender();};
-    document.getElementById('jseTP').onclick=function(){stop();S.mode='py';rerender();};
+    document.getElementById('jseTP').onclick=function(){stop();S.mode='py';rerender();pyUI();};
     document.getElementById('jseRun').onclick=function(){if(S.busy)return;if(S.mode==='js')runJS(ta.value);else runPY(ta.value,ie?ie.value:'');};
     document.getElementById('jseClr').onclick=function(){setCode('');var o=document.getElementById('jseOut');if(o)o.innerHTML='';document.getElementById('jseHint').innerHTML='';};
     document.getElementById('jseEx').onchange=function(){var v=this.value;if(v==='')return;var x=(S.mode==='js'?EX:PX)[+v];setCode(x.c,x.i);this.value='';};
@@ -194,6 +218,7 @@
   }
   function rerender(){var el=document.getElementById('jseHost');if(!el)return;el.innerHTML=view();bind();}
   R['/code']=async function(){
+    if(PY.state==='idle'||PY.state==='failed')pyStart(0);setTimeout(pyUI,300);
     var d=load(DKEY,null);if(d){if(S.js==null)S.js=d.js;if(S.py==null)S.py=d.py;if(S.pin==null)S.pin=d.pin;}
     var tries=0;(function w(){if(document.getElementById('jseCode'))bind();else if(tries++<40)setTimeout(w,50);})();
     return '<div id="jseHost">'+view()+'</div>';
