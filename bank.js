@@ -74,3 +74,56 @@ async function bankImport(){ const el=document.getElementById('bimp'); if(!el)re
   toast('تم استيراد '+rows.length+' سؤال'); route(); }
 
 try{const _adm=R['/admin'];R['/admin']=async function(p){const h=await _adm(p);return String(h).replace('<a href="#/admin/files">الملفات</a>','<a href="#/admin/files">الملفات</a> · <a href="#/bank">بنك الأسئلة</a>');};}catch(e){}
+
+/* ===== BANK PICKER INSIDE EXAM EDITOR ===== */
+const _exRoute=R['/ex'];
+R['/ex']=async function(p){ const h=await _exRoute(p); try{ if(!h||typeof h!=='string')return h;
+  return h.replace('onclick="tab(3)">📋 من نص (AI)</button>','onclick="tab(3)">📋 من نص (AI)</button><button class="btn ghost" onclick="bankPick()">📚 من بنك الأسئلة</button>'); }catch(e){ return h; } };
+async function bankPick(){
+  const m=location.hash.match(/#\/ex\/(\d+)/); const eid=m?+m[1]:0;
+  if(!eid)return toast('افتح ملف الاختبار أولاً');
+  const {data,error}=await sb.from('p_bank').select('*').order('id',{ascending:false}).limit(300);
+  if(error)return toast('تعذر تحميل البنك');
+  if(!data||!data.length)return toast('البنك فاضي — ضيف أسئلة الأول');
+  window.__bk={rows:data,eid:eid,sel:{}};
+  bankModal('');
+}
+function bankModal(f){
+  const B=window.__bk; if(!B)return;
+  const f2=(f||'').trim();
+  const rows=B.rows.filter(r=>!f2||(r.body||'').includes(f2)||(r.subject||'').includes(f2)||(r.unit||'').includes(f2));
+  const html=rows.map(function(r){ const tp={mcq:'اختيار',tf:'صح/خطأ',short:'قصيرة',essay:'مقالي'}[r.type]||r.type;
+    const on=B.sel[r.id]?' checked':'';
+    return '<label class="card" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;cursor:pointer"><input type="checkbox"'+on+' onchange="bankSel('+r.id+',this.checked)" style="margin-top:6px"><div style="flex:1"><div style="font-weight:600">'+esc(r.body)+'</div><div class="mut" style="font-size:13px;margin-top:6px">'+tp+(r.subject?' · '+esc(r.subject):'')+(r.unit?' · '+esc(r.unit):'')+'</div></div></label>';
+  }).join('')||'<p class="mut">مفيش نتائج مطابقة.</p>';
+  const n=Object.keys(B.sel).length;
+  let el=document.getElementById('bankModal');
+  if(!el){ el=document.createElement('div'); el.id='bankModal'; document.body.appendChild(el); }
+  el.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(6,8,20,.72);display:flex;align-items:flex-end;justify-content:center;padding:0');
+  el.innerHTML='<div class="card" style="width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px">'
+   +'<div class="row" style="justify-content:space-between;align-items:center"><b>📚 أضف من بنك الأسئلة</b><button class="btn ghost sm" onclick="bankClose()">إغلاق</button></div>'
+   +'<input class="searc" style="width:100%;margin:12px 0" placeholder="ابحث في البنك" value="'+esc(f2)+'" oninput="bankModal(this.value)">'
+   +'<div>'+html+'</div>'
+   +'<div class="row" style="gap:8px;margin-top:12px;position:sticky;bottom:0"><button class="btn" onclick="bankAddSel()">أضف المختار'+(n?' ('+n+')':'')+'</button><span class="mut" id="bkmsg"></span></div>'
+   +'</div>';
+}
+function bankSel(id,on){ const B=window.__bk; if(!B)return; if(on)B.sel[id]=true; else delete B.sel[id]; bankModal(document.querySelector('#bankModal input.searc')?document.querySelector('#bankModal input.searc').value:''); }
+function bankClose(){ const el=document.getElementById('bankModal'); if(el)el.remove(); }
+async function bankAddSel(){
+  const B=window.__bk; if(!B)return; const ids=Object.keys(B.sel).map(Number);
+  if(!ids.length)return toast('اختار سؤال واحد على الأقل');
+  const list=ids.map(function(id){ const r=B.rows.find(function(x){return x.id===id}); if(!r)return null;
+    const q={type:(r.type==='short'?'short':r.type),body:r.body,points:Number(r.points)||1,answer:'',rubric:r.rubric||''};
+    if(r.type==='mcq'){ q.options=Array.isArray(r.options)?r.options:[]; const a=String(r.answer==null?'':r.answer).trim();
+      let idx=-1; if(/^\d+$/.test(a)){ idx=Number(a)-1; } else { idx=q.options.findIndex(function(o){return String(o).trim()===a}); }
+      if(idx<0||idx>=q.options.length){ q.__bad=true; }
+      q.answer=idx; }
+    else if(r.type==='tf'){ const a=String(r.answer||'').trim(); q.answer=/^(صح|true|1)$/i.test(a)?'true':'false'; }
+    else { q.rubric=r.rubric||r.answer||''; }
+    return q; }).filter(Boolean);
+  const bad=list.filter(function(q){return q.__bad});
+  if(bad.length)return toast('فيه سؤال اختيار من متعدد من غير إجابة صحيحة واضحة في البنك');
+  const er=await saveQs(B.eid,list);
+  if(er)return toast('تعذر الإضافة: '+(er.message||''));
+  bankClose(); toast('تمت إضافة '+list.length+' سؤال للاختبار'); route();
+}
