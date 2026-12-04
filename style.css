@@ -275,6 +275,8 @@ body.auth #mlogin{display:none!important}
 /* ===== tokens ===== */
 :root{--acc:#8B5CF6;--g1:#f6f7fb;--g2:#5b6070;--g3:#0d1020}
 /* ===== light exam surface ===== */
+body:has(#xq){background:#f6f7fb!important}
+body:has(#xq) #xq{background:#f6f7fb!important;min-height:calc(100vh - 64px)}
 body:has(#xq){background:#f6f7fb;color:#0d1020}
 body:has(#xq) #bg{display:none}
 body:has(#xq) .nav{background:#fff;border-bottom:1px solid #e6e8f0}
