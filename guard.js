@@ -19,7 +19,8 @@
   }
   function check(){
     if(shown)return;
-    if(fails<2)return;
+    if(Date.now()-start<5000)return;
+    if(fails<3)return;
     if(appText().length>0)return;
     show();
   }
@@ -28,7 +29,10 @@
     window.fetch=function(u,o){
       var p=of.apply(this,arguments);
       if(!isSb(typeof u==='string'?u:(u&&u.url)))return p;
-      return p.then(function(r){if(r.status>=500)fails++;check();return r;},function(e){fails++;check();throw e;});
+      return p.then(function(r){if(r.status>=500)fails++;check();return r;},function(e){
+        if(!e||!/Abort/i.test(String(e.name||'')+String(e.message||'')))fails++;
+        check();throw e;
+      });
     };
   }
   window.addEventListener('unhandledrejection',function(e){
@@ -38,7 +42,7 @@
   setInterval(function(){
     if(shown)return;
     if(Date.now()-start<12000)return;
-    if(fails>=1&&appText().length===0)show();
+    if(fails>=2&&appText().length===0)show();
   },3000);
   window.__guardShow=show;
   window.__guardFail=function(n){fails+=(n||1);check();};
