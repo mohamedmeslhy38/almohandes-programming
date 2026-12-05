@@ -28,7 +28,7 @@
   };
 
   var QS={},QL={};
-  function qrow(x,who){return '<div class="q"><time>'+fmt(x.ts)+(who?' · '+esc(who):'')+'</time>'+esc(x.body)+'</div>';}
+  function qrow(x,who){return '<div class="q"><time>'+fmt(x.ts)+(who?' · '+esc(who):'')+'</time>'+esc(x.body)+(x.file_id?'<div class="ph" data-f="'+esc(x.file_id)+'" onclick="buPhoto(this)">🖼 اضغط لعرض الصورة</div>':'')+'</div>';}
   window.buFind=async function(){
     var inp=document.getElementById('buFq');if(!inp)return;
     var q=(inp.value||'').trim();var box=document.getElementById('buFr');
@@ -39,6 +39,17 @@
     var rows=Array.isArray(r.data)?r.data:[];
     if(!rows.length){box.innerHTML='<p style="color:#5b6179">مفيش سؤال فيه «'+esc(q)+'» في المحادثات المحفوظة.</p>';return;}
     box.innerHTML='<p style="color:#5b6179;margin:6px 0">لقيت '+ar(rows.length)+' سؤال</p>'+rows.map(function(x){return qrow(x,(x.nm||('رقم '+x.tg_id))+(x.un?' @'+x.un:''));}).join('');
+  };
+  window.buPhoto=async function(el){
+    if(el.dataset.busy==='1')return; el.dataset.busy='1';
+    var fid=el.getAttribute('data-f'); el.textContent='بيحمّل الصورة…';
+    try{
+      var ses=await sb.auth.getSession(); var tk=ses&&ses.data&&ses.data.session?ses.data.session.access_token:'';
+      var r=await fetch('https://umclstwygzlchkkwplng.supabase.co/functions/v1/tgbot',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({mode:'photo',file_id:fid})});
+      if(!r.ok){el.className='warn';el.textContent='الصورة مش متاحة دلوقتي، تليجرام مش لاقيها.';return;}
+      var bl=await r.blob(); var u=URL.createObjectURL(bl);
+      el.className='phimg'; el.innerHTML='<a href="'+u+'" target="_blank" rel="noopener"><img src="'+u+'" alt="صورة السؤال"></a>';
+    }catch(e){el.className='warn'; el.textContent='مقدرتش أجيب الصورة.';}
   };
   window.buOpen=async function(i){
     var u=U[i];if(!u)return;
