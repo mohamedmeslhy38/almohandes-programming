@@ -1,55 +1,37 @@
-/* nav2: header entry buttons (سجّل above تسجيل الدخول) + hero CTA opens login.
-   Rendered by app.js at runtime, so this re-applies itself when the app re-renders. */
+/* nav2: hero call-to-action buttons.
+   Pink primary becomes "تسجيل الدخول" (login), with "إنشاء حساب" (register) above it.
+   Rendered by app.js at runtime, so this re-applies when the app re-renders. */
 (function(){
-  if(window.__nav2)return;window.__nav2=1;
+  if(window.__nav2v)return;window.__nav2v=1;
   function T(e){return (e.textContent||'').replace(/\s+/g,' ').trim();}
-  function mk(cls,label,href){
-    var a=document.createElement('a');
-    a.className=cls;a.href=href;a.textContent=label;
-    a.setAttribute('style','display:block;text-align:center;white-space:nowrap;padding:4px 12px;font-size:12px;line-height:1.4;border-radius:10px;text-decoration:none');
-    return a;
-  }
-  function place(box){
-    var hd=document.querySelector('header.nav');if(!hd)return;
-    var nm=document.querySelector('.navmid');
-    var target=(window.innerWidth>860&&nm)?nm:hd;
-    if(box.parentNode!==target)target.appendChild(box);
-    box.setAttribute('style','display:flex;flex-direction:column;gap:3px;flex:none'+(target===hd?';margin-inline-start:auto':''));
-  }
-  function hero(){
-    var app=document.getElementById('app');if(!app)return;
-    var b=app.querySelectorAll('a.btn[href="#/register"]');
-    for(var i=0;i<b.length;i++){
-      if(/ابدأ الآن/.test(T(b[i]))){b[i].textContent='تسجيل الدخول';b[i].setAttribute('href','#/login');}
-    }
-  }
   function apply(){
-    var hd=document.querySelector('header.nav');if(!hd)return;
-    var u=document.getElementById('utils');
-    var login=u?u.querySelector('a[href="#/login"]'):null;
-    var reg=u?u.querySelector('a[href="#/register"]'):null;
-    var box=hd.querySelector('.navstack2');
-    if(login&&reg){
-      if(!box){
-        box=document.createElement('div');box.className='navstack2';
-        box.appendChild(mk('btn sm','سجّل','#/register'));
-        box.appendChild(mk('btn ghost sm','تسجيل الدخول','#/login'));
-        hd.appendChild(box);
-      }
-      place(box);
-      if(login.style.display!=='none')login.style.display='none';
-      if(reg.style.display!=='none')reg.style.display='none';
-      var ml=document.getElementById('mlogin');
-      if(ml&&ml.style.display!=='none')ml.style.display='none';
-    }else if(box){box.parentNode.removeChild(box);}
-    hero();
+    var app=document.getElementById('app');if(!app)return;
+    var h1=app.querySelector('h1');if(!h1)return;
+    var box=h1.parentNode;if(!box||box.querySelector('.ctacol2'))return;
+    var a=box.querySelector('a.btn:not(.ghost)[href="#/login"]');
+    if(!a)a=box.querySelector('a.btn:not(.ghost)[href="#/register"]');
+    if(!a)return;
+    if(!/ابدأ الآن/.test(T(a))&&a.getAttribute('href')!=='#/login')return;
+    a.textContent='تسجيل الدخول';
+    a.setAttribute('href','#/login');
+    a.setAttribute('style','margin:0;text-align:center;white-space:nowrap');
+    var wrap=document.createElement('span');
+    wrap.className='ctacol2';
+    wrap.setAttribute('style','display:inline-flex;flex-direction:column;gap:8px;align-items:stretch;vertical-align:bottom;max-width:100%');
+    var reg=document.createElement('a');
+    reg.className='btn ghost';
+    reg.href='#/register';
+    reg.textContent='إنشاء حساب';
+    reg.setAttribute('style','margin:0;text-align:center;white-space:nowrap');
+    a.parentNode.insertBefore(wrap,a);
+    wrap.appendChild(reg);
+    wrap.appendChild(a);
   }
   var t=null;
   function soon(){if(t)return;t=setTimeout(function(){t=null;try{apply();}catch(e){}},60);}
   function boot(){
     apply();
     try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});}catch(e){}
-    window.addEventListener('resize',soon);
     window.addEventListener('hashchange',function(){setTimeout(apply,120);});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
