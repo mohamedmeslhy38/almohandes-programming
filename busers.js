@@ -1,4 +1,4 @@
-/* bot users page (admin) at #/ctlusers. Admin check is enforced server-side by p_tg_isadm in every function. Stores no message text. */
+/* bot users page (admin) at #/ctlusers. v3 adds question history + search. Admin check is enforced server-side by p_tg_isadm in every function. Stores no message text. */
 (function(){
   if(window.__busers)return;window.__busers=1;
   var st=document.createElement('style');
@@ -26,6 +26,50 @@
     if(r.error){say('مقدرتش أحفظ: '+r.error.message,0);return;}
     s.classList.toggle('on',on);say(on?'اشتغل التنبيه ✅':'اتقفل التنبيه',1);
   };
+
+  var QS={},QL={};
+  function qrow(x,who){return '<div class="q"><time>'+fmt(x.ts)+(who?' · '+esc(who):'')+'</time>'+esc(x.body)+'</div>';}
+  window.buFind=async function(){
+    var inp=document.getElementById('buFq');if(!inp)return;
+    var q=(inp.value||'').trim();var box=document.getElementById('buFr');
+    if(!q){box.innerHTML='<p style="color:#5b6179">اكتب كلمة الأول.</p>';return;}
+    box.innerHTML='<p style="color:#5b6179">بيدوّر…</p>';
+    var r=await sb.rpc('p_tgh_s',{q:q,n:60});
+    if(r.error){box.innerHTML='<div class="warn">مقدرتش أدوّر: '+esc(r.error.message)+'</div>';return;}
+    var rows=Array.isArray(r.data)?r.data:[];
+    if(!rows.length){box.innerHTML='<p style="color:#5b6179">مفيش سؤال فيه «'+esc(q)+'» في المحادثات المحفوظة.</p>';return;}
+    box.innerHTML='<p style="color:#5b6179;margin:6px 0">لقيت '+ar(rows.length)+' سؤال</p>'+rows.map(function(x){return qrow(x,(x.nm||('رقم '+x.tg_id))+(x.un?' @'+x.un:''));}).join('');
+  };
+  window.buOpen=async function(i){
+    var u=U[i];if(!u)return;
+    var box=document.getElementById('buQ_'+i);if(!box)return;
+    if(box.dataset.open==='1'){box.innerHTML='';box.dataset.open='0';return;}
+    box.dataset.open='1';QS[u.tg_id]=[];
+    box.innerHTML='<p style="color:#5b6179">بيحمّل…</p>';
+    var r=await sb.rpc('p_tgh_q',{t:u.tg_id,n:25});
+    if(r.error){box.innerHTML='<div class="warn">مقدرتش أجيب الأسئلة: '+esc(r.error.message)+'</div>';return;}
+    var rows=(Array.isArray(r.data)?r.data:[]).filter(function(x){return x.role==='user';});
+    QS[u.tg_id]=rows;
+    if(!rows.length){
+      box.innerHTML='<div class="warn">مفيش أسئلة محفوظة للمستخدم ده دلوقتي.'+(Number(u.total)>0?' هو سأل '+ar(u.total)+' سؤال قبل كده، بس المحادثة بتتمسح لما يضغط «اسأل سؤال» أو لما تتفضّى مساحة البوت.':' لسه ما سألش حاجة.')+'</div>';
+      return;
+    }
+    box.innerHTML=rows.map(function(x){return qrow(x,'');}).join('')+'<button class="bt" id="buQm_'+i+'" onclick="buMore('+i+')">أسئلة أقدم</button>';
+  };
+  window.buMore=async function(i){
+    var u=U[i];if(!u)return;
+    var rows=QS[u.tg_id]||[];var last=rows.length?rows[rows.length-1].id:null;
+    if(!last)return;
+    var b=document.getElementById('buQm_'+i);if(b){b.disabled=true;b.textContent='بيحمّل…';}
+    var r=await sb.rpc('p_tgh_q',{t:u.tg_id,before_id:last,n:25});
+    if(r.error){if(b){b.disabled=false;b.textContent='أسئلة أقدم';}return;}
+    var more=(Array.isArray(r.data)?r.data:[]).filter(function(x){return x.role==='user';});
+    var box=document.getElementById('buQ_'+i);if(!box)return;
+    if(!more.length){if(b){b.remove();}box.insertAdjacentHTML('beforeend','<p style="color:#5b6179">دي كل الأسئلة المحفوظة.</p>');return;}
+    QS[u.tg_id]=rows.concat(more);
+    var html=more.map(function(x){return qrow(x,'');}).join('');
+    if(b){b.insertAdjacentHTML('beforebegin',html);b.disabled=false;b.textContent='أسئلة أقدم';}else{box.insertAdjacentHTML('beforeend',html);}
+  };
   R['/ctlusers']=async function(){
     var ok=false;try{var a=await sb.rpc('p_isadm');ok=a.data===true;}catch(e){}
     if(!ok)return '<div class="ctl bux"><div class="c"><h3>🔒 للمهندس فقط</h3><a class="bt" href="#/login">تسجيل الدخول</a></div></div>';
@@ -38,11 +82,12 @@
         +'<small>'+(u.username?'@'+esc(u.username)+' · ':'')+'رقم تليجرام: '+esc(u.tg_id)+'</small>'
         +'<div class="kv"><div><span>الطالب:</span> '+esc(u.student||'—')+'</div><div><span>أول دخول:</span> '+fmt(u.first_seen)+'</div><div><span>آخر نشاط:</span> '+fmt(u.last_seen)+'</div><div><span>أسئلة النهارده:</span> '+ar(u.today)+'</div><div><span>إجمالي الأسئلة:</span> '+ar(u.total)+'</div><div><span>الحد اليومي:</span> '+(u.lim?ar(u.lim):'العادي')+'</div></div>'
         +'<div class="act"><input class="in" id="bul_'+i+'" type="number" min="1" max="500" placeholder="العادي" value="'+(u.lim||'')+'"><button class="bt" onclick="buSet('+i+',\'lim\')">حفظ الحد</button>'
-        +(u.blocked?'<button class="bt g2" onclick="buSet('+i+',\'unblock\')">فك الحظر</button>':'<button class="bt r2" onclick="buSet('+i+',\'block\')">حظر</button>')+'</div></div>';
+        +(u.blocked?'<button class="bt g2" onclick="buSet('+i+',\'unblock\')">فك الحظر</button>':'<button class="bt r2" onclick="buSet('+i+',\'block\')">حظر</button>')+'<button class="bt" onclick="buOpen('+i+')">شوف أسئلته</button></div><div class="qbox" id="buQ_'+i+'"></div></div>';
     }
     function lg(x){var nm=x.name||(x.tg_id?('رقم '+x.tg_id):'المهندس');return '<div class="lg"><span>'+(K[x.kind]||esc(x.kind))+'<br><small>'+esc(nm)+(x.username?' @'+esc(x.username):'')+(x.note?' · '+esc(x.note):'')+'</small></span><time>'+fmt(x.ts)+'</time></div>';}
     return '<div class="ctl bux"><h2>👥 مستخدمو البوت</h2><a class="back" href="#/ctl">‹ لوحة التحكم</a>'
       +'<div class="c"><div class="n"><div><b>'+ar(U.length)+'</b>دخلوا البوت</div><div><b>'+ar(nl)+'</b>مربوطين</div><div><b>'+ar(nb)+'</b>محظورين</div></div></div>'
+      +'<div class="c"><h3 style="margin:0 0 6px">دوّر على سؤال</h3><div class="srow"><input class="in" id="buFq" placeholder="اكتب كلمة من السؤال" onkeydown="if(event.key===&quot;Enter&quot;)buFind()"><button class="bt" onclick="buFind()">دوّر</button></div><div id="buFr"></div></div>'
       +'<div class="c"><div class="r"><span>ابعتلي على تليجرام لما حد جديد يدخل البوت<br><small style="color:#5b6179">لسه ما اتجربش على تليجرام فعلاً</small></span><button class="sw'+(N.on?' on':'')+'" id="buNf" onclick="buNotify()"'+(N.linked?'':' disabled')+'></button></div>'
       +(N.linked?'':'<div class="warn">التنبيه محتاج حسابك أنت يكون مربوط بالبوت. افتح المنصة بحساب المهندس، اضغط «بوت التليجرام»، وابعت الكود للبوت. بعدها فعّل الزر ده.</div>')
       +'<div class="ms" id="buMs"></div></div>'
