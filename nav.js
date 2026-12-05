@@ -4,10 +4,18 @@
 (function(){
   if(window.__nav2v)return;window.__nav2v=1;
   function T(e){return (e.textContent||'').replace(/\s+/g,' ').trim();}
+  function heroStyle(){
+    if(document.getElementById('heroTight'))return;
+    var s=document.createElement('style');s.id='heroTight';
+    s.textContent='.herox h1{line-height:1.2}.herox p{margin:14px 0 20px}';
+    document.head.appendChild(s);
+  }
   function apply(){
     var app=document.getElementById('app');if(!app)return;
     var h1=app.querySelector('h1');if(!h1)return;
-    var box=h1.parentNode;if(!box||box.querySelector('.ctacol2'))return;
+    var box=h1.parentNode;if(!box)return;
+    box.classList.add('herox');heroStyle();
+    if(box.querySelector('.ctacol2'))return;
     var a=box.querySelector('a.btn:not(.ghost)[href="#/login"]');
     if(!a)a=box.querySelector('a.btn:not(.ghost)[href="#/register"]');
     if(!a)return;
