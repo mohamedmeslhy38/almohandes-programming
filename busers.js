@@ -7,7 +7,7 @@
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
   function fmt(t){if(!t)return '—';try{return new Date(t).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});}catch(e){return '—';}}
-  var K={join:'🆕 دخل البوت',link:'🔗 ربط حسابه بطالب',unlink:'✂️ فصل حسابه',blocked:'⛔ حاول يستخدم البوت وهو محظور',reject:'⚠️ محاولة ربط مرفوضة',limit:'🚦 وصل للحد اليومي',block:'🔒 اتحظر',unblock:'🔓 اتفك حظره'};
+  var K={join:'🆕 دخل البوت',link:'🔗 ربط حسابه بطالب',unlink:'✂️ فصل حسابه',blocked:'⛔ حاول يستخدم البوت وهو محظور',reject:'⚠️ محاولة ربط مرفوضة',limit:'🚦 وصل للحد اليومي',block:'🔒 اتحظر',unblock:'🔓 اتفك حظره',wipe:'🧹 اتفرّغت المساحة'};
   var U=[];
   function say(t,ok){var m=document.getElementById('buMs');if(m){m.style.color=ok?'#12643f':'#9b1c1c';m.textContent=t;}}
   window.buSet=async function(i,mode){
@@ -40,7 +40,7 @@
         +'<div class="act"><input class="in" id="bul_'+i+'" type="number" min="1" max="500" placeholder="العادي" value="'+(u.lim||'')+'"><button class="bt" onclick="buSet('+i+',\'lim\')">حفظ الحد</button>'
         +(u.blocked?'<button class="bt g2" onclick="buSet('+i+',\'unblock\')">فك الحظر</button>':'<button class="bt r2" onclick="buSet('+i+',\'block\')">حظر</button>')+'</div></div>';
     }
-    function lg(x){var nm=x.name||('رقم '+x.tg_id);return '<div class="lg"><span>'+(K[x.kind]||esc(x.kind))+'<br><small>'+esc(nm)+(x.username?' @'+esc(x.username):'')+(x.note?' · '+esc(x.note):'')+'</small></span><time>'+fmt(x.ts)+'</time></div>';}
+    function lg(x){var nm=x.name||(x.tg_id?('رقم '+x.tg_id):'المهندس');return '<div class="lg"><span>'+(K[x.kind]||esc(x.kind))+'<br><small>'+esc(nm)+(x.username?' @'+esc(x.username):'')+(x.note?' · '+esc(x.note):'')+'</small></span><time>'+fmt(x.ts)+'</time></div>';}
     return '<div class="ctl bux"><h2>👥 مستخدمو البوت</h2><a class="back" href="#/ctl">‹ لوحة التحكم</a>'
       +'<div class="c"><div class="n"><div><b>'+ar(U.length)+'</b>دخلوا البوت</div><div><b>'+ar(nl)+'</b>مربوطين</div><div><b>'+ar(nb)+'</b>محظورين</div></div></div>'
       +'<div class="c"><div class="r"><span>ابعتلي على تليجرام لما حد جديد يدخل البوت<br><small style="color:#5b6179">لسه ما اتجربش على تليجرام فعلاً</small></span><button class="sw'+(N.on?' on':'')+'" id="buNf" onclick="buNotify()"'+(N.linked?'':' disabled')+'></button></div>'
