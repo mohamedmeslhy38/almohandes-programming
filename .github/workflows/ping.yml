@@ -4,11 +4,18 @@ on:
     - cron: "17 3 * * *"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - name: Ping the database so the free project never idles out
         run: |
           set -euo pipefail
@@ -22,4 +29,14 @@ jobs:
           echo "HTTP $CODE"
           head -c 200 /tmp/out.json || true
           echo
-          test "$CODE" = "200"
+          if [ "$CODE" != "200" ]; then echo "::error::database ping failed with HTTP $CODE"; exit 1; fi
+      - name: Keep this repository active so GitHub does not disable the schedule
+        run: |
+          set -euo pipefail
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive
+          git config user.name "keepalive-bot"
+          git config user.email "keepalive-bot@users.noreply.github.com"
+          git add .keepalive
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "keepalive $(date -u +%Y-%m-%d)"
+          git push
