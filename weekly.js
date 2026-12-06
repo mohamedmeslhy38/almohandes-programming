@@ -147,7 +147,8 @@
     try{r=await sb.rpc('p_web_res',{p_a:WK.a})}catch(e){}
     var d=(r&&r.data)||{};
     if(!d.ok){box.innerHTML='<div class="msg">تم التسليم. النتيجة هتظهر عند المهندس.</div>';return}
-    var h='<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(WK.ex&&WK.ex.max?WK.ex.max:'')+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+'</p></div>';
+    var mx=(WK.ex&&WK.ex.max)||(WK.qs||[]).reduce(function(s2,q2){return s2+(q2.pts||1)},0);
+    var h='<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+'</p></div>';
     (d.qs||[]).forEach(function(q,i){
       var cls=q.ok===true?'ok':(q.ok===false?'no':'');
       h+='<div class="rv '+cls+'"><b><span class="n">'+(i+1)+'</span> '+esc(q.body)+'</b>';
