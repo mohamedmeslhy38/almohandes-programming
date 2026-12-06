@@ -10,6 +10,9 @@
   +'.qbr .sub{color:#5b6178;font-size:.85rem;line-height:1.7;margin:0 0 12px}'
   +'.qbr .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}'
   +'.qbr select option{color:#0d1020;background:#fff;font-size:.95rem}'
+  +'.qbr .chrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}'
+  +'.qbr .chbtn{border:1px solid #d9def0;background:#fff;color:#2b3050;border-radius:99px;padding:7px 12px;font-size:.8rem;font-weight:700;font-family:inherit;cursor:pointer}'
+  +'.qbr .chbtn.on{background:#6d28d9;color:#fff;border-color:#6d28d9}'
   +'.qbr .chip{background:#f4f6ff;border:1px solid #e2e6f7;border-radius:12px;padding:8px 10px;font-size:.82rem;color:#3b3f57}'
   +'.qbr .chip b{display:block;font-size:1rem;color:#1d2a5c}'
   +'.qbr select{width:100%;border:1px solid #cfd3e6;border-radius:10px;padding:9px;font-family:inherit;font-size:.95rem;margin-bottom:8px;background:#fff;color:#0d1020}'
@@ -35,7 +38,7 @@
     +'<div class="card"><h3>مراجعة بنك الأسئلة</h3>'
     +'<p class="sub">كل سؤال بفصله وإجابته الصح وشرحه. وقّف أي سؤال مش عاجبك، والموقوف مش هيظهر في أي امتحان جديد.</p>'
     +'<div class="grid" id="qbrsum"></div>'
-    +'<select id="qbrch"><option value="">كل الفصول</option></select>'
+    +'<div class="chrow" id="qbrch"></div>'
     +'<div class="row"><button class="btn" id="qbrmore" type="button">حمّل أسئلة أكتر</button><span class="pill" id="qbrcnt">…</span></div>'
     +'</div><div id="qbrlist"></div></div>'}
 
@@ -44,17 +47,23 @@
     F.stat=s.chapters||[];
     var tm=0,te=0,om=0,oe=0;
     F.stat.forEach(function(c){tm+=n(c.mcq);te+=n(c.essay);om+=n(c.mcq_on);oe+=n(c.essay_on)});
+    var real=F.stat.filter(function(c){return c.ch});
+    var un=F.stat.filter(function(c){return !c.ch})[0];
+    var emptyN=real.filter(function(c){return n(c.mcq_on)+n(c.essay_on)===0}).length;
+    var unN=un?(n(un.mcq_on)+n(un.essay_on)):0;
     var h='<div class="chip">اختيار متاح<b>'+om+'</b></div><div class="chip">مقال متاح<b>'+oe+'</b></div>'
       +'<div class="chip">اختيار كله<b>'+tm+'</b></div><div class="chip">مقال كله<b>'+te+'</b></div>'
-      +'<div class="chip">فصول<b>'+F.stat.length+'</b></div>';
+      +'<div class="chip">فصول<b>'+real.length+'</b></div>'
+      +(emptyN?'<div class="chip">فصول من غير أسئلة<b>'+emptyN+'</b></div>':'')
+      +(unN?'<div class="chip">بدون فصل<b>'+unN+'</b></div>':'');
     var el=document.getElementById('qbrsum');if(el)el.innerHTML=h;
     var sel=document.getElementById('qbrch');
-    if(sel&&sel.dataset.f!=='1'){
-      sel.dataset.f='1';
-      sel.innerHTML='<option value="">كل الفصول</option>'+F.stat.filter(function(c){return c.ch}).map(function(c){
-        return '<option value="'+c.ch+'">فصل '+esc(c.ord)+(c.title?' · '+esc(c.title):'')+' — اختيار '+n(c.mcq_on)+' / مقال '+n(c.essay_on)+'</option>'
-      }).join('');
-      sel.onchange=function(){F.ch=sel.value;F.skip=0;F.rows=[];var l=document.getElementById('qbrlist');if(l)l.innerHTML='';load()};
+    if(sel){
+      sel.innerHTML='<button class="chbtn'+(F.ch?'':' on')+'" type="button" data-ch="">كل الفصول</button>'
+        +real.map(function(c){
+          var tot=n(c.mcq_on)+n(c.essay_on);
+          return '<button class="chbtn'+(String(F.ch)===String(c.ch)?' on':'')+'" type="button" data-ch="'+c.ch+'">فصل '+esc(c.ord)+(tot?' ('+tot+')':' — مفيش أسئلة')+'</button>';
+        }).join('');
     }
   }
 
@@ -110,6 +119,20 @@
   function bind(){
     var b=document.getElementById('qbrmore');
     if(b&&!b.dataset.b){b.dataset.b='1';b.onclick=function(){load()}}
+    var chrow=document.getElementById('qbrch');
+    if(chrow&&!chrow.dataset.b){
+      chrow.dataset.b='1';
+      chrow.addEventListener('click',function(e){
+        var t=e.target;
+        if(!t||!t.getAttribute)return;
+        var ch=t.getAttribute('data-ch');
+        if(ch===null)return;
+        F.ch=ch;F.skip=0;F.rows=[];
+        var l=document.getElementById('qbrlist');if(l)l.innerHTML='';
+        renderStat({ok:true,chapters:F.stat});
+        load();
+      });
+    }
     var list=document.getElementById('qbrlist');
     if(list&&!list.dataset.b){
       list.dataset.b='1';
