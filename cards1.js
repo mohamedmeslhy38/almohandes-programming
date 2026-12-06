@@ -7,7 +7,9 @@
   var st=document.createElement('style');
   st.textContent=[
     '@media (max-width:560px){',
-    '.adm .admnav{position:sticky;top:60px;z-index:4;background:#fff;padding:8px 2px}',
+    '.adm .admnav{position:sticky;top:60px;z-index:4;background:#fff;padding:8px 2px 10px;overflow-x:auto}',
+    '.adm .admnav a{color:#0d1020;background:#f4f5fb;border-color:#e2e6f3}',
+    '.adm .admnav a.on{background:#7c3aed;border-color:#7c3aed;color:#fff}',
     '.slist{margin-top:6px}',
     '.slist .scard{background:#fff;border:1px solid #e6e9f4;border-radius:14px;padding:13px;margin:10px 0}',
     '.slist .snm{color:#0d1020;font-weight:800;font-size:1.02rem;line-height:1.7;margin-bottom:8px;word-break:break-word;overflow-wrap:anywhere}',
