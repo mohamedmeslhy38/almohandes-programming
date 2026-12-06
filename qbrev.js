@@ -4,7 +4,7 @@
   if(window.__qbr)return;window.__qbr=1;
   var st=document.createElement('style');
   st.textContent=
-   '.qbr{max-width:860px;margin:14px auto;padding:0 2px}'
+   '.qbr{max-width:900px;margin:0 auto;padding:0 2px 10px}'
   +'.qbr .card{background:#fff;border:1px solid #e3e6f0;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 22px rgba(20,24,50,.06);color:#0d1020}'
   +'.qbr h3{margin:0 0 4px;font-size:1.1rem;color:#0d1020}'
   +'.qbr .sub{color:#5b6178;font-size:.85rem;line-height:1.7;margin:0 0 12px}'
@@ -35,7 +35,7 @@
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function n(x){return Number(x)||0}
 
-  function shell(){return '<div class="qbr" id="qbr">'
+  function shell(){return (window.subnav?window.subnav('qb'):'')+'<div class="qbr" id="qbr">'
     +'<div class="card"><h3>مراجعة بنك الأسئلة</h3>'
     +'<p class="sub">كل سؤال بفصله وإجابته الصح وشرحه. وقّف أي سؤال مش عاجبك، والموقوف مش هيظهر في أي امتحان جديد.</p>'
     +'<div class="grid" id="qbrsum"></div>'
@@ -144,21 +144,9 @@
     }
   }
 
-  function ensure(){
-    try{
-      if(!/^#\/admin(\/|$)/.test(location.hash||''))return;
-      if(!me||!me.admin)return;
-      var app=document.getElementById('app');
-      if(!app)return;
-      if(document.getElementById('qbr')){bind();return}
-      F.rows=[];F.skip=0;F.stat=null;
-      var holder=document.createElement('div');
-      holder.innerHTML=shell();
-      app.insertBefore(holder.firstChild,app.firstChild);
-      bind();load();
-    }catch(e){}
-  }
-
-  setInterval(ensure,700);
-  window.addEventListener('hashchange',function(){setTimeout(ensure,120)});
+  window.qbrPage=function(){
+    F.ch='';F.skip=0;F.rows=[];F.stat=null;
+    setTimeout(function(){try{bind();load()}catch(e){}},30);
+    return shell();
+  };
 })();
