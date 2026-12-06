@@ -7,7 +7,7 @@
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
   function fmt(t){if(!t)return '—';try{return new Date(t).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});}catch(e){return '—';}}
-  var K={join:'🆕 دخل البوت',link:'🔗 ربط حسابه بطالب',unlink:'✂️ فصل حسابه',blocked:'⛔ حاول يستخدم البوت وهو محظور',reject:'⚠️ محاولة ربط مرفوضة',limit:'🚦 وصل للحد اليومي',block:'🔒 اتحظر',unblock:'🔓 اتفك حظره',wipe:'🧹 اتفرّغت المساحة'};
+  var K={q:'❓ سأل سؤال',daily:'🌅 رسالة الصباح',join:'🆕 دخل البوت',link:'🔗 ربط حسابه بطالب',unlink:'✂️ فصل حسابه',blocked:'⛔ حاول يستخدم البوت وهو محظور',reject:'⚠️ محاولة ربط مرفوضة',limit:'🚦 وصل للحد اليومي',block:'🔒 اتحظر',unblock:'🔓 اتفك حظره',wipe:'🧹 اتفرّغت المساحة'};
   var U=[];
   function say(t,ok){var m=document.getElementById('buMs');if(m){m.style.color=ok?'#12643f':'#9b1c1c';m.textContent=t;}}
   window.buSet=async function(i,mode){
