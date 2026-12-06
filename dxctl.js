@@ -21,7 +21,7 @@
 
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function num(id){var e=document.getElementById(id);return e?Number(e.value):null}
-  function qword(n){n=Number(n)||0;return n===1?'سؤال واحد':n===2?'سؤالان':n+' أسئلة'}
+  function qword(n){n=Number(n)||0;if(n===1)return 'سؤال واحد';if(n===2)return 'سؤالان';if(n>=3&&n<=10)return n+' أسئلة';if(n>=11&&n<=99)return n+' سؤالاً';return n+' سؤال'}
   function when(iso){try{return new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch(e){return String(iso||'')}}
 
   function card(){return '<div class="dxc" id="dxc">'
