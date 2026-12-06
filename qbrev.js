@@ -128,6 +128,7 @@
       var app=document.getElementById('app');
       if(!app)return;
       if(document.getElementById('qbr')){bind();return}
+      F.rows=[];F.skip=0;F.stat=null;
       var holder=document.createElement('div');
       holder.innerHTML=shell();
       app.insertBefore(holder.firstChild,app.firstChild);
