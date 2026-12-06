@@ -54,9 +54,10 @@
       window.__xleaving=fetch(sb.supabaseUrl+'/rest/v1/rpc/p_leave',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':sb.supabaseKey,'Authorization':'Bearer '+tok},body:JSON.stringify({aid:aid})}).catch(function(){});
     }catch(e){}
   }
-  window.addEventListener('popstate',leaveExam);
-  window.addEventListener('hashchange',leaveExam);
-  window.addEventListener('pagehide',leaveExam);
+  /* capture phase: the leave call must reach the server before the router submits the attempt */
+  window.addEventListener('popstate',leaveExam,true);
+  window.addEventListener('hashchange',leaveExam,true);
+  window.addEventListener('pagehide',leaveExam,true);
   window.addEventListener('pageshow',function(e){if(e.persisted)location.reload();});
 
   /* entering any student route with no live exam: lock stale open attempts first */
