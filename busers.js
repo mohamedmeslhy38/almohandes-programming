@@ -28,7 +28,7 @@
   };
 
   var QS={},QL={};
-  function qrow(x,who){return '<div class="q"><time>'+fmt(x.ts)+(who?' · '+esc(who):'')+'</time>'+esc(x.body)+(x.file_id?'<div class="ph" data-f="'+esc(x.file_id)+'" onclick="buPhoto(this)">🖼 اضغط لعرض الصورة</div>':'')+'</div>';}
+  function qrow(x,who){var hd=(x.ts?('<time>'+fmt(x.ts)+(who?' · '+esc(who):'')+'</time>'):(who?'<time>'+esc(who)+'</time>':''));return '<div class="q">'+hd+esc(x.body)+(x.file_id?'<div class="ph" data-f="'+esc(x.file_id)+'" onclick="buPhoto(this)">🖼 اضغط لعرض الصورة</div>':'')+'</div>';}
   window.buFind=async function(){
     var inp=document.getElementById('buFq');if(!inp)return;
     var q=(inp.value||'').trim();var box=document.getElementById('buFr');
