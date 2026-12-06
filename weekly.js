@@ -137,6 +137,7 @@
     var bx=document.getElementById('wkbody');
     if(bx)bx.innerHTML='<div class="msg">تم التسليم. جارٍ تصحيح الأسئلة المقالية… استنى لحظات.</div>';
     try{ if(window.sb&&sb.functions) await sb.functions.invoke('wkgrade',{body:{}}); }catch(e){}
+    try{ await sb.rpc('p_web_fin',{p_a:WK.a}); }catch(e){}
     review();
   }
 
