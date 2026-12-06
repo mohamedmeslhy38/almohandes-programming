@@ -134,6 +134,9 @@
     try{r=await sb.rpc('p_web_sub',{p_a:WK.a})}catch(e){}
     var d=(r&&r.data)||{};
     if(!d.ok){var box=document.getElementById('wkbody');if(box)box.innerHTML='<div class="msg">تعذر التسليم. جرّب تاني، ولو المشكلة استمرت كلّم المهندس محمد.</div>';return}
+    var bx=document.getElementById('wkbody');
+    if(bx)bx.innerHTML='<div class="msg">تم التسليم. جارٍ تصحيح الأسئلة المقالية… استنى لحظات.</div>';
+    try{ if(window.sb&&sb.functions) await sb.functions.invoke('wkgrade',{body:{}}); }catch(e){}
     review();
   }
 
