@@ -21,6 +21,7 @@
 
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function num(id){var e=document.getElementById(id);return e?Number(e.value):null}
+  function qword(n){n=Number(n)||0;return n===1?'سؤال واحد':n===2?'سؤالان':n+' أسئلة'}
   function when(iso){try{return new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch(e){return String(iso||'')}}
 
   function card(){return '<div class="dxc" id="dxc">'
@@ -54,7 +55,7 @@
     fill(st.cfg);
     var d=st.daily||{},w=st.weekly||{};
     var dp=document.getElementById('dstate');
-    if(dp){dp.className='pill '+(d.exists?'on':'wait');dp.textContent=d.exists?('متجهز · '+d.nq+' سؤال · من '+d.max):'مش متجهز'}
+    if(dp){dp.className='pill '+(d.exists?'on':'wait');dp.textContent=d.exists?('متجهز · '+qword(d.nq)+' · من '+d.max):'مش متجهز'}
     var db=document.getElementById('dbody');
     if(db){
       var h='<div>اتدعوا: <b>'+(d.invited||0)+'</b> · دخلوا: <b>'+(d.entered||0)+'</b> · سلّموا: <b>'+(d.submitted||0)+'</b></div>';
@@ -71,7 +72,7 @@
     var wb=document.getElementById('wbody');
     if(wb){
       var x='';
-      if(w.exists){x+='<div>يفتح: <b>'+esc(when(w.opens))+'</b> · يقفل: <b>'+esc(when(w.closes))+'</b></div><div>'+w.nq+' سؤال · من '+w.max+' · دخلوا '+w.entered+' · سلّموا '+w.submitted+'</div>'}
+      if(w.exists){x+='<div>يفتح: <b>'+esc(when(w.opens))+'</b> · يقفل: <b>'+esc(when(w.closes))+'</b></div><div>'+qword(w.nq)+' · من '+w.max+' · دخلوا '+w.entered+' · سلّموا '+w.submitted+'</div>'}
       else{x+='<div>مفيش امتحان أسبوعي متجهز لحد دلوقتي.</div>'}
       if(w.scores&&w.scores.length){x+='<ul>'+w.scores.map(function(s){return '<li>'+esc(s.name)+' — '+(s.done?('الدرجة '+esc(s.score)):'لسه ماسلّمش')+'</li>'}).join('')+'</ul>'}
       wb.innerHTML=x;
