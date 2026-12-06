@@ -16,3 +16,15 @@
     }
   }catch(e){}
 })();
+(function(){
+  try{
+    if(typeof R==='undefined')return;
+    R['/ctl']=async function(){
+      setTimeout(function(){location.replace('#/admin')},0);
+      return '<div class="card"><p class="mut">بنفتحلك لوحة التحكم...</p></div>';
+    };
+    var st=document.createElement('style');
+    st.textContent='.adm label{display:block;line-height:1.5;margin-bottom:6px;font-size:.85rem}';
+    document.head.appendChild(st);
+  }catch(e){}
+})();

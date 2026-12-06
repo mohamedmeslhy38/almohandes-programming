@@ -57,7 +57,7 @@
       +'<div><label>عدد الأسئلة المقالية</label><input type="number" id="adm_dess" min="0" max="15"></div>'
       +'<div><label>درجة كل اختيار</label><input type="number" id="adm_mmp" min="0.5" max="10" step="0.5"></div>'
       +'<div><label>درجة كل مقال</label><input type="number" id="adm_mep" min="0.5" max="10" step="0.5"></div>'
-      +'<div><label>ساعة إرسال الامتحان (٢١ = ٩ بالليل)</label><input type="number" id="adm_hour" min="0" max="23"></div>'
+      +'<div><label>ساعة الإرسال (٢١)</label><input type="number" id="adm_hour" min="0" max="23"></div>'
       +'</div><div class="row"><button class="btn" id="admsave1" type="button">حفظ الإعدادات</button><button class="btn ghost" id="admnow1" type="button">جهّز وابعت دلوقتي</button><span class="pill" id="adm_dstate">…</span></div>'
       +'<div class="line" id="adm_dbody"></div></div>'
       +'<div class="card" id="admwcard"><h3>امتحان الأسبوع</h3>'
