@@ -117,7 +117,7 @@
   function ensure(){
     try{
       if(!/^#\/admin(\/|$)/.test(location.hash||''))return;
-      if(!me||me.role!=='admin')return;
+      if(!me||!me.admin)return;
       var app=document.getElementById('app');
       if(!app)return;
       if(document.getElementById('dxc')){bind();return}
