@@ -1,0 +1,177 @@
+/* امتحان الأسبوع — صفحة الطالب. تنضم لراوتر الموقع بدون تعديل app.js
+   النافذة (الجمعة 16:00 → السبت 24:00) مفروضة من قاعدة البيانات، والصفحة تعرض فقط ما تسمح به. */
+(function(){
+  if(window.__wky)return;window.__wky=1;
+  var st=document.createElement('style');
+  st.textContent=
+   '.wk{max-width:820px;margin:0 auto;padding:6px 2px 40px}'
+  +'.wk .wkh{background:#fff;border:1px solid #e3e6f0;border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(20,24,50,.06)}'
+  +'.wk .wkh h2{margin:0 0 6px;font-size:1.25rem;color:#0d1020}'
+  +'.wk .wkh p{margin:0;color:#5b6178;line-height:1.8;font-size:.93rem}'
+  +'.wk .wkw{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}'
+  +'.wk .wkt{display:inline-block;padding:6px 12px;border-radius:99px;font-size:.82rem;font-weight:700;background:#eef0fb;color:#3b2a8f}'
+  +'.wk .wkt.on{background:#d9f3e3;color:#12643f}.wk .wkt.off{background:#fdecec;color:#9b1c1c}'
+  +'.wk .wq{background:#fff;border:1px solid #e3e6f0;border-radius:16px;padding:16px;margin:14px 0}'
+  +'.wk .wq .n{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#eef0fb;color:#3b2a8f;font-weight:700;font-size:.85rem;margin-inline-end:8px}'
+  +'.wk .wq .b{font-weight:700;line-height:1.9;color:#0d1020;display:flex;align-items:flex-start}'
+  +'.wk .wq .b span.t{flex:1}'
+  +'.wk .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #e3e6f0;border-radius:12px;padding:11px 12px;margin:8px 0;cursor:pointer;background:#fbfbfe;line-height:1.7}'
+  +'.wk .opt.sel{border-color:#7c5cff;background:#f4f1ff}'
+  +'.wk .opt input{margin-top:5px}'
+  +'.wk .wq textarea{width:100%;min-height:120px;border:1px solid #dfe2ee;border-radius:12px;padding:10px;font-family:inherit;font-size:.95rem;line-height:1.8;margin-top:10px}'
+  +'.wk .btn{min-height:48px;padding:0 20px;font-weight:800;border-radius:12px}'
+  +'.wk .msg{padding:12px 14px;border-radius:12px;background:#fff6e6;border:1px solid #f0dfae;color:#7a5b00;line-height:1.8;font-size:.92rem;margin-top:12px}'
+  +'.wk .rv{border:1px solid #e3e6f0;border-radius:14px;padding:14px;margin:12px 0;background:#fff}'
+  +'.wk .rv.ok{border-color:#a8dcc0;background:#f3fbf6}.wk .rv.no{border-color:#f0b4b4;background:#fff6f6}'
+  +'.wk .rv b{display:block;line-height:1.9;color:#0d1020}'
+  +'.wk .rv .lbl{font-size:.78rem;color:#5b6178;margin-top:8px}'
+  +'.wk .rv .val{background:#f4f5fb;border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;line-height:1.8}'
+  +'.wk .rv .val.good{background:#e3f6ea;color:#12643f}.wk .rv .val.bad{background:#fde8e8;color:#9b1c1c}';
+  document.head.appendChild(st);
+
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function when(iso){try{var d=new Date(iso);return new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(d)}catch(e){return String(iso||'')}}
+  var AR=['أ','ب','ج','د'];
+
+  var WK={a:null,qs:[],ans:{},ex:null,busy:false};
+
+  function shell(){return '<section class="wk"><div class="wkh"><h2>امتحان الأسبوع</h2>'
+    +'<p>امتحان قصير على ما درسناه خلال الأسبوع: 10 أسئلة اختيار من متعدد + 5 أسئلة مقالية. يُفتح الجمعة 4 عصراً ويُغلق السبت منتصف الليل، ولا يمكن الدخول بعده.</p>'
+    +'<div class="wkw"><span class="wkt" id="wkst">جارٍ التحميل…</span></div>'
+    +'<div id="wkbody"></div></div></section>'}
+
+  async function info(){
+    var box=document.getElementById('wkbody'),tag=document.getElementById('wkst');
+    if(!box)return;
+    var r;
+    try{r=await sb.rpc('p_web_wk_info')}catch(e){box.innerHTML='<div class="msg">تعذر تحميل بيانات الامتحان. جرّب تحديث الصفحة.</div>';return}
+    var d=(r&&r.data)||{};
+    if(!d.ok){
+      tag.className='wkt';tag.textContent='لا يوجد امتحان أسبوعي الآن';
+      box.innerHTML='<div class="msg">مفيش امتحان أسبوعي متاح دلوقتي. هيتفتح الجمعة 4 العصر بإذن الله، وهتلاقي زرار البدء هنا في نفس الوقت.</div>';
+      return;
+    }
+    var open=!!d.open;
+    tag.className='wkt '+(open?'on':'off');
+    tag.textContent=open?'مفتوح الآن':'مغلق الآن';
+    var win='<div class="msg">يُفتح: <b>'+esc(when(d.opens))+'</b><br>يُغلق: <b>'+esc(when(d.closes))+'</b></div>';
+    if(!open){
+      box.innerHTML=win+(d.state==='ready'?'':'');
+      return;
+    }
+    box.innerHTML=win+'<div class="wkw"><button class="btn" id="wkgo">ابدأ الامتحان</button></div>';
+    document.getElementById('wkgo').onclick=start;
+  }
+
+  async function start(){
+    if(WK.busy)return;WK.busy=true;
+    var b=document.getElementById('wkgo');if(b){b.disabled=true;b.textContent='جارٍ الفتح…'}
+    var r;
+    try{r=await sb.rpc('p_web_wk_start')}catch(e){}
+    WK.busy=false;
+    var d=(r&&r.data)||{};
+    if(!d.ok){
+      var why={nologin:'سجّل الدخول الأول.',notstudent:'حسابك لسه مش متأكد منه. كلّم المهندس محمد.',notyet:'الامتحان لسه مفتحش.','closed':'الامتحان مقفول دلوقتي.','done':'سلّمت الامتحان ده قبل كده.','noexam':'مفيش امتحان أسبوعي متاح.'}[d.why]||'تعذر فتح الامتحان.';
+      var box=document.getElementById('wkbody');
+      if(box)box.innerHTML='<div class="msg">'+esc(why)+'</div>';
+      return;
+    }
+    WK.a=d.a;WK.ex=d;WK.qs=d.qs||[];WK.ans=d.ans||{};
+    draw();
+  }
+
+  function draw(){
+    var box=document.getElementById('wkbody');if(!box)return;
+    var h='<div class="msg">الامتحان مفتوح. إجاباتك بتتسجل أول بأول، والتسليم نهائي.</div>';
+    WK.qs.forEach(function(q,i){
+      var a=WK.ans[q.id]||{};
+      h+='<div class="wq" data-q="'+q.id+'"><div class="b"><span class="n">'+(i+1)+'</span><span class="t">'+esc(q.body)+'</span></div>';
+      if(q.kind==='mcq'){
+        var opts=(q.options||[]);
+        opts.forEach(function(o,j){
+          var sel=(a.choice===j)?' sel':'';
+          h+='<label class="opt'+sel+'" data-o="'+j+'"><input type="radio" name="q'+q.id+'" value="'+j+'"'+(a.choice===j?' checked':'')+'><span>'+AR[j]+') '+esc(o)+'</span></label>';
+        });
+      }else{
+        h+='<textarea data-t="1" placeholder="اكتب إجابتك هنا…">'+esc(a.body||'')+'</textarea>';
+      }
+      h+='</div>';
+    });
+    h+='<div class="wkw"><button class="btn" id="wksub">إنهاء وتسليم الامتحان</button></div>';
+    box.innerHTML=h;
+    box.querySelectorAll('.wq').forEach(function(el){
+      var qid=el.getAttribute('data-q');
+      el.querySelectorAll('.opt').forEach(function(opt){
+        opt.addEventListener('click',function(){
+          var j=Number(opt.getAttribute('data-o'));
+          el.querySelectorAll('.opt').forEach(function(o2){o2.classList.remove('sel')});
+          opt.classList.add('sel');
+          var inp=opt.querySelector('input');if(inp)inp.checked=true;
+          save(qid,j,null);
+        });
+      });
+      var ta=el.querySelector('textarea');
+      if(ta){var t;ta.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){save(qid,null,ta.value)},900)})}
+    });
+    var sb2=document.getElementById('wksub');if(sb2)sb2.onclick=submit;
+  }
+
+  async function save(qid,choice,body){
+    if(!WK.a)return;
+    WK.ans[qid]=WK.ans[qid]||{};
+    if(choice!=null)WK.ans[qid].choice=choice;
+    if(body!=null)WK.ans[qid].body=body;
+    try{await sb.rpc('p_web_ans',{p_a:WK.a,p_q:qid,p_choice:(choice==null?(WK.ans[qid].choice==null?null:WK.ans[qid].choice):choice),p_body:body})}catch(e){}
+  }
+
+  async function submit(){
+    if(!WK.a)return;
+    var left=WK.qs.filter(function(q){var a=WK.ans[q.id]||{};return q.kind==='mcq'?(a.choice==null):!(a.body&&String(a.body).trim())}).length;
+    var msg=left>0?('لسه فاضل '+left+' من '+WK.qs.length+' سؤال من غير إجابة.\nبعد التسليم مش هتقدر تعدّل.'):('أجبت على كل الأسئلة ('+WK.qs.length+' من '+WK.qs.length+').\nبعد التسليم مش هتقدر تعدّل.');
+    if(!confirm('إنهاء وتسليم الامتحان؟\n\n'+msg))return;
+    var b=document.getElementById('wksub');if(b){b.disabled=true;b.textContent='جارٍ التسليم…'}
+    var r;
+    try{r=await sb.rpc('p_web_sub',{p_a:WK.a})}catch(e){}
+    var d=(r&&r.data)||{};
+    if(!d.ok){var box=document.getElementById('wkbody');if(box)box.innerHTML='<div class="msg">تعذر التسليم. جرّب تاني، ولو المشكلة استمرت كلّم المهندس محمد.</div>';return}
+    review();
+  }
+
+  async function review(){
+    var box=document.getElementById('wkbody');if(!box)return;
+    var r;
+    try{r=await sb.rpc('p_web_res',{p_a:WK.a})}catch(e){}
+    var d=(r&&r.data)||{};
+    if(!d.ok){box.innerHTML='<div class="msg">تم التسليم. النتيجة هتظهر عند المهندس.</div>';return}
+    var h='<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(WK.ex&&WK.ex.max?WK.ex.max:'')+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+'</p></div>';
+    (d.qs||[]).forEach(function(q,i){
+      var cls=q.ok===true?'ok':(q.ok===false?'no':'');
+      h+='<div class="rv '+cls+'"><b><span class="n">'+(i+1)+'</span> '+esc(q.body)+'</b>';
+      if(q.kind==='mcq'){
+        var opts=q.options||[];
+        h+='<div class="lbl">إجابتك</div><div class="val '+(q.ok?'good':'bad')+'">'+esc(q.choice==null?'لم تُجب':(AR[q.choice]||'')+') '+(opts[q.choice]||''))+'</div>';
+      }else{
+        h+='<div class="lbl">إجابتك</div><div class="val">'+esc(q.body_ans||'لم تُجب')+'</div>';
+        if(q.score!=null)h+='<div class="lbl">درجة السؤال</div><div class="val">'+esc(q.score)+' من '+esc(q.pts)+'</div>';
+        if(q.note)h+='<div class="lbl">ملاحظة</div><div class="val">'+esc(q.note)+'</div>';
+      }
+      if(q.expl)h+='<div class="lbl">التوضيح</div><div class="val">'+esc(q.expl)+'</div>';
+      h+='</div>';
+    });
+    box.innerHTML=h;
+  }
+
+  R['/weekly']=async function(){setTimeout(function(){info()},30);return shell()};
+
+  var m0=window.menu;
+  window.menu=function(){
+    if(m0)try{m0()}catch(e){}
+    try{
+      var nav=document.getElementById('mnav')||document.querySelector('.menu')||document.getElementById('menu');
+      if(!nav||!me||me.role==='admin')return;
+      if(document.getElementById('wklnk'))return;
+      var a=document.createElement('a');a.id='wklnk';a.href='#/weekly';a.textContent='امتحان الأسبوع';
+      a.className='mi';nav.appendChild(a);
+    }catch(e){}
+  };
+})();
