@@ -15,8 +15,29 @@
     var c=document.createElement('div');c.className='c dly';
     c.innerHTML='<h3 style="margin:0 0 6px">💬 رسالة الصباح</h3><div id="dlyBox"></div>';
     root.appendChild(c);
+    var c2=document.createElement('div');c2.className='c dly';
+    c2.innerHTML='<h3 style="margin:0 0 6px">🔑 جملة سرية للبوت</h3><div id="phrBox"></div>';
+    root.appendChild(c2);
+    setTimeout(function(){if(window.phrLoad)phrLoad();},300);
     return document.getElementById('dlyBox');
   }
+  window.phrLoad=async function(){
+    var b=document.getElementById('phrBox');if(!b)return;
+    try{var r=await sb.rpc('p_tg_owner_get');var d=r.data||{};b.innerHTML=(d.has?'<div style="color:#12643f;font-weight:700;margin-bottom:6px">فيه جملة سرية متسجلة ✅</div>':'<div class="warn" style="margin-bottom:8px">لسه مفيش جملة سرية. لحد ما تحددها، لوحة التحكم جوه البوت مش هتفتح.</div>')
+      +'<div class="srow"><input class="in" id="phrIn" placeholder="الجملة السرية الجديدة" type="password"><button class="bt" onclick="phrSave()">حفظ</button></div>'
+      +'<div style="color:#5b6179;font-size:.8rem;margin-top:6px">بتتخزن مشفّرة، ومش بتظهر تاني. وشرط كمان إنك تبعت الجملة من حساب تليجرام بتاعك بعد ما تربطه من صفحة «بوت التليجرام».</div>'
+      +'<div id="phrMs" style="font-size:.85rem;margin-top:6px"></div>';}catch(e){b.innerHTML='<div class="warn">مقدرتش أقرأ الحالة.</div>';}
+  };
+  window.phrSave=async function(){
+    var i=document.getElementById('phrIn');var v=(i.value||'').trim();
+    var m=document.getElementById('phrMs');
+    if(v.length<4){m.textContent='خليها ٤ حروف على الأقل.';return;}
+    var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
+    var hex=[].map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+    var r=await sb.rpc('p_tg_owner_set',{ph:hex});
+    if(r.error){m.textContent='مقدرتش أحفظ: '+r.error.message;return;}
+    i.value='';m.textContent='اتحفظت ✅';phrLoad();
+  };
   window.dlyLoad=async function(){
     var box=host();if(!box)return;
     var r=await sb.rpc('p_tgm_list');
