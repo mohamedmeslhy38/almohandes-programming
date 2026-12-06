@@ -4,8 +4,8 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
   function row(r,mx){
-    var st=r.submitted?'سلّم':(r.entered?'دخل ولسه':'ماقدّمش');
-    var cl=r.submitted?'good':(r.entered?'':'bad');
+    var st=r.submitted?'سلّم':(r.entered?'دخل ولسه':(r.linked?'ماقدّمش':'مش مربوط بالبوت'));
+    var cl=r.submitted?'good':(r.entered?'':(r.linked?'bad':''));
     var sc=r.submitted?('<b>'+ar(r.score==null?0:+(+r.score).toFixed(2))+'</b> من '+ar(mx)):'—';
     var tm=r.submitted?(' · '+ar(r.at)+(r.late?' ⏰':'')):'';
     return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid rgba(120,120,160,.18)">'
@@ -21,7 +21,7 @@
       if(!d||!d.ok){host.innerHTML='<p class="sub">تعذر تحميل النتائج.</p>';return true}
       if(!d.exists){host.innerHTML='<p class="sub">مفيش امتحان يومي النهاردة لسه.</p>';return true}
       var rows=d.rows||[];var sub=rows.filter(function(x){return x.submitted}).length,en=rows.filter(function(x){return x.entered}).length;
-      host.innerHTML='<p class="sub">سلّم '+ar(sub)+' من '+ar(rows.length)+' · دخل '+ar(en)+' · بيتقفل '+ar(d.closes||'')+'</p>'+rows.map(function(x){return row(x,d.max)}).join('');
+      var nl=rows.filter(function(x){return !x.entered&&!x.linked}).length;host.innerHTML='<p class="sub">سلّم '+ar(sub)+' من '+ar(rows.length)+' · دخل '+ar(en)+' · بيتقفل '+ar(d.closes||'')+'</p>'+(nl?'<p class="sub" style="color:#b45309">'+ar(nl)+' طالب مش مربوط بالبوت، محتاجين يربطوا حسابهم عشان يوصلهم الامتحان.</p>':'')+rows.map(function(x){return row(x,d.max)}).join('');
     }catch(e){host.innerHTML='<p class="sub">تعذر تحميل النتائج.</p>'}
     return true;
   }
