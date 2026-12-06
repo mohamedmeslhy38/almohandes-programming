@@ -2,7 +2,7 @@
 (function(){
   if(window.__daily)return;window.__daily=1;
   var st=document.createElement('style');
-  st.textContent='.dly{margin-top:14px}.dly .row{display:flex;gap:8px;align-items:center;border-top:1px solid #eef0f6;padding:8px 0}.dly .row:first-of-type{border-top:0}.dly .row .t{flex:1;font-size:.9rem;line-height:1.5}.dly .row .n{color:#8a90a8;font-size:.75rem;min-width:22px}.dly .mini{border:1px solid #dfe2ee;background:#fff;border-radius:8px;padding:4px 8px;font-size:.8rem;cursor:pointer}.dly textarea{width:100%;min-height:64px;border:1px solid #dfe2ee;border-radius:10px;padding:8px;font-family:inherit;font-size:.9rem}.dly .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.dly .hd input[type=number]{width:70px;border:1px solid #dfe2ee;border-radius:8px;padding:4px 6px;font-family:inherit}';
+  st.textContent='.dly{margin-top:14px}.dly .row{border-top:1px solid #eef0f6;padding:10px 0}.dly .row:first-of-type{border-top:0}.dly .row .t{display:block;font-size:.92rem;line-height:1.6;margin:2px 0 8px}.dly .row .ops{display:flex;gap:6px;flex-wrap:wrap}.dly .row .n{color:#8a90a8;font-size:.75rem;min-width:22px}.dly .mini{border:1px solid #dfe2ee;background:#fff;border-radius:8px;padding:4px 8px;font-size:.8rem;cursor:pointer}.dly textarea{width:100%;min-height:64px;border:1px solid #dfe2ee;border-radius:10px;padding:8px;font-family:inherit;font-size:.9rem}.dly .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.dly .hd input[type=number]{width:70px;border:1px solid #dfe2ee;border-radius:8px;padding:4px 6px;font-family:inherit}';
   document.head.appendChild(st);
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
@@ -27,9 +27,9 @@
       +'<span>الساعة</span><input type="number" min="0" max="23" id="dlyH" value="'+hour+'" onchange="dlySet()">'
       +'<span style="color:#5b6179;font-size:.8rem">بتوقيت مصر · '+ar(D.items.length)+' رسالة</span></div>'
       +'<div id="dlyList">'+D.items.map(function(x,i){
-        return '<div class="row"><span class="n">'+ar(i+1)+'</span><span class="t">'+esc(x.body)+'</span>'
-          +'<button class="mini" onclick="dlyMove('+i+',-1)">⬆</button><button class="mini" onclick="dlyMove('+i+',1)">⬇</button>'
-          +'<button class="mini" onclick="dlyEdit('+i+')">✏️</button><button class="mini" onclick="dlyDel('+i+')">🗑</button></div>';
+        return '<div class="row"><span class="t">'+ar(i+1)+'. '+esc(x.body)+'</span>'
+          +'<span class="ops"><button class="mini" onclick="dlyMove('+i+',-1)">⬆ فوق</button><button class="mini" onclick="dlyMove('+i+',1)">⬇ تحت</button>'
+          +'<button class="mini" onclick="dlyEdit('+i+')">✏️ تعديل</button><button class="mini" onclick="dlyDel('+i+')">🗑 حذف</button></span></div>';
       }).join('')+'</div>'
       +'<textarea id="dlyNew" placeholder="اكتب رسالة جديدة وأضفها للقائمة"></textarea>'
       +'<div style="margin-top:8px"><button class="bt" onclick="dlyAdd()">➕ أضف رسالة</button><span id="dlyMs" style="margin-right:10px;font-size:.85rem"></span></div>';
