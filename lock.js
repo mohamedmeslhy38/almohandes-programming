@@ -42,7 +42,7 @@
      server locks the attempt with the last saved answers if this request is lost */
   function leaveExam(){
     if(!live())return;
-    var eid=X2.eid,ans=X2.ans||{};
+    var aid=X2.aid,eid=X2.eid,ans=X2.ans||{};
     clearInterval(X2.timer);X2.aid=null;X2.on=false;
     try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
     try{var ov=document.getElementById('xov');if(ov)ov.remove();}catch(e){}
@@ -50,7 +50,8 @@
       var tok='';
       for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){try{tok=JSON.parse(localStorage.getItem(k)).access_token||'';}catch(e){}}}
       if(!tok)return;
-      window.__xleaving=fetch(sb.supabaseUrl+'/rest/v1/rpc/p_submit',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':sb.supabaseKey,'Authorization':'Bearer '+tok},body:JSON.stringify({eid:eid,ans:ans})}).catch(function(){});
+      /* the server locks on this call: submit what is answered, lock, file the leave report */
+      window.__xleaving=fetch(sb.supabaseUrl+'/rest/v1/rpc/p_leave',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':sb.supabaseKey,'Authorization':'Bearer '+tok},body:JSON.stringify({aid:aid})}).catch(function(){});
     }catch(e){}
   }
   window.addEventListener('popstate',leaveExam);
