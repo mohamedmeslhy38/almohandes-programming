@@ -50,7 +50,7 @@
     var sel=document.getElementById('qbrch');
     if(sel&&sel.dataset.f!=='1'){
       sel.dataset.f='1';
-      sel.innerHTML='<option value="">كل الفصول</option>'+F.stat.map(function(c){
+      sel.innerHTML='<option value="">كل الفصول</option>'+F.stat.filter(function(c){return c.ch}).map(function(c){
         return '<option value="'+c.ch+'">فصل '+esc(c.ord)+(c.title?' · '+esc(c.title):'')+' — اختيار '+n(c.mcq_on)+' / مقال '+n(c.essay_on)+'</option>'
       }).join('');
       sel.onchange=function(){F.ch=sel.value;F.skip=0;F.rows=[];var l=document.getElementById('qbrlist');if(l)l.innerHTML='';load()};
