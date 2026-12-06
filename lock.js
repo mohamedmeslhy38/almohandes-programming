@@ -27,7 +27,7 @@
       if(d&&d.locked){
         clearInterval(X2.timer);X2.aid=null;X2.on=false;
         x2hide(false);
-        toast('تم تسليم الامتحان تلقائياً بسبب الخروج المتكرر من الصفحة',6000);
+        toast('تم تسليم الامتحان تلقائياً لأنك خرجت من صفحة الامتحان',6000);
         location.hash='#/me';
         return;
       }

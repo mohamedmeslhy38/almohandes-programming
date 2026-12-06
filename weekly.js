@@ -71,13 +71,59 @@
     WK.busy=false;
     var d=(r&&r.data)||{};
     if(!d.ok){
-      var why={nologin:'سجّل الدخول الأول.',notstudent:'حسابك لسه مش متأكد منه. كلّم المهندس محمد.',notyet:'الامتحان لسه مفتحش.','closed':'الامتحان مقفول دلوقتي.','done':'سلّمت الامتحان ده قبل كده.','noexam':'مفيش امتحان أسبوعي متاح.'}[d.why]||'تعذر فتح الامتحان.';
+      var why={nologin:'سجّل الدخول الأول.',notstudent:'حسابك لسه مش متأكد منه. كلّم المهندس محمد.',notyet:'الامتحان لسه مفتحش.','closed':'الامتحان مقفول دلوقتي.','done':'سلّمت الامتحان ده قبل كده.','locked':'الامتحان اتقفل عليك لأنك خرجت من صفحة الامتحان. إجاباتك اللي سجلتها اتسلّمت ومينفعش تدخل تاني.','noexam':'مفيش امتحان أسبوعي متاح.'}[d.why]||'تعذر فتح الامتحان.';
       var box=document.getElementById('wkbody');
       if(box)box.innerHTML='<div class="msg">'+esc(why)+'</div>';
+      if(d.why==='locked'){finishLocked(d.a)}
       return;
     }
     WK.a=d.a;WK.ex=d;WK.qs=d.qs||[];WK.ans=d.ans||{};
     draw();
+    guardOn();
+  }
+
+  /* anti-cheat: first exit locks the attempt on the server (limit is a server setting) */
+  async function finishLocked(a){
+    try{ if(window.sb&&sb.functions) await sb.functions.invoke('wkgrade',{body:{}}); }catch(e){}
+    try{ if(a) await sb.rpc('p_web_fin',{p_a:a}); }catch(e){}
+  }
+  function guardOff(){
+    WK.live=false;clearInterval(WK.beat);WK.beat=null;
+    document.removeEventListener('visibilitychange',onVis);
+    window.removeEventListener('pagehide',onHide);
+    window.removeEventListener('popstate',onHide);
+    window.removeEventListener('hashchange',onHide);
+  }
+  function lockMsg(){
+    var box=document.getElementById('wkbody');
+    if(box)box.innerHTML='<div class="msg"><b>الامتحان اتقفل عليك.</b><br>انت خرجت من صفحة الامتحان، فإجاباتك اللي سجلتها اتسلّمت ومينفعش تدخل تاني.</div>';
+  }
+  async function lockNow(cause){
+    if(!WK.live||!WK.a)return;
+    var a=WK.a;guardOff();
+    try{await sb.rpc('p_web_wk_leave',{p_a:a,p_cause:cause})}catch(e){}
+    WK.a=null;lockMsg();finishLocked(a);
+  }
+  function onVis(){if(document.hidden)lockNow('tab')}
+  function onHide(ev){
+    if(!WK.live||!WK.a)return;
+    var a=WK.a,cause=(ev&&ev.type==='pagehide')?'close':'back';
+    guardOff();
+    try{
+      var tok='';
+      for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){try{tok=JSON.parse(localStorage.getItem(k)).access_token||''}catch(e){}}}
+      if(tok)fetch(sb.supabaseUrl+'/rest/v1/rpc/p_web_wk_leave',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':sb.supabaseKey,'Authorization':'Bearer '+tok},body:JSON.stringify({p_a:a,p_cause:cause})});
+    }catch(e){}
+    WK.a=null;
+  }
+  function guardOn(){
+    guardOff();WK.live=true;
+    document.addEventListener('visibilitychange',onVis);
+    window.addEventListener('pagehide',onHide);
+    window.addEventListener('popstate',onHide);
+    window.addEventListener('hashchange',onHide);
+    WK.beat=setInterval(function(){if(WK.live&&WK.a){try{sb.rpc('p_web_wk_beat',{p_a:WK.a})}catch(e){}}},10000);
+    try{sb.rpc('p_web_wk_beat',{p_a:WK.a})}catch(e){}
   }
 
   function draw(){
@@ -129,6 +175,7 @@
     var left=WK.qs.filter(function(q){var a=WK.ans[q.id]||{};return q.kind==='mcq'?(a.choice==null):!(a.body&&String(a.body).trim())}).length;
     var msg=left>0?('لسه فاضل '+left+' من '+WK.qs.length+' سؤال من غير إجابة.\nبعد التسليم مش هتقدر تعدّل.'):('أجبت على كل الأسئلة ('+WK.qs.length+' من '+WK.qs.length+').\nبعد التسليم مش هتقدر تعدّل.');
     if(!confirm('إنهاء وتسليم الامتحان؟\n\n'+msg))return;
+    guardOff();
     var b=document.getElementById('wksub');if(b){b.disabled=true;b.textContent='جارٍ التسليم…'}
     var r;
     try{r=await sb.rpc('p_web_sub',{p_a:WK.a})}catch(e){}
