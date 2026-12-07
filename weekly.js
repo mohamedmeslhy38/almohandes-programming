@@ -225,8 +225,14 @@
       .replace(/\s+/g,' ').trim();
   }
   var STOP={'من':1,'في':1,'على':1,'عن':1,'ان':1,'انه':1,'هو':1,'هي':1,'ده':1,'دي':1,'مع':1,'او':1,'و':1,'ثم':1,'كل':1,'ما':1,'لا':1,'لم':1,'الى':1,'الي':1,'بين':1,'حيث':1,'مدى':1,'اي':1,'ايضا':1,'يكون':1,'تكون':1,'دي':1,'دا':1,'مش':1,'بي':1,'اللي':1};
+  function stem(w){
+    var x=String(w||'');
+    x=x.replace(/^(ال|وال|بال|كال|فال)/,'').replace(/^(و|ب|ك|ف|ل|ن|ت|ي|م|ا)/,'');
+    x=x.replace(/(ة|ه|ات|ين|ون|ها|هم|هما|نا|ي|ا)$/,'');
+    return x;
+  }
   function rubricPoints(r){
-    var parts=String(r||'').split(/[.\u060C\u061B\n]+|\s+و\s+/);
+    var parts=String(r||'').split(/[.\u060C\u061B\n]+|\s+و\s+|و(?=[\u0621-\u064A])/);
     var out=[];
     parts.forEach(function(p){
       var n=normAr(p);
@@ -242,10 +248,15 @@
     if(!pts.length){
       return q.ref?('الإجابة النموذجية بتقول: '+q.ref):'السؤال ده مفيهوش نقاط محددة، والدرجة بتتحسب على فهم الفكرة من الإجابة.';
     }
+    var ansStems=ans.split(' ').map(stem).filter(function(w){return w.length>1});
     var got=[],miss=[];
     pts.forEach(function(p){
-      var hit=p.ws.filter(function(w){return ans.indexOf(w)>=0}).length;
-      if(hit/p.ws.length>=0.4)got.push(p.t); else miss.push(p.t);
+      var hit=p.ws.filter(function(w){
+        var st=stem(w); if(st.length<3)return ans.indexOf(w)>=0;
+        var root=st.slice(0,3);
+        return ansStems.some(function(a){return a.indexOf(root)===0||st.indexOf(a.slice(0,3))===0});
+      }).length;
+      if(hit/p.ws.length>=0.5)got.push(p.t); else miss.push(p.t);
     });
     var t='';
     if(got.length)t+='✅ إجابتك غطت: '+got.join(' · ')+'\n';
