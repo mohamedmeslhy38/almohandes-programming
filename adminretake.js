@@ -146,7 +146,8 @@ function inject(){
     if(!adm())return;
     if(!/^#\/admin\/students/.test(location.hash))return;
     var app=document.getElementById('app');if(!app)return;
-    var tbl=app.querySelector('table');if(!tbl)return;
+    var tbl=app.querySelector('table');
+    if(tbl){
     var hdr=tbl.querySelector('tr');
     if(hdr&&!hdr.querySelector('[data-arh]')){
       var th=document.createElement('th');th.setAttribute('data-arh','1');th.textContent='إعادة الامتحان';hdr.appendChild(th);
@@ -163,6 +164,7 @@ function inject(){
       b.setAttribute('data-uid',m[1]);b.setAttribute('data-nm',nm);
       b.onclick=function(){openSheet(this.getAttribute('data-uid'),this.getAttribute('data-nm'))};
       td.appendChild(b);r.appendChild(td);
+    }
     }
     var cards=app.querySelectorAll('.slist .scard');
     if(cards.length){
