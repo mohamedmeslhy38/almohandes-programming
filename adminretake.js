@@ -181,6 +181,7 @@ function inject(){
 }
 var tm=null;
 function later(){clearTimeout(tm);tm=setTimeout(inject,200)}
+css();
 document.addEventListener('DOMContentLoaded',later);
 addEventListener('hashchange',later);
 try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}catch(e){}
