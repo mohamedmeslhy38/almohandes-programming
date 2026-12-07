@@ -314,8 +314,9 @@
     }
     var mx=(d.qs||WK.qs||[]).reduce(function(s2,q2){return s2+(Number(q2.pts)||0)},0);
     var wrong=(d.qs||[]).filter(function(q){return q.ok===false}).length;
+    var pend=(d.qs||[]).filter(function(q){return q.kind==='essay'&&q.score==null}).length;
     var inBox=!!document.getElementById('wkrevbox');
-    var h=(inBox?'':'<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+(wrong?(' · غلطت في '+wrong):'')+'</p></div>');
+    var h=(inBox?'':'<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+(wrong?(' · غلطت في '+wrong):'')+(pend?' · <b>جاري تصحيح الأسئلة المقالية…</b>':'')+'</p></div>');
     var list=(d.qs||[]).slice().sort(function(a,b){return (a.ok===false?0:1)-(b.ok===false?0:1)});
     list.forEach(function(q,i){
       var cls=q.ok===true?'ok':(q.ok===false?'no':'');
@@ -335,6 +336,7 @@
       }else{
         h+='<div class="lbl">إجابتك</div><div class="val">'+esc(q.body_ans||'لم تُجب')+'</div>';
         if(q.score!=null)h+='<div class="lbl">درجة السؤال</div><div class="val">'+esc(q.score)+' من '+esc(q.pts)+'</div>';
+        else h+='<div class="lbl">درجة السؤال</div><div class="val">جاري تصحيح الأسئلة المقالية…</div>';
         if(q.note)h+='<div class="lbl">ملاحظة</div><div class="val">'+esc(q.note)+'</div>';
         if(q.ok!==true)h+=helperBtn(q,null);
       }
@@ -342,6 +344,7 @@
       h+='</div>';
     });
     box.innerHTML=h;
+    if(pend>0){ WK.revTries=(WK.revTries||0)+1; if(WK.revTries<=6) setTimeout(function(){ if(WK.a) review(); },20000); }
     box.querySelectorAll('[data-expl]').forEach(function(btn){
       btn.onclick=function(){
         var pnl=document.getElementById('exp_'+btn.getAttribute('data-expl'));
