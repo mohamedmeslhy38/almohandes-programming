@@ -9,8 +9,10 @@
     }catch(e){}
     return false;
   }
+  var settled=false;
   function apply(){
     var s=hasSession();
+    if(s&&settled&&!document.querySelector('.who'))s=false;
     document.documentElement.setAttribute('data-sess', s?'1':'0');
     var w=document.querySelector('.ctacol2');if(!w)return;
     var reg=w.querySelector('a[href="#/register"]'), log=w.querySelector('a[href="#/login"]'), ex=w.querySelector('a.hero-exams');
@@ -39,6 +41,7 @@
     try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
     window.addEventListener('hashchange',soon);
     window.addEventListener('storage',soon);
+    setTimeout(function(){settled=true;soon()},1400);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
