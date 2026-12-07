@@ -62,7 +62,7 @@
       var mo=(s.mcq_ok!=null)?s.mcq_ok:'—';
       var mn=(s.mcq_n!=null)?s.mcq_n:(mm!=null?mm:'—');
       var es=(s.essay_score==null?'—':s.essay_score);
-      base+=' · <span style="white-space:nowrap">اختيار '+esc(mo)+'/'+esc(mn)+' + مقالي '+esc(es)+'/'+esc(em)+'</span>';
+      base+='<div style="color:#5b6178;font-size:.82rem;line-height:1.6">اختيار '+esc(mo)+'/'+esc(mn)+' + مقالي '+esc(es)+'/'+esc(em)+'</div>';
     }
     return base;
   }
