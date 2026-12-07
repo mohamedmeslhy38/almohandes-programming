@@ -124,7 +124,7 @@ function cheatCard(app){
     card.className='card sitex';card.setAttribute('data-archeat','1');
     card.setAttribute('style','max-width:none;margin-top:16px');
     card.innerHTML='<h3>🚪 خرجوا أو اتقفل امتحانهم ('+rows.length+')</h3>'
-      +'<p style="color:#a9a9c0;margin:4px 0 10px">من هنا تقدر تفتح لأي طالب يعيد الامتحان — من غير ما درجته القديمة تضيع.</p>'
+      +'<p style="opacity:.7;margin:4px 0 10px">من هنا تقدر تفتح لأي طالب يعيد الامتحان — من غير ما درجته القديمة تضيع.</p>'
       +'<div style="overflow:auto"><table class="artbl"><tr><th>الطالب</th><th>الامتحان</th><th>إمتى</th><th>السبب</th><th>اللي حصل</th><th></th></tr>'+body+'</table></div>';
     var nav=app.querySelector('.subnav');
     if(nav&&nav.parentNode){nav.parentNode.insertBefore(card,nav.nextSibling)}else{app.insertBefore(card,app.firstChild)}
