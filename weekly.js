@@ -21,12 +21,12 @@
   +'.wk .wq textarea{width:100%;min-height:120px;border:1px solid #dfe2ee;border-radius:12px;padding:10px;font-family:inherit;font-size:.95rem;line-height:1.8;margin-top:10px}'
   +'.wk .btn{min-height:48px;padding:0 20px;font-weight:800;border-radius:12px}'
   +'.wk .msg{padding:12px 14px;border-radius:12px;background:#fff6e6;border:1px solid #f0dfae;color:#7a5b00;line-height:1.8;font-size:.92rem;margin-top:12px}'
-  +'.wk .rv{border:1px solid #e3e6f0;border-radius:14px;padding:14px;margin:12px 0;background:#fff}'
-  +'.wk .rv.ok{border-color:#a8dcc0;background:#f3fbf6}.wk .rv.no{border-color:#f0b4b4;background:#fff6f6}'
-  +'.wk .rv b{display:block;line-height:1.9;color:#0d1020}'
-  +'.wk .rv .lbl{font-size:.78rem;color:#5b6178;margin-top:8px}'
-  +'.wk .rv .val{background:#f4f5fb;border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;line-height:1.8}'
-  +'.wk .rv .val.good{background:#e3f6ea;color:#12643f}.wk .rv .val.bad{background:#fde8e8;color:#9b1c1c}';
+  +'.wkr{border:1px solid #e3e6f0;border-radius:14px;padding:14px;margin:12px 0;background:#fff}'
+  +'.wkr.ok{border-color:#a8dcc0;background:#f3fbf6}.wkr.no{border-color:#f0b4b4;background:#fff6f6}'
+  +'.wkr b{display:block;line-height:1.9;color:#0d1020}'
+  +'.wkr .lbl{font-size:.78rem;color:#5b6178;margin-top:8px}'
+  +'.wkr .val{background:#f4f5fb;border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;line-height:1.8}'
+  +'.wkr .val.good{background:#e3f6ea;color:#12643f}.wkr .val.bad{background:#fde8e8;color:#9b1c1c}';
   document.head.appendChild(st);
 
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -266,7 +266,7 @@
     var list=(d.qs||[]).slice().sort(function(a,b){return (a.ok===false?0:1)-(b.ok===false?0:1)});
     list.forEach(function(q,i){
       var cls=q.ok===true?'ok':(q.ok===false?'no':'');
-      h+='<div class="rv '+cls+'"><b><span class="n">'+(i+1)+'</span> '+esc(q.body)+'</b>';
+      h+='<div class="wkr '+cls+'"><b><span class="n">'+(i+1)+'</span> '+esc(q.body)+'</b>';
       if(q.kind==='mcq'){
         var opts=q.options||[],ch=q.choice,co=q.correct;
         h+='<div class="wkol">';
