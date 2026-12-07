@@ -64,8 +64,9 @@
       return;
     }
     if(d.a_locked){
-      box.innerHTML=win+'<div class="msg"><b>الامتحان اتقفل عليك.</b><br>انت خرجت من صفحة الامتحان، فإجاباتك اللي سجلتها اتسلّمت. تقدر تراجعها تحت.</div>'+revBtn;
+      box.innerHTML=win+'<div class="msg"><b>الامتحان اتقفل عليك.</b><br><span id="wkwhy">انت خرجت من صفحة الامتحان، فإجاباتك اللي سجلتها اتسلّمت.</span><br>تقدر تراجعها تحت.</div>'+revBtn;
       document.getElementById('wkrev').onclick=function(){ WK.a=d.a; review(); };
+      try{sb.rpc('p_web_wk_why',{p_a:d.a}).then(function(r){var x=(r&&r.data)||{};var el=document.getElementById('wkwhy');if(el&&x.ok&&x.cause)el.textContent='السبب: '+(WHY[x.cause]||x.cause)+'. إجاباتك اللي سجلتها اتسلّمت.';}).catch(function(){})}catch(e){}
       return;
     }
     if(!open){
@@ -109,22 +110,37 @@
   }
   function guardOff(){
     WK.live=false;clearInterval(WK.beat);WK.beat=null;
+    if(awayT){clearTimeout(awayT);awayT=null}
     document.removeEventListener('visibilitychange',onVis);
     window.removeEventListener('pagehide',onHide);
     window.removeEventListener('popstate',onHide);
     window.removeEventListener('hashchange',onHide);
+    window.removeEventListener('focus',wkBack);
   }
-  function lockMsg(){
+  var WHY={tab:'خرجت من صفحة الامتحان (بدّلت تطبيق أو الشاشة قفلت)',back:'خرجت من الامتحان (رجوع أو رابط)',close:'قفلت صفحة الامتحان',closed:'انقطع الاتصال بيك فترة',copy:'نسخ من الامتحان',nav:'خرجت من الامتحان',leave:'خرجت من الامتحان'};
+  function lockMsg(cause){
     var box=document.getElementById('wkbody');
-    if(box)box.innerHTML='<div class="msg"><b>الامتحان اتقفل عليك.</b><br>انت خرجت من صفحة الامتحان، فإجاباتك اللي سجلتها اتسلّمت ومينفعش تدخل تاني.</div>';
+    var why=WHY[cause]||'خرجت من صفحة الامتحان';
+    if(box)box.innerHTML='<div class="msg"><b>الامتحان اتقفل عليك.</b><br>السبب: '+why+'.<br>إجاباتك اللي سجلتها اتسلّمت ومينفعش تدخل تاني.</div>';
   }
   async function lockNow(cause){
     if(!WK.live||!WK.a)return;
     var a=WK.a;guardOff();
     try{await sb.rpc('p_web_wk_leave',{p_a:a,p_cause:cause})}catch(e){}
-    WK.a=null;lockMsg();finishLocked(a);
+    WK.a=null;lockMsg(cause);finishLocked(a);
   }
-  function onVis(){if(document.hidden)lockNow('tab')}
+  /* الخروج الحقيقي بس هو اللي بيقفل: لو الصفحة اختفت ٢٢ ثانية. لمحة خروج أو كيبورد أو نت بطيء مابيتحسبوش. */
+  var awayT=null;
+  function wkBack(){try{if(WK.live&&WK.a)sb.rpc('p_web_wk_back',{p_a:WK.a})}catch(e){}}
+  function onVis(){
+    if(document.hidden){
+      if(awayT)clearTimeout(awayT);
+      awayT=setTimeout(function(){awayT=null;if(WK.live&&WK.a&&document.hidden)lockNow('tab')},22000);
+    }else{
+      if(awayT){clearTimeout(awayT);awayT=null}
+      wkBack();
+    }
+  }
   function onHide(ev){
     if(!WK.live||!WK.a)return;
     var a=WK.a,cause=(ev&&ev.type==='pagehide')?'close':'back';
@@ -142,6 +158,8 @@
     window.addEventListener('pagehide',onHide);
     window.addEventListener('popstate',onHide);
     window.addEventListener('hashchange',onHide);
+    window.addEventListener('focus',wkBack);
+    window.__wkLive=function(){try{return !!(WK.live&&WK.a)}catch(e){return false}};
     WK.beat=setInterval(function(){if(WK.live&&WK.a){try{sb.rpc('p_web_wk_beat',{p_a:WK.a})}catch(e){}}},10000);
     try{sb.rpc('p_web_wk_beat',{p_a:WK.a})}catch(e){}
   }
