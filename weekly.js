@@ -243,27 +243,30 @@
   }
   function essayHelp(q){
     var ans=normAr(q.body_ans||'');
-    if(!ans)return 'انت مكتبتش حاجة في السؤال ده، فمفيش حاجة تتقارن. اكتب اللي فاكره ولو بكلماتك.';
+    var ref=String(q.ref||'').trim();
     var pts=rubricPoints(q.rubric);
-    if(!pts.length){
-      return q.ref?('الإجابة النموذجية بتقول: '+q.ref):'السؤال ده مفيهوش نقاط محددة، والدرجة بتتحسب على فهم الفكرة من الإجابة.';
+    var out=[];
+    if(!ans){
+      out.push('انت مكتبتش إجابة للسؤال ده. الإجابة الكاملة اللي المفروض تتكتب:');
+    }else{
+      var ansStems=ans.split(' ').map(stem).filter(function(w){return w.length>1});
+      var got=[],miss=[];
+      pts.forEach(function(p){
+        var hit=p.ws.filter(function(w){
+          var st=stem(w); if(st.length<3)return ans.indexOf(w)>=0;
+          var root=st.slice(0,3);
+          return ansStems.some(function(a){return a.indexOf(root)===0||st.indexOf(a.slice(0,3))===0});
+        }).length;
+        if(hit/p.ws.length>=0.5)got.push(p.t); else miss.push(p.t);
+      });
+      if(got.length)out.push('✅ إجابتك غطت: '+got.join(' · '));
+      if(miss.length)out.push('❌ لسه ناقص فيها: '+miss.join(' · '));
+      out.push('الإجابة الكاملة اللي المفروض تتكتب:');
     }
-    var ansStems=ans.split(' ').map(stem).filter(function(w){return w.length>1});
-    var got=[],miss=[];
-    pts.forEach(function(p){
-      var hit=p.ws.filter(function(w){
-        var st=stem(w); if(st.length<3)return ans.indexOf(w)>=0;
-        var root=st.slice(0,3);
-        return ansStems.some(function(a){return a.indexOf(root)===0||st.indexOf(a.slice(0,3))===0});
-      }).length;
-      if(hit/p.ws.length>=0.5)got.push(p.t); else miss.push(p.t);
-    });
-    var t='';
-    if(got.length)t+='✅ إجابتك غطت: '+got.join(' · ')+'\n';
-    if(miss.length)t+='❌ لسه ناقص فيها: '+miss.join(' · ')+'\n';
-    if(miss.length)t+='عشان الدرجة تبقى كاملة اكتب كمان: '+miss[0]+'.';
-    else t+='إجابتك لمّت نقاط السؤال كلها — الدرجة بتتحدد على دقة الشرح مش على الألفاظ.';
-    return t.trim();
+    if(ref)out.push(ref);
+    else if(pts.length)out.push(pts.map(function(p,i){return (i+1)+') '+p.t}).join('\n'));
+    if(pts.length>1&&ref)out.push('يعني لازم تغطي: '+pts.map(function(p){return p.t}).join(' · '));
+    return out.join('\n').trim();
   }
   function helperBtn(q,ch){
     var id='e'+Math.random().toString(36).slice(2,8);
