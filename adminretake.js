@@ -41,7 +41,11 @@ function css(){
    '.artbl th,.artbl td{padding:8px 10px;border-bottom:1px solid var(--line,rgba(0,0,0,.08));text-align:right;vertical-align:middle;white-space:nowrap}',
    '.artbl td.w{white-space:normal;min-width:150px}',
    '.arbtn{padding:7px 14px;border-radius:10px;border:1px solid #7c6bff;background:#7c6bff;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
-   '.arbtn:hover{background:#6a58f0}'
+   '.arbtn:hover{background:#6a58f0}',
+   '.arlight .arbox{background:#fff;color:#0d1020;border-color:rgba(0,0,0,.12)}',
+   '.arlight .aropt{border-color:rgba(0,0,0,.14)}',
+   '.arlight .artbl th,.arlight .artbl td{border-bottom-color:rgba(0,0,0,.1)}',
+   '.arlight .arbtn{color:#fff}'
   ].join('');
   document.head.appendChild(s);
 }
@@ -75,6 +79,10 @@ function openSheet(uid,name){
       +'<p class="arnote">اللي هيحصل: محاولته الحالية تتشال والقفل يتفك، ويبدأ من أول وجديد بمؤقت نضيف. درجته القديمة تتحفظ في السجل وبتتسجل كمستبدلة لما يسلّم من جديد. الإعادة بتتسجل باسمك ووقتها، ومحدش تاني بيتفتح له.</p>'
       +'<div class="arbtns"><button class="btn" id="arOK">أكد الإعادة</button><button class="btn ghost" id="arNO">إلغاء</button></div>'
       +'</div>';
+    var light=(function(){try{var c=getComputedStyle(document.body).backgroundColor||'';var m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c);if(!m)return true;return (0.299*+m[1]+0.587*+m[2]+0.114*+m[3])>150}catch(e){return true}})();
+    if(light)ov.classList.add('arlight');
+    var bx=ov.querySelector('.arbox');
+    if(bx){bx.style.background=light?'#ffffff':'#14161f';bx.style.color=light?'#0d1020':'#f2f0ea'}
     document.body.appendChild(ov);
     ov.querySelectorAll('.aropt').forEach(function(l){
       l.addEventListener('click',function(){
