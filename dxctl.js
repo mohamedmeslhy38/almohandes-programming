@@ -50,6 +50,23 @@
     set('wmcq',cfg.wmcq);set('wess',cfg.wess);set('wmmp',cfg.wmmp);set('wmep',cfg.wmep);
   }
 
+
+  function scTxt(s,o){
+    if(!s.done) return 'لسه ماسلّمش';
+    var mx=(o&&o.max!=null)?+o.max:null;
+    var tot=(s.total!=null?s.total:s.score);
+    var base='الدرجة '+esc(tot)+(mx!=null?('/'+esc(mx)):'');
+    var em=(o&&o.essay_max!=null)?+o.essay_max:0;
+    if(em>0){
+      var mm=(o.mcq_max!=null)?+o.mcq_max:(mx!=null?mx-em:null);
+      var mo=(s.mcq_ok!=null)?s.mcq_ok:'—';
+      var mn=(s.mcq_n!=null)?s.mcq_n:(mm!=null?mm:'—');
+      var es=(s.essay_score==null?'—':s.essay_score);
+      base+=' · <span style="white-space:nowrap">اختيار '+esc(mo)+'/'+esc(mn)+' + مقالي '+esc(es)+'/'+esc(em)+'</span>';
+    }
+    return base;
+  }
+
   function render(st){
     if(!st||!st.ok)return;
     fill(st.cfg);
@@ -60,7 +77,7 @@
     if(db){
       var h='<div>اتدعوا: <b>'+(d.invited||0)+'</b> · دخلوا: <b>'+(d.entered||0)+'</b> · سلّموا: <b>'+(d.submitted||0)+'</b></div>';
       if(d.people&&d.people.length){h+='<ul>'+d.people.map(function(p){return '<li>'+esc(p.name||'طالب')+' — '+(p.done?'سلّم':'لسه')+'</li>'}).join('')+'</ul>'}
-      if(d.scores&&d.scores.length){h+='<ul>'+d.scores.map(function(s){return '<li>'+esc(s.name)+' — '+(s.done?('الدرجة '+esc(s.score)):'لسه ماسلّمش')+'</li>'}).join('')+'</ul>'}
+      if(d.scores&&d.scores.length){h+='<ul>'+d.scores.map(function(s){return '<li>'+esc(s.name)+' — '+scTxt(s,d)+'</li>'}).join('')+'</ul>'}
       db.innerHTML=h;
     }
     var wp=document.getElementById('wstate');
@@ -74,7 +91,7 @@
       var x='';
       if(w.exists){x+='<div>يفتح: <b>'+esc(when(w.opens))+'</b> · يقفل: <b>'+esc(when(w.closes))+'</b></div><div>'+qword(w.nq)+' · من '+w.max+' · دخلوا '+w.entered+' · سلّموا '+w.submitted+'</div>'}
       else{x+='<div>مفيش امتحان أسبوعي متجهز لحد دلوقتي.</div>'}
-      if(w.scores&&w.scores.length){x+='<ul>'+w.scores.map(function(s){return '<li>'+esc(s.name)+' — '+(s.done?('الدرجة '+esc(s.score)):'لسه ماسلّمش')+'</li>'}).join('')+'</ul>'}
+      if(w.scores&&w.scores.length){x+='<ul>'+w.scores.map(function(s){return '<li>'+esc(s.name)+' — '+scTxt(s,w)+'</li>'}).join('')+'</ul>'}
       wb.innerHTML=x;
     }
   }

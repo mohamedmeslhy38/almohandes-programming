@@ -82,6 +82,22 @@
     if(!s||!s.ok)return;
     fillCfg(s.cfg);
     var d=s.daily||{},w=s.weekly||{};
+
+  function scTxt2(s,o){
+    if(!s.done) return 'لسه ماسلّمش';
+    var mx=(o&&o.max!=null)?+o.max:null;
+    var tot=(s.total!=null?s.total:s.score);
+    var base='الدرجة '+esc2(tot)+(mx!=null?('/'+esc2(mx)):'');
+    var em=(o&&o.essay_max!=null)?+o.essay_max:0;
+    if(em>0){
+      var mm=(o.mcq_max!=null)?+o.mcq_max:(mx!=null?mx-em:null);
+      var mo=(s.mcq_ok!=null)?s.mcq_ok:'—';
+      var mn=(s.mcq_n!=null)?s.mcq_n:(mm!=null?mm:'—');
+      var es=(s.essay_score==null?'—':s.essay_score);
+      base+=' · <span style="white-space:nowrap">اختيار '+esc2(mo)+'/'+esc2(mn)+' + مقالي '+esc2(es)+'/'+esc2(em)+'</span>';
+    }
+    return base;
+  }
     var dp=document.getElementById('adm_dstate');
     if(dp){dp.className='pill '+(d.exists?'on':'wait');dp.textContent=d.exists?('متجهز · '+qword(d.nq)+' · من '+d.max):'مش متجهز'}
     var db=document.getElementById('adm_dbody');
@@ -91,7 +107,7 @@
         if(d.opens||d.closes)h+='<div>يفتح: <b>'+(d.opens?esc2(when(d.opens)):'—')+'</b> · يقفل: <b>'+(d.closes?esc2(when(d.closes)):'—')+'</b></div>';
         h+='<div>اتدعوا: <b>'+(d.invited||0)+'</b> · دخلوا: <b>'+(d.entered||0)+'</b> · سلّموا: <b>'+(d.submitted||0)+'</b></div>';
         if(d.people&&d.people.length)h+='<ul>'+d.people.map(function(p){return '<li>'+esc2(p.name||'طالب')+' — '+(p.done?'سلّم':'لسه')+'</li>'}).join('')+'</ul>';
-        if(d.scores&&d.scores.length)h+='<ul>'+d.scores.map(function(x){return '<li>'+esc2(x.name)+' — '+(x.done?('الدرجة '+esc2(x.score)):'لسه ماسلّمش')+'</li>'}).join('')+'</ul>';
+        if(d.scores&&d.scores.length)h+='<ul>'+d.scores.map(function(x){return '<li>'+esc2(x.name)+' — '+scTxt2(x,d)+'</li>'}).join('')+'</ul>';
       }else h+='<div>مفيش امتحان متجهز النهاردة لحد دلوقتي. هيتجهز لوحده في ميعاده، أو اضغط «جهّز وابعت دلوقتي».</div>';
       db.innerHTML=h;
     }
@@ -102,7 +118,7 @@
       var x='';
       if(w.exists){x+='<div>يفتح: <b>'+esc2(when(w.opens))+'</b> · يقفل: <b>'+esc2(when(w.closes))+'</b></div><div>'+qword(w.nq)+' · من <b>'+w.max+'</b> · دخلوا '+w.entered+' · سلّموا '+w.submitted+'</div>'}
       else x+='<div>مفيش امتحان أسبوعي متجهز لحد دلوقتي.</div>';
-      if(w.scores&&w.scores.length)x+='<ul>'+w.scores.map(function(s2){return '<li>'+esc2(s2.name)+' — '+(s2.done?('الدرجة '+esc2(s2.score)):'لسه ماسلّمش')+'</li>'}).join('')+'</ul>';
+      if(w.scores&&w.scores.length)x+='<ul>'+w.scores.map(function(s2){return '<li>'+esc2(s2.name)+' — '+scTxt2(s2,w)+'</li>'}).join('')+'</ul>';
       wb.innerHTML=x;
     }
   }
