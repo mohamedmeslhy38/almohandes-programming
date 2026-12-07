@@ -1,0 +1,26 @@
+/* essay answers must read like typed text, not a placeholder */
+textarea,.wq textarea,#wkbody textarea,.essay textarea{
+  color:#111 !important;
+  -webkit-text-fill-color:#111 !important;
+  caret-color:#111 !important;
+  background:#fff !important;
+  border:1.5px solid #c9cddb !important;
+  border-radius:12px !important;
+  font-size:17px !important;
+  line-height:1.85 !important;
+  padding:12px 14px !important;
+  min-height:110px;
+  opacity:1 !important;
+}
+textarea::placeholder,.wq textarea::placeholder,#wkbody textarea::placeholder,.essay textarea::placeholder{
+  color:#9aa0b4 !important;
+  -webkit-text-fill-color:#9aa0b4 !important;
+  opacity:1 !important;
+}
+textarea:focus,.wq textarea:focus,#wkbody textarea:focus,.essay textarea:focus{
+  border-color:#7c6bff !important;
+  box-shadow:0 0 0 3px rgba(124,107,255,.18) !important;
+  outline:none !important;
+}
+/* grading / review screens: the student's written answer */
+.wkans,.wkans p,.wkans div,.rq .ans,.rev .ans,.review .ans{color:#111 !important;-webkit-text-fill-color:#111 !important;font-size:16px !important;line-height:1.8 !important}
