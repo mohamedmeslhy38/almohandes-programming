@@ -182,35 +182,98 @@
     var d=(r&&r.data)||{};
     if(!d.ok){var box=document.getElementById('wkbody');if(box)box.innerHTML='<div class="msg">تعذر التسليم. جرّب تاني، ولو المشكلة استمرت كلّم المهندس محمد.</div>';return}
     var bx=document.getElementById('wkbody');
-    if(bx)bx.innerHTML='<div class="msg">تم التسليم. جارٍ تصحيح الأسئلة المقالية… استنى لحظات.</div>';
-    try{ if(window.sb&&sb.functions) await sb.functions.invoke('wkgrade',{body:{}}); }catch(e){}
+    if(bx)bx.innerHTML='<div class="msg">تم التسليم. جارٍ تجهيز نتيجتك…</div>';
     try{ await sb.rpc('p_web_fin',{p_a:WK.a}); }catch(e){}
-    review();
+    await review();
+    bgGrade();
+  }
+
+  function bgGrade(){
+    try{
+      if(typeof sb==='undefined'||!sb.functions)return;
+      sb.functions.invoke('wkgrade',{body:{}}).then(function(){
+        setTimeout(function(){ if(WK.a)review() },1500);
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  function helperBtn(q,ch){
+    var id='e'+Math.random().toString(36).slice(2,8);
+    var txt='';
+    var m=q.expl_map||{};
+    if(ch!=null&&m&&m[String(ch)])txt=String(m[String(ch)]);
+    else if(q.expl)txt=String(q.expl);
+    else{
+      var opts=q.options||[];
+      var co=(q.correct!=null)?(opts[q.correct]||''):'';
+      txt=(q.kind==='mcq')
+        ? ('الإجابة الصح هي: '+(co||'—')+'. الاختيار اللي اخترته مش هو الصح — قارن بينهم كده تفرق.')
+        : 'إجابتك ناقصة حاجة من الإجابة النموذجية — بص على الدرجة والملاحظة فوق.';
+    }
+    return '<button class="askai" data-expl="'+id+'" type="button">🤖 المساعد يشرحلي غلطي</button><div class="explbox" id="exp_'+id+'">'+esc(txt)+'</div>';
+  }
+
+  function wkCss(){
+    if(document.getElementById('wkrevCss'))return;
+    var st=document.createElement('style');st.id='wkrevCss';
+    st.textContent='.wkol{margin:8px 0 4px;display:flex;flex-direction:column;gap:6px}'
+      +'.wko{display:flex;align-items:center;gap:8px;border:1px solid #e2e6f3;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.7;background:#fff;color:#111}'
+      +'.wko .ar{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#f1f2f8;color:#4b5068;display:inline-flex;align-items:center;justify-content:center;font-size:12px}'
+      +'.wko .tx{flex:1 1 auto;min-width:0;word-break:break-word}'
+      +'.wko .bd{flex:0 0 auto;font-size:12px;padding:2px 8px;border-radius:99px;background:#eef0f6;color:#4b5068}'
+      +'.wko.ok{border-color:#34d399;background:#ecfdf5}.wko.ok .bd{background:#34d399;color:#053b28}'
+      +'.wko.bad{border-color:#ef4444;background:#fef2f2}.wko.bad .bd{background:#ef4444;color:#fff}'
+      +'.askai{margin-top:10px;border:1px solid #7c6bff;background:rgba(124,107,255,.1);color:#4b2fd6;font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:8px 12px;cursor:pointer}'
+      +'.explbox{display:none;margin-top:8px;background:#f7f8fd;border:1px solid #e2e6f3;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.9;color:#111}';
+    document.head.appendChild(st);
   }
 
   async function review(){
     var box=document.getElementById('wkbody');if(!box)return;
+    wkCss();
     var r;
     try{r=await sb.rpc('p_web_res',{p_a:WK.a})}catch(e){}
     var d=(r&&r.data)||{};
-    if(!d.ok){box.innerHTML='<div class="msg">تم التسليم. النتيجة هتظهر عند المهندس.</div>';return}
+    if(!d.ok){
+      box.innerHTML='<div class="msg">تم التسليم. النتيجة بتظهر دلوقتي… استنى لحظات.</div>';
+      setTimeout(function(){ if(WK.a)review() },3500);
+      return;
+    }
     var mx=(d.qs||WK.qs||[]).reduce(function(s2,q2){return s2+(Number(q2.pts)||0)},0);
-    var h='<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+'</p></div>';
-    (d.qs||[]).forEach(function(q,i){
+    var wrong=(d.qs||[]).filter(function(q){return q.ok===false}).length;
+    var h='<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+(wrong?(' · غلطت في '+wrong):'')+'</p></div>';
+    var list=(d.qs||[]).slice().sort(function(a,b){return (a.ok===false?0:1)-(b.ok===false?0:1)});
+    list.forEach(function(q,i){
       var cls=q.ok===true?'ok':(q.ok===false?'no':'');
       h+='<div class="rv '+cls+'"><b><span class="n">'+(i+1)+'</span> '+esc(q.body)+'</b>';
       if(q.kind==='mcq'){
-        var opts=q.options||[];
-        h+='<div class="lbl">إجابتك</div><div class="val '+(q.ok?'good':'bad')+'">'+esc(q.choice==null?'لم تُجب':(AR[q.choice]||'')+') '+(opts[q.choice]||''))+'</div>';
+        var opts=q.options||[],ch=q.choice,co=q.correct;
+        h+='<div class="wkol">';
+        for(var oi=0;oi<opts.length;oi++){
+          var isCh=(ch!=null&&Number(ch)===oi), isCo=(co!=null&&Number(co)===oi);
+          var k=isCo?'ok':(isCh?'bad':'');
+          var lbl=isCo?'الإجابة الصح':(isCh?'اخترت ده':'');
+          h+='<div class="wko '+(k||'')+'"><span class="ar">'+esc(AR[oi]||(oi+1))+'</span><span class="tx">'+esc(opts[oi]||'')+'</span>'+(lbl?'<span class="bd">'+lbl+'</span>':'')+'</div>';
+        }
+        h+='</div>';
+        h+='<div class="lbl">إجابتك</div><div class="val '+(q.ok?'good':'bad')+'">'+esc(ch==null?'لم تُجب':((AR[ch]||'')+' '+(opts[ch]||'')))+'</div>';
+        if(q.ok!==true)h+=helperBtn(q,ch);
       }else{
         h+='<div class="lbl">إجابتك</div><div class="val">'+esc(q.body_ans||'لم تُجب')+'</div>';
         if(q.score!=null)h+='<div class="lbl">درجة السؤال</div><div class="val">'+esc(q.score)+' من '+esc(q.pts)+'</div>';
         if(q.note)h+='<div class="lbl">ملاحظة</div><div class="val">'+esc(q.note)+'</div>';
+        if(q.ok!==true)h+=helperBtn(q,null);
       }
-      if(q.expl)h+='<div class="lbl">التوضيح</div><div class="val">'+esc(q.expl)+'</div>';
+      if(q.expl&&q.kind!=='mcq')h+='<div class="lbl">التوضيح</div><div class="val">'+esc(q.expl)+'</div>';
       h+='</div>';
     });
     box.innerHTML=h;
+    box.querySelectorAll('[data-expl]').forEach(function(btn){
+      btn.onclick=function(){
+        var pnl=document.getElementById('exp_'+btn.getAttribute('data-expl'));
+        if(pnl)pnl.style.display=(pnl.style.display==='block')?'none':'block';
+      };
+    });
   }
 
   R['/weekly']=async function(){setTimeout(function(){info()},30);return shell()};
