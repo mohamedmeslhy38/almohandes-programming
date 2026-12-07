@@ -17,6 +17,13 @@ function stateOf(r){
   if(r.done_at||r.a_state==='graded')return 'سلّم';
   return 'ما دخلش';
 }
+function exWin(r){
+  var now=Date.now();
+  if(r.closes_at && now>new Date(r.closes_at).getTime()) return 'closed';
+  if(r.opens_at && now<new Date(r.opens_at).getTime()) return 'notyet';
+  if(r.exam_state && r.exam_state!=='open' && r.exam_state!=='ready') return 'closed';
+  return 'open';
+}
 function badge(st){
   var c=st==='سلّم'?'good':(st==='مقفول بالغش'?'bad':'');
   return '<span class="tag '+c+'">'+E(st)+'</span>';
@@ -45,7 +52,8 @@ function css(){
    '.arlight .arbox{background:#fff;color:#0d1020;border-color:rgba(0,0,0,.12)}',
    '.arlight .aropt{border-color:rgba(0,0,0,.14)}',
    '.arlight .artbl th,.arlight .artbl td{border-bottom-color:rgba(0,0,0,.1)}',
-   '.arlight .arbtn{color:#fff}'
+   '.arlight .arbtn{color:#fff}',
+   '.aropt.aroff{opacity:.55;cursor:not-allowed;border-style:dashed}'
   ].join('');
   document.head.appendChild(s);
 }
@@ -57,8 +65,8 @@ function openSheet(uid,name){
     if(res&&res.error){tst('تعذر جلب الامتحانات: '+res.error.message);return}
     if(!rows.length){tst('مافيش امتحانات مسجلة');return}
     var pick=null,i;
-    for(i=0;i<rows.length;i++){if(rows[i].a_id){pick=rows[i].ex_id;break}}
-    if(pick==null)pick=rows[0].ex_id;
+    for(i=0;i<rows.length;i++){if(exWin(rows[i])==='open'&&rows[i].a_id){pick=rows[i].ex_id;break}}
+    if(pick==null)for(i=0;i<rows.length;i++){if(exWin(rows[i])==='open'){pick=rows[i].ex_id;break}}
     var html=rows.map(function(r){
       var st=stateOf(r),sc=(r.a_id&&r.total!=null)?(' · درجته '+r.total+' من '+(r.max==null?'':r.max)):'';
       var extra=[];
@@ -66,17 +74,19 @@ function openSheet(uid,name){
       if(r.done_at)extra.push('سلّم '+dt(r.done_at));
       if(r.locked)extra.push('اتقفل '+dt(r.done_at||r.started_at));
       if(r.retake_ts)extra.push('اتفتح قبل كده '+dt(r.retake_ts)+(r.retake_by?' بواسطة '+r.retake_by:''));
-      return '<label class="aropt'+(r.ex_id===pick?' on':'')+'" data-ex="'+r.ex_id+'">'
-        +'<input type="radio" name="arex" value="'+r.ex_id+'"'+(r.ex_id===pick?' checked':'')+'>'
+      var wv=exWin(r), off=(wv!=='open');
+      var wtxt=wv==='closed'?'مقفول — افتح ميعاده الأول':(wv==='notyet'?'لسه ماجاش ميعاده':'');
+      return '<label class="aropt'+(r.ex_id===pick?' on':'')+(off?' aroff':'')+'" data-ex="'+r.ex_id+'"'+(off?' data-off="1"':'')+'>'
+        +'<input type="radio" name="arex" value="'+r.ex_id+'"'+(r.ex_id===pick?' checked':'')+(off?' disabled':'')+'>'
         +'<span class="t"><b>'+E(r.exam_title||'امتحان')+'</b><span>'+E(KIND[r.exam_kind]||'')+' · '+E(st)+E(sc)+(extra.length?' · '+E(extra.join(' · ')):'')+'</span></span>'
-        +badge(st)+'</label>';
+        +badge(st)+(off?' <span class="tag bad">'+wtxt+'</span>':'')+'</label>';
     }).join('');
     var ov=document.createElement('div');ov.className='arov';ov.id='arov';
     ov.innerHTML='<div class="arbox sitex" style="max-width:none">'
       +'<h3>أعد الامتحان — '+E(name)+'</h3>'
       +'<p class="arnote" style="margin-top:2px">اختار الامتحان اللي عايز تفتحه له من جديد.</p>'
       +html
-      +'<p class="arnote">اللي هيحصل: محاولته الحالية تتشال والقفل يتفك، ويبدأ من أول وجديد بمؤقت نضيف. درجته القديمة تتحفظ في السجل وبتتسجل كمستبدلة لما يسلّم من جديد. الإعادة بتتسجل باسمك ووقتها، ومحدش تاني بيتفتح له.</p>'
+      +'<p class="arnote">اللي هيحصل: محاولته الحالية تتشال والقفل يتفك، ويبدأ من أول وجديد جوه نفس ميعاد الامتحان. درجته القديمة تتحفظ في السجل وبتتسجل كمستبدلة لما يسلّم من جديد. الإعادة بتتسجل باسمك ووقتها، ومحدش تاني بيتفتح له.</p>'
       +'<div class="arbtns"><button class="btn" id="arOK">أكد الإعادة</button><button class="btn ghost" id="arNO">إلغاء</button></div>'
       +'</div>';
     var light=(function(){try{var c=getComputedStyle(document.body).backgroundColor||'';var m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c);if(!m)return true;return (0.299*+m[1]+0.587*+m[2]+0.114*+m[3])>150}catch(e){return true}})();
@@ -96,13 +106,16 @@ function openSheet(uid,name){
     ov.querySelector('#arOK').onclick=function(){
       var sel=ov.querySelector('input[name="arex"]:checked');
       if(!sel){tst('اختار الامتحان الأول');return}
+      var lbl=sel.closest('.aropt');
+      if(lbl&&lbl.getAttribute('data-off')){tst('الامتحان ده مقفول — افتح ميعاده من شاشة تعديل الامتحان الأول');return}
       var exId=Number(sel.value);
       var btn=ov.querySelector('#arOK');btn.disabled=true;btn.textContent='جارٍ التنفيذ...';
       sb.rpc('p_admin_retake',{p_ex:exId,p_uid:uid,p_note:'admin students list'}).then(function(r2){
         if(r2&&r2.error){btn.disabled=false;btn.textContent='أكد الإعادة';tst('تعذر: '+r2.error.message);return}
-        ov.remove();
         var d=(r2&&r2.data)||{};
-        tst(d.had_attempt?'تم — '+name+' يقدر يدخل الامتحان من جديد الآن':'تم التسجيل — '+name+' مكنش داخل الامتحان، فتحناه له');
+        if(d.ok===false){btn.disabled=false;btn.textContent='أكد الإعادة';tst(d.msg||'مش ممكن تعيد الامتحان دلوقتي');return}
+        ov.remove();
+        tst(d.had_attempt?'تم — '+name+' يقدر يدخل الامتحان من جديد جوه نفس ميعاده':'تم التسجيل — '+name+' مكنش داخل الامتحان، فتحناه له');
         setTimeout(function(){if(window.route)window.route()},400);
       });
     };
