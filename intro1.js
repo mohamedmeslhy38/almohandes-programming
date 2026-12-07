@@ -98,6 +98,7 @@
 
     var box = document.createElement('div');
     box.id = 'intro1';
+    box.className = 'sitex'; /* site.js skips .sitex, so the admin's text replacements never rewrite the title */
     box.setAttribute('aria-hidden', 'true');
     box.innerHTML =
       symbols(rm ? '' : 'animation:i1par1 1.9s cubic-bezier(.3,0,.7,1) both;font-size:15px;opacity:.07') +
