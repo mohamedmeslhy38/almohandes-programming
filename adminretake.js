@@ -40,8 +40,8 @@ function css(){
    '.artbl{width:100%;border-collapse:collapse;font-size:14px;color:inherit}',
    '.artbl th,.artbl td{padding:8px 10px;border-bottom:1px solid var(--line,rgba(0,0,0,.08));text-align:right;vertical-align:middle;white-space:nowrap}',
    '.artbl td.w{white-space:normal;min-width:150px}',
-   '.arbtn{padding:6px 12px;border-radius:10px;border:1px solid #7c6bff;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}',
-   '.arbtn:hover{background:rgba(124,107,255,.16)}'
+   '.arbtn{padding:7px 14px;border-radius:10px;border:1px solid #7c6bff;background:#7c6bff;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
+   '.arbtn:hover{background:#6a58f0}'
   ].join('');
   document.head.appendChild(s);
 }
@@ -155,6 +155,18 @@ function inject(){
       b.setAttribute('data-uid',m[1]);b.setAttribute('data-nm',nm);
       b.onclick=function(){openSheet(this.getAttribute('data-uid'),this.getAttribute('data-nm'))};
       td.appendChild(b);r.appendChild(td);
+    }
+    if(!app.querySelector('[data-arcnt]')){
+      var S2=SB();
+      if(S2)S2.rpc('p_admin_student_counts').then(function(res){
+        var rows2=(res&&res.data)||[];if(!rows2.length)return;
+        var map={};rows2.forEach(function(x){map[x.uid]=x.n});
+        app.querySelectorAll('table tr').forEach(function(tr){
+          var b=tr.querySelector('[data-arbtn] button');if(!b)return;
+          var uid=b.getAttribute('data-uid');if(!uid)return;
+          if(tr.cells[4]){tr.cells[4].textContent=String(map[uid]||0);tr.cells[4].setAttribute('data-arcnt','1')}
+        });
+      });
     }
     cheatCard(app);
   }catch(e){}
