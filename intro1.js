@@ -15,7 +15,7 @@
     var s = document.createElement('style');
     s.id = 'intro1css';
     s.textContent = [
-      '#intro1{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;',
+      '#intro1{position:fixed;inset:0;z-index:9999;max-width:none;margin:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;',
       'background:radial-gradient(760px 480px at 50% 46%,rgba(124,107,255,.22),transparent 70%),',
       'radial-gradient(640px 420px at 52% 62%,rgba(34,211,238,.13),transparent 72%),#080a16;background-color:#080a16;',
       'opacity:1;transform:translateZ(0);isolation:isolate}',
