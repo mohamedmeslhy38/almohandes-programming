@@ -17,7 +17,7 @@
     s.textContent = [
       '#intro1{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;',
       'background:radial-gradient(760px 480px at 50% 46%,rgba(124,107,255,.22),transparent 70%),',
-      'radial-gradient(640px 420px at 52% 62%,rgba(34,211,238,.13),transparent 72%),#080a16;',
+      'radial-gradient(640px 420px at 52% 62%,rgba(34,211,238,.13),transparent 72%),#080a16;background-color:#080a16;',
       'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:1}',
       '#intro1.on{opacity:1}',
       '#intro1.out{opacity:0;transition:opacity .34s ease}',
