@@ -49,6 +49,7 @@
       '@keyframes i1trail{0%{transform:translateX(-40%);opacity:0}12%{opacity:1}100%{transform:translateX(340%);opacity:0}}',
       '@keyframes i1par1{0%{transform:translate3d(14%,0,0)}100%{transform:translate3d(-26%,0,0)}}',
       '@keyframes i1par2{0%{transform:translate3d(-18%,0,0)}100%{transform:translate3d(22%,0,0)}}',
+      'html.i1hide>main,html.i1hide>.nav,html.i1hide>footer,html.i1hide>#bg,html.i1hide>#tabbar{visibility:hidden!important}',
       '@media (prefers-reduced-motion:reduce){#intro1 *{animation:none!important;opacity:1!important;transform:none!important;',
       'filter:none!important;clip-path:none!important}#intro1 .flash{display:none!important}#intro1 .iline{transform:scaleX(1)!important}}'
     ].join('');
@@ -111,12 +112,15 @@
         'animation:i1trail .5s ease-out 1740ms both"></span>') +
       '</div></div>';
     document.body.appendChild(box);
+    try { document.documentElement.classList.add('i1hide'); } catch (e) { }
     requestAnimationFrame(function () { box.classList.add('on'); });
 
+    setTimeout(function () { try { document.documentElement.classList.remove('i1hide'); } catch (e) { } }, (rm ? 1300 : OUT_AT) + 1200);
     var outAt = rm ? 1300 : OUT_AT;
     setTimeout(function () { box.classList.add('out'); }, outAt);
     setTimeout(function () {
       if (box.parentNode) box.parentNode.removeChild(box);
+      try { document.documentElement.classList.remove('i1hide'); } catch (e) { }
       running = false;
     }, outAt + 400);
   }
