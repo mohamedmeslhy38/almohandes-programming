@@ -25,7 +25,7 @@
   +'.wkr.ok{border-color:#a8dcc0;background:#f3fbf6}.wkr.no{border-color:#f0b4b4;background:#fff6f6}'
   +'.wkr b{display:block;line-height:1.9;color:#0d1020}'
   +'.wkr .lbl{font-size:.78rem;color:#5b6178;margin-top:8px}'
-  +'.wkr .val{background:#f4f5fb;border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;line-height:1.8}'
+  +'.wkr .val{background:#f7f8fc;border:1px solid #d8dced;border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;line-height:1.85;color:#111;font-size:17px}'
   +'.wkr .val.good{background:#e3f6ea;color:#12643f}.wkr .val.bad{background:#fde8e8;color:#9b1c1c}';
   document.head.appendChild(st);
 
@@ -217,18 +217,57 @@
     }catch(e){}
   }
 
+  function normAr(x){
+    return String(x||'').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+      .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647')
+      .replace(/[^\u0621-\u064A0-9a-z\s]/g,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+  var STOP={'من':1,'في':1,'على':1,'عن':1,'ان':1,'انه':1,'هو':1,'هي':1,'ده':1,'دي':1,'مع':1,'او':1,'و':1,'ثم':1,'كل':1,'ما':1,'لا':1,'لم':1,'الى':1,'الي':1,'بين':1,'حيث':1,'مدى':1,'اي':1,'ايضا':1,'يكون':1,'تكون':1,'دي':1,'دا':1,'مش':1,'بي':1,'اللي':1};
+  function rubricPoints(r){
+    var parts=String(r||'').split(/[.\u060C\u061B\n]+|\s+و\s+/);
+    var out=[];
+    parts.forEach(function(p){
+      var n=normAr(p);
+      var ws=n.split(' ').filter(function(w){return w.length>2&&!STOP[w]});
+      if(ws.length>=2)out.push({t:String(p).trim(),n:n,ws:ws});
+    });
+    return out;
+  }
+  function essayHelp(q){
+    var ans=normAr(q.body_ans||'');
+    if(!ans)return 'انت مكتبتش حاجة في السؤال ده، فمفيش حاجة تتقارن. اكتب اللي فاكره ولو بكلماتك.';
+    var pts=rubricPoints(q.rubric);
+    if(!pts.length){
+      return q.ref?('الإجابة النموذجية بتقول: '+q.ref):'السؤال ده مفيهوش نقاط محددة، والدرجة بتتحسب على فهم الفكرة من الإجابة.';
+    }
+    var got=[],miss=[];
+    pts.forEach(function(p){
+      var hit=p.ws.filter(function(w){return ans.indexOf(w)>=0}).length;
+      if(hit/p.ws.length>=0.4)got.push(p.t); else miss.push(p.t);
+    });
+    var t='';
+    if(got.length)t+='✅ إجابتك غطت: '+got.join(' · ')+'\n';
+    if(miss.length)t+='❌ لسه ناقص فيها: '+miss.join(' · ')+'\n';
+    if(miss.length)t+='عشان الدرجة تبقى كاملة اكتب كمان: '+miss[0]+'.';
+    else t+='إجابتك لمّت نقاط السؤال كلها — الدرجة بتتحدد على دقة الشرح مش على الألفاظ.';
+    return t.trim();
+  }
   function helperBtn(q,ch){
     var id='e'+Math.random().toString(36).slice(2,8);
     var txt='';
-    var m=q.expl_map||{};
-    if(ch!=null&&m&&m[String(ch)])txt=String(m[String(ch)]);
-    else if(q.expl)txt=String(q.expl);
-    else{
-      var opts=q.options||[];
-      var co=(q.correct!=null)?(opts[q.correct]||''):'';
-      txt=(q.kind==='mcq')
-        ? ('الإجابة الصح هي: '+(co||'—')+'. الاختيار اللي اخترته مش هو الصح — قارن بينهم كده تفرق.')
-        : 'إجابتك ناقصة حاجة من الإجابة النموذجية — بص على الدرجة والملاحظة فوق.';
+    if(q.kind==='mcq'){
+      var m=q.expl_map||{};
+      if(ch!=null&&m&&m[String(ch)])txt=String(m[String(ch)]);
+      else if(q.expl)txt=String(q.expl);
+      else{
+        var opts=q.options||[];
+        var co=(q.correct!=null)?(opts[q.correct]||''):'';
+        txt='الإجابة الصح هي: '+(co||'—')+'. الاختيار اللي اخترته مش هو الصح — قارن بينهم كده تفرق.';
+      }
+    }else{
+      txt=essayHelp(q);
     }
     return '<button class="askai" data-expl="'+id+'" type="button">🤖 المساعد يشرحلي غلطي</button><div class="explbox" id="exp_'+id+'">'+esc(txt)+'</div>';
   }
