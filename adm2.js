@@ -100,14 +100,16 @@
     if(d.exists){
       var op=d.opens?new Date(d.opens).getTime():0, cl=d.closes?new Date(d.closes).getTime():0;
       if(op&&now<op){pill='جاهز · يفتح '+when(d.opens);cls='open'}
-      else if(cl&&now>=cl){pill='خلص';cls='done'}
-      else {pill='شغال الآن';cls='done'}
+      else if(cl&&now>=cl){pill='خلص · سلّم '+num(d.submitted);cls='done'}
+      else if(num(d.submitted)>0){pill='شغال · دخل '+num(d.entered)+' · سلّم '+num(d.submitted);cls='done'}
+      else if(num(d.entered)>0){pill='شغال · دخل '+num(d.entered)+' · لسه محدش سلّم';cls='done'}
+      else {pill='شغال · لسه محدش دخل';cls='open'}
     }
     var h='<div class="a2"><h1>امتحان اليوم</h1><p class="lead">امتحان واحد كل يوم، بيتجهز لوحده الساعة '+esc(c.hour==null?'21':c.hour)+'، أو تجهّزه انت دلوقتي.</p>'
-      +'<div class="a2c"><h3>الحالة</h3><div class="a2row">'+chip(cls||'')+' <b style="font-size:.95rem">'+esc(pill)+'</b></div>';
+      +'<div class="a2c"><h3>الحالة</h3><div class="a2row"><b style="font-size:1rem">'+esc(pill)+'</b></div>';
     if(d.exists){
       h+='<p class="s" style="margin:8px 0 0">'+esc(d.title||'امتحان اليوم')+'</p>'
-       +'<p class="s">يفتح '+esc(d.opens?when(d.opens):'—')+' · يقفل '+esc(d.closes?when(d.closes):'—')+'</p>'
+       +((d.opens||d.closes)?('<p class="s">يفتح '+esc(d.opens?when(d.opens):'—')+' · يقفل '+esc(d.closes?when(d.closes):'—')+'</p>'):'')
        +'<div class="a2nums" style="margin:6px 0 0">اتدعوا <b>'+num(d.invited)+'</b> · دخلوا <b>'+num(d.entered)+'</b> · سلّموا <b>'+num(d.submitted)+'</b></div>';
       if(d.people&&d.people.length){
         h+='<div class="a2lbl">الطلاب</div>'+d.people.map(function(p){

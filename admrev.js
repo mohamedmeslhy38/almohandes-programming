@@ -1,4 +1,4 @@
-/* admrev — كارت في لوحة التحكم: الامتحانات اللي محتاجة عين المهندس (تصحيح مقالي أولي أو لسه بيتصحح).
+/* admrev — كارت في لوحة التحكم (الصفحة الرئيسية بس): الامتحانات اللي محتاجة عين المهندس (تصحيح مقالي أولي أو لسه بيتصحح).
    الأرقام كلها من p_adm_need_review على السيرفر، ومفيش أي تعديل على درجات. */
 (function(){
   if(window.__admrev)return;window.__admrev=1;
@@ -21,6 +21,7 @@
   R['/admin']=async function(p){
     var h=await O(p);
     try{
+      if(p&&p[0])return h;
       var me0=(typeof me!=='undefined')?me:null;
       if(!me0||!me0.admin)return h;
       var r=await sb.rpc('p_adm_need_review');
