@@ -18,7 +18,7 @@
       '#intro1{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;',
       'background:radial-gradient(760px 480px at 50% 46%,rgba(124,107,255,.22),transparent 70%),',
       'radial-gradient(640px 420px at 52% 62%,rgba(34,211,238,.13),transparent 72%),rgba(8,10,22,.95);',
-      'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .14s ease}',
+      'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:1}',
       '#intro1.on{opacity:1}',
       '#intro1.out{opacity:0;transition:opacity .34s ease}',
       '#intro1 .isym{position:absolute;left:-20%;top:-10%;width:140%;height:120%;opacity:.06;font:600 14px/2.3 monospace;',
