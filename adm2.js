@@ -86,7 +86,7 @@
       +'<a class="a2big" href="#/admin/day"><span class="ic">📝</span><span class="tx"><b>امتحان اليوم</b><span>'+esc(line)+'</span></span><span class="go">›</span></a>'
       +'<a class="a2big" href="#/admin/students"><span class="ic">👥</span><span class="tx"><b>الطلاب</b><span>'+num(c.students)+' طالب · اضغط على أي طالب تشوف إجاباته</span></span><span class="go">›</span></a>'
       +'<a class="a2big" href="#/admin/results"><span class="ic">📊</span><span class="tx"><b>النتائج</b><span>كل المحاولات بدرجاتها'+(num(c.need)?(' · <b>'+num(c.need)+'</b> محتاج عينك'):'')+'</span></span><span class="go">›</span></a>'
-      +'<a class="a2big" href="#/admin/cheat"><span class="ic">🛡️</span><span class="tx"><b>الغش</b><span>'+(num(c.locked_today)?('<b>'+num(c.locked_today)+'</b> قفل النهاردة'):'مفيش قفل النهاردة')+' · الإجمالي '+num(c.locked_all)+'</span></span><span class="go">›</span></a>'
+      +'<a class="a2big" href="#/admin/cheat"><span class="ic">🛡️</span><span class="tx"><b>الغش</b><span>'+(num(c.locked_today)?('<b>'+num(c.locked_today)+'</b> خروج النهاردة'):'مفيش خروج النهاردة')+' · الإجمالي '+num(c.locked_all)+'</span></span><span class="go">›</span></a>'
       +'<div class="a2nums">النهاردة: الطلاب <b>'+num(c.students)+'</b> · دخلوا <b>'+num(c.entered)+'</b> · سلّموا <b>'+num(c.submitted)+'</b></div>'
       +'<a class="a2more" href="#/admin/more">المزيد ›</a></div>';
     return h;
@@ -272,16 +272,26 @@
   /* ---------- الغش ---------- */
   async function cheat(){
     css();
-    var r=await sb.rpc('p_t_cheat'), d=(r&&r.data)||{}, rows=d.rows||[];
-    var h='<div class="a2"><h1>الغش</h1><p class="lead">الامتحانات اللي اتقفلت بسبب خروج أو غياب عن الصفحة.</p>'
-      +'<div class="a2nums">النهاردة: <b>'+num(d.today)+'</b> · الإجمالي: <b>'+num(d.all)+'</b></div>';
-    if(!rows.length)h+='<div class="a2c"><p class="s">مفيش أي محاولة مقفولة. تمام.</p></div>';
+    var r=await sb.rpc('p_t_cheat'), d=(r&&r.data)||{}, rows=d.rows||[], evs=d.events||[];
+    var h='<div class="a2"><h1>الغش</h1><p class="lead">كل مرة طالب خرج من صفحة الامتحان، بوقتها وسببها.</p>'
+      +'<div class="a2nums">النهاردة: <b>'+num(d.today)+'</b> حدث خروج · الإجمالي: <b>'+num(d.all)+'</b></div>';
+    h+='<div class="a2c"><h3>خروج النهاردة ('+evs.length+')</h3>';
+    if(!evs.length)h+='<p class="s">مفيش أي خروج النهاردة.</p>';
+    evs.forEach(function(x){
+      h+='<a class="a2it" href="'+(x.a?('#/admin/att/'+esc(x.a)):'#/admin/cheat')+'"><span class="l"><b>'+esc(x.who)+'</b>'
+        +'<i>'+esc(cause(x.cause))+'</i><i>'+esc(when(x.at))+(num(x.answered)?(' · كان جاوب '+num(x.answered)+' سؤال'):'')+'</i></span>'
+        +'<span class="r">›</span></a>';
+    });
+    h+='</div>';
+    h+='<div class="a2c"><h3>محاولات مقفولة ('+rows.length+')</h3>';
+    if(!rows.length)h+='<p class="s">مفيش محاولة مقفولة دلوقتي.</p>';
     rows.forEach(function(x){
       h+='<a class="a2it" href="#/admin/att/'+esc(x.a)+'"><span class="l"><b>'+esc(x.who)+'</b>'
         +'<i>'+esc(x.exam||'')+'</i><i>'+esc(cause(x.cause))+(x.at?(' · '+when(x.at)):'')+'</i></span>'
         +'<span class="r">'+esc(x.total==null?'—':x.total)+'</span></a>';
     });
-    h+='<div class="a2c"><h3>القواعد الحالية</h3><p class="s">الامتحان بيتقفل لما الطالب يبعد عن صفحة الامتحان ٢٥ ثانية أو أكتر (بدّل تطبيق، قفل الشاشة، أو قفل الصفحة). مجرد لمحة خروج أو نت بطيء مابيقفلش.</p>'
+    h+='</div>';
+    h+='<div class="a2c"><h3>القاعدة الحالية</h3><p class="s">الامتحان بيتقفل بس لما الطالب يبعد عن صفحة الامتحان ٢٢ ثانية أو أكتر (بدّل تطبيق، قفل الشاشة، أو قفل الصفحة). لمحة خروج، كيبورد الموبايل، أو نت بطيء مابيقفلوش. والطالب بيشوف سبب القفل.</p>'
       +'<div class="a2row"><a class="a2btn ghost" href="#/cheat">ملفات الغش التفصيلية</a></div></div>'
       +back()+'</div>';
     return h;
