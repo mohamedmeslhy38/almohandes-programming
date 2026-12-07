@@ -195,9 +195,12 @@
     var id=Number(p[1]);
     var r=await sb.rpc('p_t_attempt',{p_a:id}), d=(r&&r.data)||{};
     if(!d.ok)return '<div class="a2"><h1>المحاولة</h1><div class="a2c">مش لاقي المحاولة دي.</div>'+back('#/admin/results')+'</div>';
+    var pend=(d.qs||[]).filter(function(q){return q.kind==='essay'&&q.score==null}).length;
+    var prov=(d.qs||[]).filter(function(q){return q.kind==='essay'&&String(q.note||'').indexOf('تصحيح أولي')>=0}).length;
+    var stc=d.locked?'cheat':(d.reviewed?'reviewed':(pend?'pending':(prov?'need':'done')));
     var h='<div class="a2"><h1>'+esc(d.who)+'</h1><p class="lead">'+esc(d.exam||'')+' · '+esc(d.done?('سلّم '+when(d.done)):('دخل '+when(d.started)))+'</p>'
       +'<div class="a2c"><div class="a2row"><b style="font-size:1.3rem;color:#4b2fd6">'+esc(d.total==null?'—':d.total)+'</b><span style="color:#5b6178">من '+esc(d.mx)+'</span>'
-      +(d.locked?chip('cheat'):chip(d.reviewed?'reviewed':'done'))+'</div>'
+      +chip(stc)+'</div>'
       +'<p class="s" style="margin:8px 0 0">اختيار من متعدد: '+num(d.mcq_ok)+' من '+num(d.mcq_n)
       +(d.leaves?(' · مرات الخروج: '+num(d.leaves)):'')+'</p>'
       +(d.locked?('<p class="s" style="color:#5b21b6">اتقفل: '+esc(cause(d.cause))+(d.lock_at?(' · '+when(d.lock_at)):'')+'</p>'):'')
