@@ -24,7 +24,7 @@
       '#intro1 .iwrap{width:100%;max-width:520px;padding:0 22px;text-align:center;transform:translateZ(0)}',
       '#intro1 .ititle{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.28em;',
       "font-family:'IBM Plex Sans Arabic',Cairo,Tahoma,sans-serif;font-weight:800;line-height:1.25;",
-      'font-size:clamp(27px,8.6vw,46px);letter-spacing:0}',
+      'font-size:clamp(29px,9.4vw,48px);letter-spacing:0}',
       '#intro1 .w{display:inline-block;white-space:nowrap;will-change:transform,opacity,filter;',
       'background:linear-gradient(100deg,#ffffff 0%,#c9c2ff 42%,#8be6f7 100%);-webkit-background-clip:text;background-clip:text;',
       'color:transparent;-webkit-text-fill-color:transparent}',
@@ -64,20 +64,9 @@
     return null;
   }
 
-  function markDone() {
-    var u = uid();
-    try { sessionStorage.setItem(DONE_KEY, u || '1'); } catch (e) { }
-  }
-
-  function alreadyDone() {
-    var u = uid();
-    try { return !!u && sessionStorage.getItem(DONE_KEY) === u; } catch (e) { return false; }
-  }
-
   function play() {
     if (running) return;
     if (!uid()) return;
-    if (alreadyDone()) { pending = false; return; }
     running = true;
     pending = false;
     css();
@@ -105,7 +94,6 @@
     setTimeout(function () {
       if (box.parentNode) box.parentNode.removeChild(box);
       running = false;
-      markDone();
     }, outAt + 400);
   }
 
@@ -119,21 +107,34 @@
 
   function boot() {
     css();
+    var bootAt = Date.now();
+    var patched = false;
     try {
-      if (typeof sb !== 'undefined' && sb && sb.auth && sb.auth.onAuthStateChange) {
-        sb.auth.onAuthStateChange(function (ev) {
-          if (ev === 'SIGNED_OUT') {
-            try { sessionStorage.removeItem(DONE_KEY); } catch (e) { }
-            pending = false;
-          } else if (ev === 'SIGNED_IN') {
-            if (!alreadyDone()) { pending = true; pendingAt = Date.now(); }
-            setTimeout(maybePlay, 80);
-          }
-        });
+      if (typeof sb !== 'undefined' && sb && sb.auth && typeof sb.auth.signInWithPassword === 'function') {
+        var orig = sb.auth.signInWithPassword.bind(sb.auth);
+        sb.auth.signInWithPassword = function (creds) {
+          return orig(creds).then(function (res) {
+            if (res && !res.error) {
+              pending = true;
+              pendingAt = Date.now();
+              setTimeout(maybePlay, 120);
+            }
+            return res;
+          });
+        };
+        patched = true;
       }
     } catch (e) { }
+    if (!patched) {
+      try {
+        if (typeof sb !== 'undefined' && sb && sb.auth && sb.auth.onAuthStateChange) {
+          sb.auth.onAuthStateChange(function (ev) {
+            if (ev === 'SIGNED_IN' && Date.now() - bootAt > 1500 && !running && !pending) { pending = true; pendingAt = Date.now(); setTimeout(maybePlay, 120); }
+          });
+        }
+      } catch (e) { }
+    }
     addEventListener('hashchange', function () { setTimeout(maybePlay, 40); });
-    setTimeout(maybePlay, 120);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
