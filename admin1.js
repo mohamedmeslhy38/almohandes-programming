@@ -86,10 +86,11 @@
     var d=(r&&r.data)||{};
     if(!d.ok)return '<div class="adm"><div class="card">الامتحان مش موجود.</div><div class="row"><a class="btn ghost" href="#/admin">رجوع</a></div></div>';
     var e=d.ex||{}, qs=d.qs||[];
-    var st={none:'مفيش',notyet:'لسه مفتحش',open:'مفتوح الآن',closed:'مقفول'}[e.state]||e.state||'';
+    var st={none:'مفيش',notyet:'لسه مفتحش',open:'مفتوح الآن',closed:'مقفول'}[e.window||e.state]||e.window||e.state||'';
     var inp='width:100%;box-sizing:border-box;border:1px solid #dfe2ee;border-radius:10px;padding:8px;font-family:inherit;font-size:.95rem;color:#0d1020;background:#fff';
     var h='<div class="adm"><div class="card"><h3>تعديل امتحان الأسبوع</h3>'
       +'<p class="sub">'+esc2(e.title||'')+' · '+esc2(st)+' · '+qword(e.nq)+' · من '+esc2(e.max)+' · سلّموا '+esc2(e.submitted)+'</p>'
+      +'<p class="sub" style="margin-top:-6px">اختيار: '+esc2(e.nq_mcq||0)+' سؤال ('+esc2(e.max_mcq||0)+' درجة) · مقالي: '+esc2(e.nq_essay||0)+' سؤال ('+esc2(e.max_essay||0)+' درجة)</p>'
       +'<label>اسم الامتحان</label><input id="wkT" type="text" value="'+esc2(e.title||'')+'" style="'+inp+'">'
       +'<label>الصف المستهدف</label><select id="wkG" style="'+inp+'">'
       +'<option value="all"'+(e.target==='all'?' selected':'')+'>كل الصفوف</option>'

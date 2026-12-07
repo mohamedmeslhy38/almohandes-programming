@@ -20,6 +20,7 @@
           +'<p class="sub" style="margin:0 0 6px">'+esc(w.title||('امتحان الأسبوع رقم '+w.num))+'</p>'
           +'<div class="line">الصف المستهدف: <b>'+esc(tg(w.target))+'</b></div>'
           +'<div class="line">الأسئلة: <b>'+w.nq+'</b> · الدرجة من <b>'+w.max+'</b> · سلّموا: <b>'+w.submitted+'</b></div>'
+          +'<div class="line">اختيار: <b>'+(w.nq_mcq||0)+'</b> سؤال ('+(w.max_mcq||0)+' درجة) · مقالي: <b>'+(w.nq_essay||0)+'</b> سؤال ('+(w.max_essay||0)+' درجة)</div>'
           +'<div class="row"><a class="btn" href="#/admin/wk/'+w.id+'">تعديل الامتحان</a>'
           +'<a class="btn ghost" href="#/admin">حالة الامتحانات</a></div></div>';
       }).join('');
