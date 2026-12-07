@@ -78,6 +78,50 @@
     set('adm_wmcq',c.wmcq);set('adm_wess',c.wess);set('adm_wmmp',c.wmmp);set('adm_wmep',c.wmep);
   }
 
+  function tgtName(t){return t==='g1'?'الصف الأول':(t==='bac'?'الصف الثاني بكالوريا':'كل الصفوف')}
+  function toLocalInput(iso){try{if(!iso)return '';var d=new Date(iso);if(isNaN(d.getTime()))return '';var p2=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())}catch(e){return ''}}
+
+  async function wkEdit(id){
+    var r=await sb.rpc('p_adm_wk_get',{p_id:id});
+    var d=(r&&r.data)||{};
+    if(!d.ok)return '<div class="adm"><div class="card">الامتحان مش موجود.</div><div class="row"><a class="btn ghost" href="#/admin">رجوع</a></div></div>';
+    var e=d.ex||{}, qs=d.qs||[];
+    var st={none:'مفيش',notyet:'لسه مفتحش',open:'مفتوح الآن',closed:'مقفول'}[e.state]||e.state||'';
+    var inp='width:100%;box-sizing:border-box;border:1px solid #dfe2ee;border-radius:10px;padding:8px;font-family:inherit;font-size:.95rem;color:#0d1020;background:#fff';
+    var h='<div class="adm"><div class="card"><h3>تعديل امتحان الأسبوع</h3>'
+      +'<p class="sub">'+esc2(e.title||'')+' · '+esc2(st)+' · '+qword(e.nq)+' · من '+esc2(e.max)+' · سلّموا '+esc2(e.submitted)+'</p>'
+      +'<label>اسم الامتحان</label><input id="wkT" type="text" value="'+esc2(e.title||'')+'" style="'+inp+'">'
+      +'<label>الصف المستهدف</label><select id="wkG" style="'+inp+'">'
+      +'<option value="all"'+(e.target==='all'?' selected':'')+'>كل الصفوف</option>'
+      +'<option value="bac"'+(e.target==='bac'?' selected':'')+'>الصف الثاني بكالوريا</option>'
+      +'<option value="g1"'+(e.target==='g1'?' selected':'')+'>الصف الأول</option></select>'
+      +'<label>يفتح</label><input id="wkO" type="datetime-local" value="'+toLocalInput(e.opens)+'" style="'+inp+'">'
+      +'<label>يقفل</label><input id="wkC" type="datetime-local" value="'+toLocalInput(e.closes)+'" style="'+inp+'">'
+      +'<div class="row"><button class="btn" type="button" id="wkSave">حفظ</button><a class="btn ghost" href="#/admin">رجوع</a></div><div class="msg" id="wkMsg"></div></div>'
+      +'<div class="card"><h3>الأسئلة</h3>'+(qs.length?qs.map(function(q){return '<div class="line" style="margin:8px 0"><b>س'+esc2(q.ord)+'</b> ('+(q.kind==='mcq'?'اختيار':'مقالي')+') '+esc2(q.body||'')+' — الدرجة <input type="number" step="0.5" min="0" value="'+esc2(q.points)+'" data-q="'+esc2(q.id)+'" class="wkP" style="width:74px;padding:6px;border-radius:8px;border:1px solid #dfe2ee"></div>'}).join(''):'<div class="line">مفيش أسئلة.</div>')+'</div>'
+      +'<div class="card"><h3>حذف</h3><div class="line">ينفع تحذفه لو مفيش تسليمات عليه.</div><div class="row"><button class="btn ghost" type="button" id="wkDel">حذف الامتحان</button></div><div class="msg" id="wkDelMsg"></div></div></div>';
+    setTimeout(function(){
+      var sb2=document.getElementById('wkSave');
+      if(sb2)sb2.onclick=async function(){
+        sb2.disabled=true;
+        var t=document.getElementById('wkT').value,g=document.getElementById('wkG').value;
+        var o=document.getElementById('wkO').value,c=document.getElementById('wkC').value;
+        var r2=await sb.rpc('p_adm_wk_save',{p_id:id,p_title:t,p_target:g,p_opens:o?new Date(o).toISOString():null,p_closes:c?new Date(c).toISOString():null});
+        var pts=[].slice.call(document.querySelectorAll('.wkP'));
+        for(var i=0;i<pts.length;i++){await sb.rpc('p_adm_wk_q',{p_id:id,p_qid:+pts[i].getAttribute('data-q'),p_points:+pts[i].value});}
+        document.getElementById('wkMsg').textContent=(r2&&r2.data&&r2.data.ok)?'تم الحفظ ✓':'مش قادر أحفظ';
+        sb2.disabled=false;
+      };
+      var dl=document.getElementById('wkDel');
+      if(dl)dl.onclick=async function(){
+        var r3=await sb.rpc('p_adm_wk_del',{p_id:id}),m=document.getElementById('wkDelMsg');
+        if(r3&&r3.data&&r3.data.ok){m.textContent='اتحذف ✓';setTimeout(function(){location.hash='#/admin'},700);}
+        else m.textContent=(r3&&r3.data&&r3.data.why==='has_attempts')?('مينفعش يتحذف: فيه '+r3.data.n+' تسليم'):'مش قادر أحذف';
+      };
+    },30);
+    return h;
+  }
+
   function renderDx(s){
     if(!s||!s.ok)return;
     fillCfg(s.cfg);
@@ -116,7 +160,7 @@
     var wb=document.getElementById('adm_wbody');
     if(wb){
       var x='';
-      if(w.exists){x+='<div>يفتح: <b>'+esc2(when(w.opens))+'</b> · يقفل: <b>'+esc2(when(w.closes))+'</b></div><div>'+qword(w.nq)+' · من <b>'+w.max+'</b> · دخلوا '+w.entered+' · سلّموا '+w.submitted+'</div>'}
+      if(w.exists){x+='<div>يفتح: <b>'+esc2(when(w.opens))+'</b> · يقفل: <b>'+esc2(when(w.closes))+'</b></div><div>'+qword(w.nq)+' · من <b>'+w.max+'</b> · دخلوا '+w.entered+' · سلّموا '+w.submitted+'</div><div>الصف المستهدف: <b>'+esc2(tgtName(w.target))+'</b> · <a class="btn ghost" href="#/admin/wk/'+w.id+'">تعديل الامتحان</a></div>'}
       else x+='<div>مفيش امتحان أسبوعي متجهز لحد دلوقتي.</div>';
       if(w.scores&&w.scores.length)x+='<ul>'+w.scores.map(function(s2){return '<li>'+esc2(s2.name)+' — '+scTxt2(s2,w)+'</li>'}).join('')+'</ul>';
       wb.innerHTML=x;
@@ -237,6 +281,7 @@
     if(k==='students')return await adminStudents();
     if(k==='files')return await adminFiles();
     if(k==='subs')return await adminSubs();
+    if(k==='wk')return await wkEdit(+p[1]);
     if(k==='exam')return await adminExam(+p[1]);
     return await home();
   };
