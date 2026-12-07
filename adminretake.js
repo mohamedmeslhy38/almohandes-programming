@@ -25,23 +25,23 @@ function css(){
   if(document.getElementById('arCSS'))return;
   var s=document.createElement('style');s.id='arCSS';
   s.textContent=[
-   '.arov{position:fixed;inset:0;background:rgba(4,4,10,.72);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px}',
-   '.arbox{max-width:520px;width:100%;max-height:86vh;overflow:auto;background:#14141f;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}',
+   '.arov{position:fixed;inset:0;background:rgba(6,8,20,.55);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px}',
+   '.arbox{max-width:520px;width:100%;max-height:86vh;overflow:auto;background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.12));border-radius:20px;padding:18px;color:inherit;box-shadow:0 20px 60px rgba(0,0,0,.35)}',
    '.arbox h3{margin:0 0 4px}',
-   '.aropt{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer;flex-wrap:wrap}',
+   '.aropt{display:flex;align-items:center;gap:10px;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer;flex-wrap:wrap;color:inherit}',
    '.aropt input{width:20px;height:20px;flex:0 0 auto;margin:0}',
    '.aropt .t{flex:1 1 140px;min-width:0}',
    '.aropt .t b{display:block;font-weight:700}',
-   '.aropt .t span{display:block;color:#a9a9c0;font-size:12px;margin-top:2px}',
-   '.aropt.on{border-color:#7c6bff;background:rgba(124,107,255,.14)}',
+   '.aropt .t span{display:block;opacity:.65;font-size:12px;margin-top:2px}',
+   '.aropt.on{border-color:#7c6bff;background:rgba(124,107,255,.12)}',
    '.arbtns{display:flex;gap:10px;margin-top:16px}',
    '.arbtns .btn{flex:1;justify-content:center}',
-   '.arnote{color:#a9a9c0;font-size:13px;line-height:1.7;margin:12px 0 0}',
-   '.artbl{width:100%;border-collapse:collapse;font-size:14px}',
-   '.artbl th,.artbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;vertical-align:middle;white-space:nowrap}',
-   '.artbl td.w{white-space:normal;min-width:140px}',
-   '.arbtn{padding:6px 12px;border-radius:10px;border:1px solid #7c6bff;background:rgba(124,107,255,.16);color:#fff;font:inherit;font-size:13px;cursor:pointer}',
-   '.arbtn:hover{background:rgba(124,107,255,.3)}'
+   '.arnote{opacity:.7;font-size:13px;line-height:1.8;margin:12px 0 0}',
+   '.artbl{width:100%;border-collapse:collapse;font-size:14px;color:inherit}',
+   '.artbl th,.artbl td{padding:8px 10px;border-bottom:1px solid var(--line,rgba(0,0,0,.08));text-align:right;vertical-align:middle;white-space:nowrap}',
+   '.artbl td.w{white-space:normal;min-width:150px}',
+   '.arbtn{padding:6px 12px;border-radius:10px;border:1px solid #7c6bff;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}',
+   '.arbtn:hover{background:rgba(124,107,255,.16)}'
   ].join('');
   document.head.appendChild(s);
 }
@@ -100,10 +100,14 @@ function openSheet(uid,name){
     };
   });
 }
+var cheatBusy=false;
 function cheatCard(app){
   var S=SB();if(!S)return;
+  if(cheatBusy)return;
   if(app.querySelector('[data-archeat]'))return;
+  cheatBusy=true;
   S.rpc('p_admin_cheat').then(function(res){
+    cheatBusy=false;
     if(res&&res.error)return;
     var rows=(res&&res.data)||[];
     if(!rows.length)return;
@@ -113,7 +117,7 @@ function cheatCard(app){
         +'<td class="w">'+E(r.exam_title||'امتحان')+' <span class="tag">'+E(KIND[r.exam_kind]||'')+'</span></td>'
         +'<td>'+E(dt(r.lock_at||r.done_at||r.started_at))+'</td>'
         +'<td class="w">'+E(CAUSE[r.lock_cause]||'خرج من الامتحان')+'</td>'
-        +'<td class="w">'+E(st)+(r.total!=null?' · درجته '+r.total+' من '+(r.mcq_n||0):'')+'</td>'
+        +'<td class="w">'+E(st)+(r.total!=null&&r.mcq_n?(' · درجته '+r.total+' من '+r.mcq_n):'')+'</td>'
         +'<td><button class="arbtn" data-arretake="'+E(r.uid)+'" data-nm="'+E(r.student_name||r.username||'')+'">أعد الامتحان</button></td></tr>';
     }).join('');
     var card=document.createElement('div');
