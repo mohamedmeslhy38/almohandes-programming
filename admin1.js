@@ -100,7 +100,7 @@
       +'<label>يقفل</label><input id="wkC" type="datetime-local" value="'+toLocalInput(e.closes)+'" style="'+inp+'">'
       +'<div class="row"><button class="btn" type="button" id="wkSave">حفظ</button><a class="btn ghost" href="#/admin">رجوع</a></div><div class="msg" id="wkMsg"></div></div>'
       +'<div class="card"><h3>الأسئلة</h3>'+(qs.length?qs.map(function(q){return '<div class="line" style="margin:8px 0"><b>س'+esc2(q.ord)+'</b> ('+(q.kind==='mcq'?'اختيار':'مقالي')+') '+esc2(q.body||'')+' — الدرجة <input type="number" step="0.5" min="0" value="'+esc2(q.points)+'" data-q="'+esc2(q.id)+'" class="wkP" style="width:74px;padding:6px;border-radius:8px;border:1px solid #dfe2ee"></div>'}).join(''):'<div class="line">مفيش أسئلة.</div>')+'</div>'
-      +'<div class="card"><h3>حذف</h3><div class="line">ينفع تحذفه لو مفيش تسليمات عليه.</div><div class="row"><button class="btn ghost" type="button" id="wkDel">حذف الامتحان</button></div><div class="msg" id="wkDelMsg"></div></div></div>';
+      +'<div class="card"><h3>حذف</h3><div class="line">ينفع تحذفه في أي وقت، حتى لو فيه تسليمات. قبل الحذف بيتاخد نسخة كاملة من الامتحان وكل إجابات الطلاب في جدول نسخ احتياطي.</div><div class="row"><button class="btn ghost" type="button" id="wkDel">حذف الامتحان</button></div><div class="msg" id="wkDelMsg"></div></div></div>';
     setTimeout(function(){
       var sb2=document.getElementById('wkSave');
       if(sb2)sb2.onclick=async function(){
@@ -115,9 +115,13 @@
       };
       var dl=document.getElementById('wkDel');
       if(dl)dl.onclick=async function(){
-        var r3=await sb.rpc('p_adm_wk_del',{p_id:id}),m=document.getElementById('wkDelMsg');
-        if(r3&&r3.data&&r3.data.ok){m.textContent='اتحذف ✓';setTimeout(function(){location.hash='#/admin'},700);}
-        else m.textContent=(r3&&r3.data&&r3.data.why==='has_attempts')?('مينفعش يتحذف: فيه '+r3.data.n+' تسليم'):'مش قادر أحذف';
+        var m=document.getElementById('wkDelMsg');m.textContent='بجهّز الحذف…';dl.disabled=true;
+        var ri=await sb.rpc('p_adm_dx_delinfo',{p_id:id}),di=(ri&&ri.data)||{};
+        if(!di.ok){m.textContent='مش قادر أقرا الامتحان';dl.disabled=false;return}
+        if(!confirm('هيتمسح «'+(di.title||'امتحان الأسبوع')+'» ومعاه درجات '+di.students+' طالب. تكمل؟')){m.textContent='اتلغى الحذف';dl.disabled=false;return}
+        var r3=await sb.rpc('p_adm_dx_del',{p_id:id});
+        if(r3&&r3.data&&r3.data.ok){m.textContent='اتحذف ✓ والنسخة الاحتياطية محفوظة';setTimeout(function(){location.hash='#/admin'},900);}
+        else{m.textContent='مش قادر أحذف';dl.disabled=false}
       };
     },30);
     return h;
@@ -154,7 +158,18 @@
         if(d.people&&d.people.length)h+='<ul>'+d.people.map(function(p){return '<li>'+esc2(p.name||'طالب')+' — '+(p.done?'سلّم':'لسه')+'</li>'}).join('')+'</ul>';
         if(d.scores&&d.scores.length)h+='<ul>'+d.scores.map(function(x){return '<li>'+esc2(x.name)+' — '+scTxt2(x,d)+'</li>'}).join('')+'</ul>';
       }else h+='<div>مفيش امتحان متجهز النهاردة لحد دلوقتي. هيتجهز لوحده في ميعاده، أو اضغط «جهّز وابعت دلوقتي».</div>';
+      if(d.exists)h+='<div class="row"><button class="btn ghost" type="button" id="adm_ddel">حذف امتحان اليوم</button></div><div class="msg" id="adm_ddelMsg"></div>';
       db.innerHTML=h;
+      var ddl=document.getElementById('adm_ddel');
+      if(ddl)ddl.onclick=async function(){
+        var m2=document.getElementById('adm_ddelMsg');m2.textContent='بجهّز الحذف…';ddl.disabled=true;
+        var ri=await sb.rpc('p_adm_dx_delinfo',{p_id:d.id}),di=(ri&&ri.data)||{};
+        if(!di.ok){m2.textContent='مش قادر أقرا الامتحان';ddl.disabled=false;return}
+        if(!confirm('هيتمسح «'+(di.title||'امتحان اليوم')+'» ومعاه درجات '+di.students+' طالب. تكمل؟')){m2.textContent='اتلغى الحذف';ddl.disabled=false;return}
+        var r4=await sb.rpc('p_adm_dx_del',{p_id:d.id});
+        if(r4&&r4.data&&r4.data.ok){m2.textContent='اتحذف ✓ والنسخة الاحتياطية محفوظة';loadDx();}
+        else{m2.textContent='مش قادر أحذف';ddl.disabled=false}
+      };
     }
     var wp=document.getElementById('adm_wstate');
     if(wp){var map={none:['wait','مفيش امتحان'],notyet:['wait','لسه مفتحش'],open:['on','مفتوح الآن'],closed:['off','مقفول']};var m=map[w.window||'none']||map.none;wp.className='pill '+m[0];wp.textContent=m[1]}
