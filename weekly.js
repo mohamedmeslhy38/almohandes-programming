@@ -55,7 +55,7 @@
     tag.className='wkt '+(open?'on':'off');
     tag.textContent=open?'مفتوح الآن':'مغلق الآن';
     var win='<div class="msg">يُفتح: <b>'+esc(when(d.opens))+'</b><br>يُغلق: <b>'+esc(when(d.closes))+'</b></div>';
-    var revBtn='<div class="wkw"><button class="btn ghost" id="wkrev">📋 راجع إجاباتك</button></div>';
+    var revBtn='<div class="wkw"><button class="btn" id="wkrev">📋 راجع إجاباتك</button></div>';
     if(d.a_done){
       var mx=(Number(d.max)||0);
       var line='<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total==null?0:d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok||0)+' من '+esc(d.mcq_n||0)+'</p></div>';
@@ -261,7 +261,8 @@
     }
     var mx=(d.qs||WK.qs||[]).reduce(function(s2,q2){return s2+(Number(q2.pts)||0)},0);
     var wrong=(d.qs||[]).filter(function(q){return q.ok===false}).length;
-    var h='<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+(wrong?(' · غلطت في '+wrong):'')+'</p></div>';
+    var inBox=!!document.getElementById('wkrevbox');
+    var h=(inBox?'':'<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok)+' من '+esc(d.mcq_n)+(wrong?(' · غلطت في '+wrong):'')+'</p></div>');
     var list=(d.qs||[]).slice().sort(function(a,b){return (a.ok===false?0:1)-(b.ok===false?0:1)});
     list.forEach(function(q,i){
       var cls=q.ok===true?'ok':(q.ok===false?'no':'');
