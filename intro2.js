@@ -17,7 +17,7 @@
     var s = document.createElement('style');
     s.id = 'intro2css';
     s.textContent = [
-      '#intro2{position:fixed;inset:0;z-index:9999;max-width:none;margin:0;display:flex;align-items:center;justify-content:center;',
+      '#intro2{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:9999;max-width:none;margin:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;',
       'pointer-events:none;overflow:hidden;background:radial-gradient(760px 480px at 50% 46%,rgba(124,107,255,.22),transparent 70%),',
       'radial-gradient(640px 420px at 52% 62%,rgba(34,211,238,.13),transparent 72%),#080a16;background-color:#080a16;',
       'transform-origin:50% 50%;will-change:transform,opacity,filter}',
@@ -28,9 +28,9 @@
       'border:2px solid rgba(139,230,247,.9);box-shadow:0 0 40px 8px rgba(124,107,255,.5),inset 0 0 30px rgba(34,211,238,.35)}',
       '#intro2 .i2tunnel{position:absolute;inset:0;perspective:720px;perspective-origin:50% 50%;overflow:hidden;transform-style:preserve-3d}',
       '#intro2 .i2tile{position:absolute;left:50%;top:50%;font:700 16px/1 monospace;color:#8be6f7;opacity:0;white-space:nowrap}',
-      '#intro2 .i2core{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 18px}',
-      '#intro2 .i2title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.2em;',
-      "font-family:'IBM Plex Sans Arabic',Cairo,Tahoma,sans-serif;font-weight:800;line-height:1.22;font-size:clamp(23px,7.4vw,40px)}",
+      '#intro2 .i2core{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 clamp(12px,4vw,30px)}',
+      '#intro2 .i2title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.18em;width:100%;',
+      "font-family:'IBM Plex Sans Arabic',Cairo,Tahoma,sans-serif;font-weight:800;line-height:1.22;font-size:clamp(20px,min(7vw,8.4vh),46px)}",
       '#intro2 .i2w{display:inline-block;background:linear-gradient(100deg,#fff 0%,#d6d0ff 42%,#8be6f7 100%);',
       '-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;opacity:0}',
       '#intro2 .i2linewrap{position:relative;height:16px;margin-top:12px}',
@@ -39,7 +39,7 @@
       '#intro2 .i2streak{position:absolute;left:0;top:5px;width:60px;height:6px;border-radius:99px;opacity:0;',
       'background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(139,230,247,0));filter:blur(1px)}',
       '#intro2 .i2name{margin-top:10px;font-family:IBM Plex Sans Arabic,Cairo,Tahoma,sans-serif;font-weight:700;',
-      'font-size:clamp(13px,3.9vw,17px);color:#8be6f7;direction:ltr;letter-spacing:.045em;opacity:0}',
+      'font-size:clamp(12px,min(3.6vw,4.4vh),19px);color:#8be6f7;direction:ltr;letter-spacing:.045em;opacity:0}',
       '#intro2 .i2cur{display:inline-block;width:2px;height:1em;background:#8be6f7;vertical-align:-2px;margin-left:2px}',
       'html.i1hide>main,html.i1hide>.nav,html.i1hide>footer,html.i1hide>#bg,html.i1hide>#tabbar{visibility:hidden!important}'
     ].join('');
@@ -179,7 +179,7 @@
       '</div><div class="i2linewrap"><div class="i2line"></div><div class="i2streak"></div></div>' +
       '<div class="i2name"></div></div>';
     box.innerHTML = html;
-    document.body.appendChild(box);
+    (document.documentElement || document.body).appendChild(box);
     try { document.documentElement.classList.add('i1hide'); } catch (e) { }
 
     var el = {
@@ -203,9 +203,15 @@
     };
 
     if (rm) {
-      R[VARIANT](VARIANT === 'f' ? 1300 : 1100, el);
-      box.style.opacity = '1';
-      setTimeout(done, 900);
+      var t0r = 0, span = 520;
+      function soft(now) {
+        if (!t0r) t0r = now;
+        var k = Math.min(1, (now - t0r) / span);
+        R[VARIANT](k * DUR * 0.92, el);
+        if (k < 1) requestAnimationFrame(soft);
+        else setTimeout(done, 260);
+      }
+      requestAnimationFrame(soft);
       return;
     }
 
@@ -223,7 +229,6 @@
 
   function maybePlay() {
     if (running) return;
-    if (!ELIGIBLE[routePath()]) return;
     if (pending && Date.now() - pendingAt > 90000) pending = false;
     if (pending) play();
   }
