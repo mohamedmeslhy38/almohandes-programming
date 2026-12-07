@@ -20,6 +20,15 @@
       if(reg)reg.style.display='none';
       if(log)log.style.display='none';
       if(!ex){
+        var box=w.parentNode?w.parentNode:w;
+        var have=box.querySelector('a[href="#/exams"]');
+        if(have){
+          have.classList.add('hero-exams');
+          have.classList.remove('ghost');
+          if(!have.classList.contains('btn'))have.classList.add('btn');
+          have.style.display='';
+          return;
+        }
         ex=document.createElement('a');
         ex.className='btn hero-exams';
         ex.setAttribute('href','#/exams');
