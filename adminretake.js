@@ -164,6 +164,22 @@ function inject(){
       b.onclick=function(){openSheet(this.getAttribute('data-uid'),this.getAttribute('data-nm'))};
       td.appendChild(b);r.appendChild(td);
     }
+    var cards=app.querySelectorAll('.slist .scard');
+    if(cards.length){
+      for(var ci=0;ci<cards.length;ci++){
+        var c=cards[ci];
+        if(c.querySelector('[data-arbtn]'))continue;
+        var sel2=c.querySelector('select[onchange^="setG("]');if(!sel2)continue;
+        var m2=/setG\('([^']+)'/.exec(sel2.getAttribute('onchange')||'');if(!m2)continue;
+        var nm2=(c.querySelector('.snm')||{textContent:''}).textContent.trim();
+        var act=c.querySelector('.sact')||c;
+        var wrap=document.createElement('span');wrap.setAttribute('data-arbtn','1');
+        var b2=document.createElement('button');b2.className='arbtn';b2.textContent='أعد الامتحان';
+        b2.setAttribute('data-uid',m2[1]);b2.setAttribute('data-nm',nm2);
+        b2.onclick=function(){openSheet(this.getAttribute('data-uid'),this.getAttribute('data-nm'))};
+        wrap.appendChild(b2);act.appendChild(wrap);
+      }
+    }
     if(!app.querySelector('[data-arcnt]')){
       var S2=SB();
       if(S2)S2.rpc('p_admin_student_counts').then(function(res){
