@@ -5,6 +5,19 @@
   var O=R['/admin'];
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function when(iso){try{return new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch(e){return String(iso||'')}}
+  async function fixCfg(){
+    try{
+      var e=document.getElementById('adm_dmcq');
+      if(!e||e.value!=='')return;
+      var r=await sb.rpc('p_adm_dx_state'),c=(r&&r.data&&r.data.cfg)||null;
+      if(!c)return;
+      [['adm_dmcq',c.dmcq],['adm_dess',c.dess],['adm_mmp',c.mmp],['adm_mep',c.mep],['adm_hour',c.hour],
+       ['adm_wmcq',c.wmcq],['adm_wess',c.wess],['adm_wmmp',c.wmmp],['adm_wmep',c.wmep]].forEach(function(p){
+        var el=document.getElementById(p[0]); if(el&&p[1]!=null&&el.value==='')el.value=p[1];
+      });
+    }catch(e){}
+  }
+
   R['/admin']=async function(p){
     var h=await O(p);
     try{
@@ -24,6 +37,7 @@
       var box='<div class="card" id="admrev"><h3>امتحانات محتاجة عينك</h3>'
         +'<p class="sub">أي إجابة مقالية مكتوب عليها «تصحيح أولي» محسوبة تلقائيًا ومحتاجة تتأكد منها قبل ما تعتمدها. العدد: '+rows.length+'</p>'
         +cards+'</div>';
+      setTimeout(fixCfg,1500);
       var i=h.indexOf('<div class="adm"');
       if(i>=0){var j=h.indexOf('>',i)+1;return h.slice(0,j)+box+h.slice(j);}
       return box+h;
