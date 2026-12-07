@@ -55,8 +55,21 @@
     tag.className='wkt '+(open?'on':'off');
     tag.textContent=open?'مفتوح الآن':'مغلق الآن';
     var win='<div class="msg">يُفتح: <b>'+esc(when(d.opens))+'</b><br>يُغلق: <b>'+esc(when(d.closes))+'</b></div>';
+    var revBtn='<div class="wkw"><button class="btn ghost" id="wkrev">📋 راجع إجاباتك</button></div>';
+    if(d.a_done){
+      var mx=(Number(d.max)||0);
+      var line='<div class="wkh" style="margin-top:6px"><h2>نتيجتك</h2><p>الدرجة: <b>'+esc(d.total==null?0:d.total)+'</b> من '+esc(mx)+' · اختيار من متعدد: '+esc(d.mcq_ok||0)+' من '+esc(d.mcq_n||0)+'</p></div>';
+      box.innerHTML=win+line+revBtn+'<div id="wkrevbox"></div>';
+      document.getElementById('wkrev').onclick=function(){ WK.a=d.a; review(); };
+      return;
+    }
+    if(d.a_locked){
+      box.innerHTML=win+'<div class="msg"><b>الامتحان اتقفل عليك.</b><br>انت خرجت من صفحة الامتحان، فإجاباتك اللي سجلتها اتسلّمت. تقدر تراجعها تحت.</div>'+revBtn;
+      document.getElementById('wkrev').onclick=function(){ WK.a=d.a; review(); };
+      return;
+    }
     if(!open){
-      box.innerHTML=win+(d.state==='ready'?'':'');
+      box.innerHTML=win;
       return;
     }
     box.innerHTML=win+'<div class="wkw"><button class="btn" id="wkgo">ابدأ الامتحان</button></div>';
@@ -73,8 +86,15 @@
     if(!d.ok){
       var why={nologin:'سجّل الدخول الأول.',notstudent:'حسابك لسه مش متأكد منه. كلّم المهندس محمد.',notyet:'الامتحان لسه مفتحش.','closed':'الامتحان مقفول دلوقتي.','done':'سلّمت الامتحان ده قبل كده.','locked':'الامتحان اتقفل عليك لأنك خرجت من صفحة الامتحان. إجاباتك اللي سجلتها اتسلّمت ومينفعش تدخل تاني.','noexam':'مفيش امتحان أسبوعي متاح.'}[d.why]||'تعذر فتح الامتحان.';
       var box=document.getElementById('wkbody');
+      if((d.why==='done'||d.why==='locked')&&d.a){
+        if(d.why==='locked'){finishLocked(d.a)}
+        WK.a=d.a;
+        if(box)box.innerHTML='<div class="msg">'+(d.why==='locked'?'الامتحان اتقفل عليك — دي إجاباتك ونتيجتك.':'سلّمت الامتحان ده — دي نتيجتك ومراجعة إجاباتك.')+'</div><div id="wkrevbox"></div>';
+        await new Promise(function(r){setTimeout(r,900)});
+        review();
+        return;
+      }
       if(box)box.innerHTML='<div class="msg">'+esc(why)+'</div>';
-      if(d.why==='locked'){finishLocked(d.a)}
       return;
     }
     WK.a=d.a;WK.ex=d;WK.qs=d.qs||[];WK.ans=d.ans||{};
@@ -229,7 +249,7 @@
   }
 
   async function review(){
-    var box=document.getElementById('wkbody');if(!box)return;
+    var box=document.getElementById('wkrevbox')||document.getElementById('wkbody');if(!box)return;
     wkCss();
     var r;
     try{r=await sb.rpc('p_web_res',{p_a:WK.a})}catch(e){}
