@@ -218,7 +218,7 @@
             +(isC?' <b style="color:#12643f">— الإجابة الصح</b>':'')+(isS?' <b style="color:#9b1c1c">— اختار ده</b>':'')+'</span></div>';
         });
         h+='<div class="a2lbl">إجابته</div><div class="a2ans'+(q.choice==null?' empty':'')+'">'+esc(q.choice==null?'ماسابش إجابة':((AR[q.choice]||'')+' '+((q.options||[])[q.choice]||'')))+'</div>';
-        if(q.expl||q.expl_map)h+='<div class="a2lbl">شرح المساعد</div><div class="a2ex">'+esc(q.expl||'')+'</div>';
+        if(q.expl||q.expl_map){var _em=q.expl_map||{},_pk=(q.choice!=null&&_em[String(q.choice)])?_em[String(q.choice)]:(q.expl||'');h+='<div class="a2lbl">شرح المساعد</div><div class="a2ex">'+esc(_pk)+'</div>';}
       }else{
         h+='<div class="a2lbl">إجابته (زي ما كتبها)</div><div class="a2ans'+(q.body_ans?'':' empty')+'">'+esc(q.body_ans||'مكتبش إجابة')+'</div>';
         if(q.ref)h+='<div class="a2lbl">الإجابة النموذجية</div><div class="a2ex">'+esc(q.ref)+'</div>';
