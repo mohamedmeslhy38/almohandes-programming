@@ -129,7 +129,7 @@
     try{await sb.rpc('p_web_wk_leave',{p_a:a,p_cause:cause})}catch(e){}
     WK.a=null;lockMsg(cause);finishLocked(a);
   }
-  /* الخروج الحقيقي بس هو اللي بيقفل: لو الصفحة اختفت ٢٢ ثانية. لمحة خروج أو كيبورد أو نت بطيء مابيتحسبوش. */
+  /* الخروج الحقيقي بس هو اللي بيقفل: لو الصفحة اختفت ٢٥ ثانية. لمحة خروج أو كيبورد أو نت بطيء مابيتحسبوش. */
   var awayT=null;
   function wkBack(){try{if(WK.live&&WK.a)sb.rpc('p_web_wk_back',{p_a:WK.a})}catch(e){}}
   function onVis(){
