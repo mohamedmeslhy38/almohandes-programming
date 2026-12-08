@@ -134,6 +134,7 @@
     tries++;
     if(tries>120){clearInterval(iv);return}
     if(typeof sb!=='undefined'&&sb&&sb.rpc)paint();
-  },700);
-  window.addEventListener('hashchange',function(){setTimeout(paint,900)});
+  },120);
+  window.addEventListener('hashchange',function(){setTimeout(paint,120)});
+  if(typeof sb!=='undefined'&&sb&&sb.rpc)setTimeout(paint,0);
 })();
