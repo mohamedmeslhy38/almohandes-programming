@@ -84,11 +84,34 @@
     }
     var h='<div class="a2"><h1>لوحة المهندس</h1><p class="lead">كل حاجة من هنا بضغطة واحدة.</p>'
       +'<a class="a2big" href="#/admin/day"><span class="ic">📝</span><span class="tx"><b>امتحان اليوم</b><span>'+esc(line)+'</span></span><span class="go">›</span></a>'
+      +(d.exists?'':'<div class="a2row" style="margin:-4px 0 10px"><button class="a2btn" type="button" id="a2dq">📤 جهّز وابعت امتحان النهاردة</button></div>')
       +'<a class="a2big" href="#/admin/students"><span class="ic">👥</span><span class="tx"><b>الطلاب</b><span>'+num(c.students)+' طالب · اضغط على أي طالب تشوف إجاباته</span></span><span class="go">›</span></a>'
       +'<a class="a2big" href="#/admin/results"><span class="ic">📊</span><span class="tx"><b>النتائج</b><span>كل المحاولات بدرجاتها'+(num(c.need)?(' · <b>'+num(c.need)+'</b> محتاج عينك'):'')+'</span></span><span class="go">›</span></a>'
       +'<a class="a2big" href="#/admin/cheat"><span class="ic">🛡️</span><span class="tx"><b>الغش</b><span>'+(num(c.locked_today)?('<b>'+num(c.locked_today)+'</b> خروج النهاردة'):'مفيش خروج النهاردة')+' · الإجمالي '+num(c.locked_all)+'</span></span><span class="go">›</span></a>'
       +'<div class="a2nums">النهاردة: الطلاب <b>'+num(c.students)+'</b> · دخلوا <b>'+num(c.entered)+'</b> · سلّموا <b>'+num(c.submitted)+'</b></div>'
       +'<a class="a2more" href="#/admin/more">المزيد ›</a></div>';
+    setTimeout(function(){
+      var b=document.getElementById('a2dq'); if(!b)return;
+      b.onclick=async function(){
+        var cfg={};try{var x=await sb.rpc('p_web_cfg');cfg=(x&&x.data)||{}}catch(e){}
+        var mcq=(cfg.dmcq==null?10:cfg.dmcq), ess=(cfg.dess==null?5:cfg.dess);
+        var box=document.createElement('div');
+        box.style.cssText='position:fixed;inset:0;background:rgba(10,10,25,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:18px';
+        box.innerHTML='<div style="background:#fff;border-radius:18px;padding:18px;max-width:420px;width:100%;text-align:right;box-shadow:0 18px 50px rgba(0,0,0,.3)">'
+          +'<h3 style="margin:0 0 8px;font-size:18px">امتحان النهاردة</h3>'
+          +'<p style="margin:6px 0;color:#4b5068;line-height:1.95">'+num(mcq)+' سؤال اختيار + '+num(ess)+' سؤال مقالي.<br>هيتبعت دلوقتي لكل طلاب الصف، ويقفل بعد ٣ ساعات من فتحه.</p>'
+          +'<div style="display:flex;gap:10px;margin-top:14px"><button class="a2btn" id="a2dqGo" type="button">ابعت</button><button class="a2btn ghost" id="a2dqNo" type="button">إلغاء</button></div>'
+          +'<div class="a2msg" id="a2dqMsg" style="margin-top:8px"></div></div>';
+        document.body.appendChild(box);
+        document.getElementById('a2dqNo').onclick=function(){box.remove()};
+        document.getElementById('a2dqGo').onclick=async function(){
+          var g=document.getElementById('a2dqGo');g.disabled=true;g.textContent='ببعت…';
+          var m=document.getElementById('a2dqMsg');m.textContent='بجهّز الامتحان وبيتبعت…';
+          try{var y=await sb.rpc('p_adm_dx_now',{p_kind:'daily'});var dd=(y&&y.data)||{};m.textContent=(dd.ok===false)?('مش قادر: '+(dd.why||'')):'اتبعت ✓';}catch(e){m.textContent='تعذر الإرسال، جرّب تاني.'}
+          setTimeout(function(){box.remove();location.hash='#/admin/day'},1600);
+        };
+      };
+    },40);
     return h;
   }
 
