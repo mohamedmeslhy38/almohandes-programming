@@ -99,7 +99,7 @@
         box.style.cssText='position:fixed;inset:0;background:rgba(10,10,25,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:18px';
         box.innerHTML='<div style="background:#fff;border-radius:18px;padding:18px;max-width:420px;width:100%;text-align:right;box-shadow:0 18px 50px rgba(0,0,0,.3)">'
           +'<h3 style="margin:0 0 8px;font-size:18px">امتحان النهاردة</h3>'
-          +'<p style="margin:6px 0;color:#4b5068;line-height:1.95">'+num(mcq)+' سؤال اختيار + '+num(ess)+' سؤال مقالي.<br>هيتبعت دلوقتي لكل طلاب الصف، ويقفل بعد ٣ ساعات من فتحه.</p>'
+          +'<p style="margin:6px 0;color:#4b5068;line-height:1.95">'+num(mcq)+' سؤال اختيار + '+num(ess)+' سؤال مقالي.<br>هيتبعت دلوقتي لطلاب الصف، ويقفل على ميعاد القفل اللي في إعداداتك.</p>'
           +'<div style="display:flex;gap:10px;margin-top:14px"><button class="a2btn" id="a2dqGo" type="button">ابعت</button><button class="a2btn ghost" id="a2dqNo" type="button">إلغاء</button></div>'
           +'<div class="a2msg" id="a2dqMsg" style="margin-top:8px"></div></div>';
         document.body.appendChild(box);
