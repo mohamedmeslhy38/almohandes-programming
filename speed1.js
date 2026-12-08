@@ -11,10 +11,16 @@
     function fetchText(url,opt){return fetch(url,opt||{headers:H}).then(function(r){if(!r.ok)throw new Error('h'+r.status);return r.text()})}
     function pre(url,p){cache[url]=p;p.catch(function(){try{delete cache[url]}catch(e){}})}
     // 1) بدء قراءة البروفايل والحالة قبل ما app.js يطلبهم
-    if(uid){var pu=SB+'/rest/v1/p_profiles?select=*&id=eq.'+uid;pre(pu,fetchText(pu))}
+    var PKEY='sp_prof_v1',pc=null;
+    try{pc=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){}
+    if(uid){var pu=SB+'/rest/v1/p_profiles?select=*&id=eq.'+uid;
+      if(pc&&pc.uid===uid&&pc.body){cache[pu]=Promise.resolve(pc.body)}
+      fetchText(pu).then(function(t){try{if(!pc||pc.body!==t){localStorage.setItem(PKEY,JSON.stringify({uid:uid,body:t,t:Date.now()}));if(pc&&pc.body&&!sessionStorage.sp_pr){sessionStorage.sp_pr='1';location.reload()}}}catch(e){}return t}).catch(function(){});
+      if(!(pc&&pc.uid===uid&&pc.body))pre(pu,fetchText(pu));
+    }
     var su=SB+'/rest/v1/rpc/p_status';pre(su,fetchText(su,{method:'POST',headers:H,body:'{}'}));
     // 2) إعدادات الموقع من الكاش فورًا، وتحديث في الخلفية
-    var gu=SB+'/rest/v1/p_site?select=k,v', old=null;
+    var gu=SB+'/rest/v1/p_site?select=k%2Cv', old=null;
     try{old=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
     if(old&&old.body)cache[gu]=Promise.resolve(old.body);
     fetchText(gu).then(function(t){
