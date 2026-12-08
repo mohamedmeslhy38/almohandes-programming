@@ -75,7 +75,7 @@
       +'<div class="bd">'+esc(r.body)+'</div>';
     if(r.kind==='mcq'&&r.options&&r.options.length){
       h+='<ol>'+r.options.map(function(o,i){
-        return '<li'+(n(r.correct)===i+1?' class="ok"':'')+'>'+esc(o)+(n(r.correct)===i+1?' ✓':'')+'</li>';
+        return '<li'+(n(r.correct)===i?' class="ok"':'')+'>'+esc(o)+(n(r.correct)===i?' ✓':'')+'</li>';
       }).join('')+'</ol>';
     }
     if(r.expl)h+='<div class="note"><b>الشرح:</b> '+esc(r.expl)+'</div>';
