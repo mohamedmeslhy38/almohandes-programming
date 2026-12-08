@@ -106,6 +106,10 @@
     busy=true;
     var r; try{r=await sb.rpc('p_my_results')}catch(e){busy=false;return}
     var rows=(r&&r.data)||[];
+    try{
+      [].slice.call(app.querySelectorAll('a,button')).forEach(function(b){if(/العودة لاختباراتي/.test(b.textContent||'')){var box=b.closest('.card')||b.parentElement;if(box&&!box.querySelector('[data-myres]'))box.style.display='none'}});
+      [].slice.call(app.querySelectorAll('h2,h3')).forEach(function(h){if((h.textContent||'').trim()==='نتائجي'){var box=h.closest('.card');if(box&&!box.querySelector('[data-myres]'))box.style.display='none'}});
+    }catch(e){}
     var card=document.createElement('div'); card.className='card sitex'; card.setAttribute('data-myres','1');
     card.setAttribute('style','margin-top:16px');
     var body='';

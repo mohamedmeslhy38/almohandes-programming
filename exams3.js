@@ -70,7 +70,7 @@
     var all = wkCard + cards;
     return '<div class="exhead"><div><h2 class="sec" style="margin:0">اختبارات ' + (GR[me0.grade] || '') + '</h2>'
       + '<p class="sub" style="margin:4px 0 0">كل اختبارات صفك ظاهرة هنا. اللي لسه مفتحش أو وقته خلص مكتوب عليه كده ومينفعش تدخله.</p></div>'
-      + '<a class="btn ghost sm" href="#/files">ملفات الصف</a></div>'
+      + '<a class="btn ghost sm" href="#/files" title="ملفات وملازم صفك للتحميل">📁 ملفات صفك</a></div>'
       + '<div class="grid excards">' + (all || '<div class="card"><p class="mut">لا توجد اختبارات لصفك الآن.</p></div>') + '</div>';
   };
 })();
