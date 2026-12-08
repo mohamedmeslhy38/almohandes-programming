@@ -21,7 +21,19 @@
     if(uid){
       var pu=SB+'/rest/v1/p_profiles?select=*&id=eq.'+uid;
       if(pc&&pc.uid===uid&&pc.body)C['PROF:'+uid]=Promise.resolve(pc.body);
-      ft(pu).then(function(t){try{if(!pc||pc.body!==t){localStorage.setItem(PK,JSON.stringify({uid:uid,body:t}));if(pc&&pc.body&&!sessionStorage.sp_pr){sessionStorage.sp_pr='1';location.reload()}}}catch(e){}return t}).catch(function(){});
+      ft(pu).then(function(t){try{
+        if(!pc||pc.body!==t){
+          var rev=false;
+          try{
+            var o=pc&&pc.body?JSON.parse(pc.body):null,nn=JSON.parse(t);
+            var oo=Array.isArray(o)?o[0]:o,n2=Array.isArray(nn)?nn[0]:nn;
+            if(oo&&n2&&oo.approved===true&&n2.approved===false&&n2.role!=='admin')rev=true;
+          }catch(e){}
+          localStorage.setItem(PK,JSON.stringify({uid:uid,body:t}));
+          if(rev){location.reload();return t}
+          if(pc&&pc.body&&!sessionStorage.sp_pr){sessionStorage.sp_pr='1';location.reload()}
+        }
+      }catch(e){}return t}).catch(function(){});
       if(!(pc&&pc.uid===uid&&pc.body))set('PROF:'+uid,ft(pu));
     }
     var su=SB+'/rest/v1/rpc/p_status';set('STATUS',ft(su,{method:'POST',headers:H,body:'{}'}));
