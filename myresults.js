@@ -96,12 +96,15 @@
       };
     });
   }
+  var busy=false;
   async function paint(){
+    if(busy)return;
     if(!/^#\/me\b/.test(location.hash))return;
     var app=document.getElementById('app'); if(!app)return;
     if(app.querySelector('[data-myres]'))return;
     css();
-    var r; try{r=await sb.rpc('p_my_results')}catch(e){return}
+    busy=true;
+    var r; try{r=await sb.rpc('p_my_results')}catch(e){busy=false;return}
     var rows=(r&&r.data)||[];
     var card=document.createElement('div'); card.className='card sitex'; card.setAttribute('data-myres','1');
     card.setAttribute('style','margin-top:16px');
@@ -117,6 +120,7 @@
     });
     card.innerHTML='<h3>نتائجي</h3><p style="color:#5b6178;margin:4px 0 8px">كل امتحان سلّمته، بدرجته ومراجعة إجاباته.</p>'+body;
     app.appendChild(card);
+    busy=false;
     card.querySelectorAll('[data-rv]').forEach(function(b){
       b.onclick=async function(){
         var a=b.getAttribute('data-rv'), box=document.getElementById('mrv_'+a);
