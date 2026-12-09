@@ -569,3 +569,25 @@ input.search{border-radius:999px;padding:12px 16px;font-size:.9rem}
   padding:10px 13px;font-size:.9rem;line-height:1.8;max-width:88%;align-self:flex-start}
 #aichat .aibub.me{background:rgba(242,177,60,.15);border-color:var(--line2);border-radius:16px 16px 5px 16px;align-self:flex-end}
 #aiq{border-radius:999px;padding:13px 16px;font-size:.9rem}
+
+/* ===== v15: تثبيت هوية الرياضة على شاشات الطالب (منع السكن الفاتح القديم) ===== */
+html.mh-hasdash .hero{display:none!important}
+/* الاختبارات: كارت الامتحان في الوضع الغامق */
+#app .grid a.card.ex{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid var(--line)!important;color:var(--txt)!important}
+#app .grid a.card.ex h3{color:var(--txt)!important}
+#app .grid a.card.ex p{color:var(--mut)!important}
+#app .grid a.card.ex .tag{background:rgba(255,255,255,.06)!important;border:1px solid var(--line)!important;color:var(--mut)!important}
+#app .grid a.card.ex .tag.good{background:rgba(95,214,143,.14)!important;color:var(--ok)!important;border-color:rgba(95,214,143,.3)!important}
+#app .grid a.card.ex .tag.bad{background:rgba(255,157,128,.14)!important;color:#ff9d80!important}
+/* رؤوس الصفحات الداخلية */
+#app .phead h2.sec{color:var(--txt)!important}
+#app .phead .tag{background:rgba(255,255,255,.06)!important;border:1px solid var(--line)!important;color:var(--mut)!important}
+#app p.sub{color:var(--mut)!important}
+/* مقدمة الامتحان وبطاقاتها */
+#app .xcard,#app .excard,#app .box.card,#app .card.lightpage{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;
+  border:1px solid var(--line)!important;color:var(--txt)!important;border-radius:22px!important;box-shadow:none!important}
+#app .xcard b,#app .xcard h3,#app .xcard strong,#app .box.card h2,#app .box.card b{color:var(--txt)!important}
+#app .xcard p,#app .xcard small,#app .xcard .exmeta,#app .box.card p{color:var(--mut)!important}
+#app .exmeta{border-color:var(--line)!important}
+#app .q b,#app .card.lightpage .q b{color:var(--txt)!important}
+#app .card.lightpage .q a{color:var(--gold)!important}
