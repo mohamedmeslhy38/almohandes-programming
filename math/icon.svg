@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 94">
+<defs><linearGradient id="markGrad" gradientUnits="userSpaceOnUse" x1="0.5" y1="0.5" x2="99.5" y2="93.5"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
+<circle cx="13.5" cy="47.0" r="13.25" fill="url(#markGrad)"/>
+<path d="M42.5 9.5 L90.5 47 L42.5 84.5" fill="none" stroke="url(#markGrad)" stroke-width="18.0" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

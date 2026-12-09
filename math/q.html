@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سؤال برسمة · المهندس في الرياضة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0e1f;--card:#141a30;--ink:#e8ecff;--mut:#9aa6c8;--acc:#22D3EE;--acc2:#8B5CF6}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b2350 0%,var(--bg) 55%);color:var(--ink);font-family:Cairo,system-ui,sans-serif;min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #23305a;position:sticky;top:0;background:rgba(10,14,31,.92);backdrop-filter:blur(8px);z-index:5}
+  .brand{font-weight:800;font-size:16px}
+  .brand small{display:block;font-weight:600;font-size:11px;color:var(--mut)}
+  .ph{font-size:12px;color:var(--mut);direction:ltr}
+  main{max-width:520px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid #23305a;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:#0a0e1f;background:linear-gradient(90deg,var(--acc2),var(--acc));padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  .qtext{font-size:17px;line-height:2;font-weight:600}
+  .mn{unicode-bidi:isolate;direction:ltr;display:inline-block;font-family:ui-monospace,monospace;font-size:.95em}
+  .figwrap{margin:14px 0 6px;background:#0e1428;border:1px dashed #2b3a6b;border-radius:14px;padding:10px;display:flex;justify-content:center;cursor:zoom-in}
+  .figwrap svg{width:100%;height:auto;max-width:320px}
+  .hint{text-align:center;font-size:11px;color:var(--mut);margin:2px 0 0}
+  .opts{display:grid;gap:10px;margin-top:16px}
+  .opt{display:flex;align-items:center;gap:10px;background:#101731;border:1px solid #23305a;border-radius:14px;padding:13px 14px;font-size:16px;font-weight:600}
+  .opt b{width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:#1b2550;color:var(--acc);font-size:13px;flex:none}
+  #big{position:fixed;inset:0;background:#05070f;display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+  #big.on{display:flex}
+  #big svg{width:100%;height:auto;max-height:80vh}
+  #big .x{position:absolute;top:14px;left:14px;background:#1b2550;color:#fff;border:0;border-radius:12px;padding:8px 14px;font-family:Cairo;font-weight:700}
+  .src{margin-top:14px;font-size:11px;color:var(--mut);text-align:center}
+  .err{color:#fca5a5;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">المهندس في الرياضة<small>Eng.Mohamed Meselhy</small></div>
+  <div class="ph">01068664775</div>
+</header>
+<main>
+  <div class="card" id="card">
+    <span class="tag" id="tag">جاري التحميل…</span>
+    <div class="qtext" id="q">…</div>
+    <div id="figs"></div>
+    <div class="opts" id="opts"></div>
+    <div class="src" id="src"></div>
+  </div>
+</main>
+<div id="big"><button class="x" onclick="document.getElementById('big').classList.remove('on')">إغلاق</button><div id="bigfig"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="fig.js?v=1"></script>
+<script>
+const SB_URL='https://hjsybjhuybtdrvidxmqg.supabase.co',SB_KEY='sb_publishable_nS6iY1YmZoA69L6nUI4Mrw_jOHPPpAU';
+const id=+(new URLSearchParams(location.search).get('id')||1);
+function mn(t){return String(t||'').replace(/([A-Za-z0-9+\-=<>%°∠∆√^_\/\\.,:;()\[\]{}]+)/g,'<span class="mn">$1</span>')}
+(async()=>{
+  try{
+    const sb=supabase.createClient(SB_URL,SB_KEY);
+    const r=await sb.rpc('p_q_public',{p_id:id});
+    if(r.error)throw r.error;
+    if(!r.data)throw new Error('مفيش سؤال بالرقم ده');
+    const q=typeof r.data==='string'?JSON.parse(r.data):r.data;
+    document.getElementById('tag').textContent=q.exam||'سؤال';
+    document.getElementById('q').innerHTML=mn(q.body);
+    let figs='';
+    if(q.fig){figs+='<div class="figwrap" data-fig="'+encodeURIComponent(JSON.stringify(q.fig))+'">'+MathFig.render(q.fig,{cls:'qf'})+'</div><p class="hint">اضغط على الرسمة تكبرها</p>'}
+    document.getElementById('figs').innerHTML=figs;
+    const L=['أ','ب','ج','د'];
+    document.getElementById('opts').innerHTML=(q.options||[]).map((o,i)=>{
+      let f='';
+      if(o&&typeof o==='object'&&o.fig){f='<div style="margin-top:8px">'+MathFig.render(o.fig,{})+'</div>'}
+      const txt=(o&&typeof o==='object')?(o.text||''):o;
+      return '<div class="opt"><b>'+L[i]+'</b><span>'+mn(txt)+f+'</span></div>'}).join('');
+    document.getElementById('src').textContent='من بنك أسئلة الرياضة · رقم السؤال '+id;
+    document.querySelectorAll('.figwrap').forEach(w=>{
+      w.addEventListener('click',()=>{
+        const spec=JSON.parse(decodeURIComponent(w.getAttribute('data-fig')));
+        document.getElementById('bigfig').innerHTML=MathFig.render(spec,{});
+        document.getElementById('big').classList.add('on');
+      });
+    });
+  }catch(e){
+    document.getElementById('tag').textContent='خطأ';
+    document.getElementById('q').innerHTML='<span class="err">'+(e&&e.message?e.message:String(e))+'</span>';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+/* admin tab bar on narrow screens: full Arabic labels, wraps instead of clipping. */
+@media (max-width:640px){
+  .adm .admnav{
+    display:flex !important;
+    flex-wrap:wrap !important;
+    overflow:visible !important;
+    gap:8px !important;
+    padding:10px 2px 12px !important;
+    position:static !important;
+  }
+  .adm .admnav a{
+    flex:0 0 auto !important;
+    width:auto !important;
+    max-width:none !important;
+    white-space:nowrap !important;
+    overflow:visible !important;
+    text-overflow:clip !important;
+    font-size:.95rem !important;
+    line-height:1.6 !important;
+    padding:9px 15px !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    gap:6px !important;
+    min-width:0 !important;
+    text-indent:0 !important;
+    letter-spacing:0 !important;
+  }
+  .adm .admnav a .lb,.adm .admnav a span{display:inline !important;font-size:.95rem !important;opacity:1 !important}
+}
