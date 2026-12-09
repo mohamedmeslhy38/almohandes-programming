@@ -690,3 +690,20 @@ body.onlight .a2more{background:rgba(255,255,255,.06)!important;border:1px solid
 :is(body.xpinned,body:has(#xq)) .xnav a.on,:is(body.xpinned,body:has(#xq)) .xnav button.on{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important}
 :is(body.xpinned,body:has(#xq)) .xfoot{background:rgba(7,19,15,.97)!important;border-top:1px solid rgba(255,255,255,.08)!important}
 :is(body.xpinned,body:has(#xq)) .xfoot *{color:#eaf3ec!important}
+
+/* ===== v25: صفحة المراجعة + شريط المؤقت + عنوان الترحيب ===== */
+body.auth #app > h2.sec:first-child{margin-top:92px!important}
+:is(body.xpinned,body:has(#xq)) .xtm{background:rgba(255,255,255,.10)!important;color:#f5c542!important;border-radius:10px!important;padding:4px 10px!important}
+:is(body.xpinned,body:has(#xq)) .xfoot span,:is(body.xpinned,body:has(#xq)) .xfoot .mut,:is(body.xpinned,body:has(#xq)) .xfoot div:not(.xgo){background-color:transparent!important;color:#a9bfb2!important}
+.card.rv{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important}
+.card.rv h2,.card.rv h3,.card.rv b,.card.rv .rvb{color:#eaf3ec!important}
+.card.rv .rvm{color:#a9bfb2!important}
+.card.rv .rvsum span{background:rgba(255,255,255,.10)!important;color:#eaf3ec!important;border:0!important}
+.rvq{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;color:#eaf3ec!important}
+.rvq *{color:#eaf3ec!important}
+.rvq.ok{background:rgba(52,211,153,.10)!important;border-color:rgba(52,211,153,.40)!important}
+.rvq.no{background:rgba(239,68,68,.10)!important;border-color:rgba(239,68,68,.40)!important}
+.rvq .rvn{background:rgba(255,255,255,.12)!important;color:#f5c542!important}
+.rvq .val,.rvq .box,.rvq .ans,.rvq input,.rvq textarea{background:rgba(255,255,255,.07)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.14)!important}
+.rvq .ok,.rvq .good{color:#7ee2b8!important}
+.rvq .bad,.rvq .no{color:#ff9b9b!important}
