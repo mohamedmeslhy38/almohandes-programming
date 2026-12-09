@@ -45,22 +45,31 @@
   }
 
   function dash(app) {
-    var me = window.me;
-    var hero = app.querySelector('.hero');
-    if (!me || !hero || app.querySelector('.mh-dash')) return;
-    hero.style.display = 'none';
-    var g = (window.GR && me.grade) ? (window.GR[me.grade] || '') : '';
-    var d = document.createElement('div');
-    d.className = 'mh-dash';
-    d.innerHTML = '<div class="hi">أهلاً ' + (me.name || '') + ' 👋</div>' +
-      (g ? '<div class="gr">صفّك: ' + g + '</div>' : '') +
-      '<div class="acts">' +
-      '<a href="#/exams"><span class="ic">📝</span> اختباراتي</a>' +
-      '<a href="#/files"><span class="ic">📁</span> ملفاتي</a>' +
-      '<a href="#/me"><span class="ic">📊</span> نتائجي</a>' +
-      '<a href="#/ai"><span class="ic">🤖</span> المساعد</a>' +
-      '</div>';
-    app.insertBefore(d, app.firstChild);
+    if (app.querySelector('.mh-dash')) return;
+    if (typeof sb === 'undefined' || !sb.auth) return;
+    sb.auth.getSession().then(function (res) {
+      var s = res && res.data && res.data.session;
+      if (!s) return;
+      sb.from('p_profiles').select('full_name,username,grade,role').eq('id', s.user.id).maybeSingle().then(function (pr) {
+        var me = pr && pr.data;
+        if (!me || app.querySelector('.mh-dash')) return;
+        var hero = app.querySelector('.hero');
+        if (!hero) return;
+        hero.style.display = 'none';
+        var g = (window.GR && me.grade) ? (window.GR[me.grade] || '') : '';
+        var d = document.createElement('div');
+        d.className = 'mh-dash';
+        d.innerHTML = '<div class="hi">أهلاً ' + (me.full_name || me.username || '') + ' 👋</div>' +
+          (g ? '<div class="gr">صفّك: ' + g + '</div>' : '') +
+          '<div class="acts">' +
+          '<a href="#/exams"><span class="ic">📝</span> اختباراتي</a>' +
+          '<a href="#/files"><span class="ic">📁</span> ملفاتي</a>' +
+          '<a href="#/me"><span class="ic">📊</span> نتائجي</a>' +
+          '<a href="#/ai"><span class="ic">🤖</span> المساعد</a>' +
+          '</div>';
+        app.insertBefore(d, app.firstChild);
+      });
+    }).catch(function () {});
   }
 
   function enh() {
