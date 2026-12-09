@@ -17,7 +17,7 @@
     var brand = document.createElement('aside');
     brand.className = 'authx-brand';
     brand.innerHTML =
-      '<div class="authx-logo"><span class="authx-mark">∑</span>' +
+      '<div class="authx-logo"><img class="authx-mark" src="logo-m1.svg" alt="" width="46" height="46">' +
       '<span class="authx-name"><b>المهندس في الرياضة</b><small>منصة الرياضيات</small></span></div>' +
       '<h2 class="authx-h">' + (isReg ? 'ابدأ من صفك' : 'أهلاً بيك تاني') + '</h2>' +
       '<p class="authx-p">' + (isReg
