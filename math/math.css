@@ -672,3 +672,19 @@ body.onlight .a2big .go{color:#f0b429!important}
 body.onlight .a2nums{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.10)!important;color:#a9bfb2!important}
 body.onlight .a2nums b{color:#f0b429!important}
 body.onlight .a2more{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.10)!important;color:#f0b429!important}
+
+/* ===== v23: شاشة أداء الامتحان (xpinned/#xq) بهوية الرياضة ===== */
+body.xpinned,body:has(#xq){background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.45),transparent 60%),linear-gradient(180deg,#07130f,#0b1d16 55%,#07130f)!important;color:#eaf3ec!important}
+body.xpinned .xbar{background:rgba(7,19,15,.97)!important;border-bottom:1px solid rgba(255,255,255,.08)!important;color:#eaf3ec!important}
+body.xpinned .xbar *,body.xpinned .xbar b,body.xpinned .xbar span{color:#eaf3ec!important}
+body.xpinned #xq{background:transparent!important}
+body.xpinned .xq{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important;box-shadow:none!important}
+body.xpinned .xq b,body.xpinned .xq strong{color:#eaf3ec!important}
+body.xpinned .xq .mut,body.xpinned .xq small{color:#a9bfb2!important}
+body.xpinned .xq .qn{background:rgba(240,180,41,.16)!important;color:#f0b429!important;border:0!important}
+body.xpinned .xq input,body.xpinned .xq textarea,body.xpinned .xq select{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.12)!important}
+body.xpinned .xq input::placeholder,body.xpinned .xq textarea::placeholder{color:#7f9788!important}
+body.xpinned .xnav a,body.xpinned .xnav button{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.10)!important}
+body.xpinned .xnav a.on,body.xpinned .xnav button.on{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important}
+body.xpinned .xfoot{background:rgba(7,19,15,.97)!important;border-top:1px solid rgba(255,255,255,.08)!important}
+body.xpinned .xfoot *{color:#eaf3ec!important}
