@@ -361,3 +361,7 @@ body:has(.lightpage) .btn.ghost{background:#fffdf7!important;color:#12332b!impor
 }
 .tgh b,.tgp h2{color:#fff!important}
 .tgh span,.tgp .tgm{color:#d6efe1!important}
+
+/* شعار المنصة */
+.brand-mark{border-radius:9px;display:block}
+img.authx-mark{width:46px;height:46px;padding:0;background:none;box-shadow:none;object-fit:contain}
