@@ -673,18 +673,20 @@ body.onlight .a2nums{background:rgba(255,255,255,.05)!important;border:1px solid
 body.onlight .a2nums b{color:#f0b429!important}
 body.onlight .a2more{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.10)!important;color:#f0b429!important}
 
-/* ===== v23: شاشة أداء الامتحان (xpinned/#xq) بهوية الرياضة ===== */
-body.xpinned,body:has(#xq){background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.45),transparent 60%),linear-gradient(180deg,#07130f,#0b1d16 55%,#07130f)!important;color:#eaf3ec!important}
-body.xpinned .xbar{background:rgba(7,19,15,.97)!important;border-bottom:1px solid rgba(255,255,255,.08)!important;color:#eaf3ec!important}
-body.xpinned .xbar *,body.xpinned .xbar b,body.xpinned .xbar span{color:#eaf3ec!important}
-body.xpinned #xq{background:transparent!important}
-body.xpinned .xq{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important;box-shadow:none!important}
-body.xpinned .xq b,body.xpinned .xq strong{color:#eaf3ec!important}
-body.xpinned .xq .mut,body.xpinned .xq small{color:#a9bfb2!important}
-body.xpinned .xq .qn{background:rgba(240,180,41,.16)!important;color:#f0b429!important;border:0!important}
-body.xpinned .xq input,body.xpinned .xq textarea,body.xpinned .xq select{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.12)!important}
-body.xpinned .xq input::placeholder,body.xpinned .xq textarea::placeholder{color:#7f9788!important}
-body.xpinned .xnav a,body.xpinned .xnav button{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.10)!important}
-body.xpinned .xnav a.on,body.xpinned .xnav button.on{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important}
-body.xpinned .xfoot{background:rgba(7,19,15,.97)!important;border-top:1px solid rgba(255,255,255,.08)!important}
-body.xpinned .xfoot *{color:#eaf3ec!important}
+/* ===== v24: شاشة أداء الامتحان (xpinned/#xq) بهوية الرياضة ===== */
+:is(body.xpinned,body:has(#xq)){background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.45),transparent 60%),linear-gradient(180deg,#07130f,#0b1d16 55%,#07130f)!important;color:#eaf3ec!important}
+:is(body.xpinned,body:has(#xq)) #xq{background:transparent!important}
+:is(body.xpinned,body:has(#xq)) .xbar{background:rgba(7,19,15,.97)!important;border-bottom:1px solid rgba(255,255,255,.08)!important;color:#eaf3ec!important}
+:is(body.xpinned,body:has(#xq)) .xbar *{color:#eaf3ec!important;background-color:transparent!important}
+:is(body.xpinned,body:has(#xq)) .xbar .tm,:is(body.xpinned,body:has(#xq)) .xbar #xtime{background:rgba(255,255,255,.08)!important;color:#f5c542!important;border-radius:10px!important}
+:is(body.xpinned,body:has(#xq)) .xq{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important;box-shadow:none!important}
+:is(body.xpinned,body:has(#xq)) .xq *{color:#eaf3ec!important}
+:is(body.xpinned,body:has(#xq)) .xq .mut,:is(body.xpinned,body:has(#xq)) .xq small{color:#a9bfb2!important}
+:is(body.xpinned,body:has(#xq)) .xq .qn{background:rgba(240,180,41,.18)!important;color:#f0b429!important;border:0!important}
+:is(body.xpinned,body:has(#xq)) .xq input,:is(body.xpinned,body:has(#xq)) .xq textarea,:is(body.xpinned,body:has(#xq)) .xq select{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.14)!important}
+:is(body.xpinned,body:has(#xq)) .xq input::placeholder,:is(body.xpinned,body:has(#xq)) .xq textarea::placeholder{color:#7f9788!important}
+:is(body.xpinned,body:has(#xq)) .xq label,:is(body.xpinned,body:has(#xq)) .xq .opt{color:#eaf3ec!important}
+:is(body.xpinned,body:has(#xq)) .xnav a,:is(body.xpinned,body:has(#xq)) .xnav button{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.10)!important}
+:is(body.xpinned,body:has(#xq)) .xnav a.on,:is(body.xpinned,body:has(#xq)) .xnav button.on{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important}
+:is(body.xpinned,body:has(#xq)) .xfoot{background:rgba(7,19,15,.97)!important;border-top:1px solid rgba(255,255,255,.08)!important}
+:is(body.xpinned,body:has(#xq)) .xfoot *{color:#eaf3ec!important}
