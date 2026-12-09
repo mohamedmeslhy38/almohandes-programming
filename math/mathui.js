@@ -1,5 +1,6 @@
 /* mathui.js — طبقة تركيب الواجهة لمنصة الرياضة (بدون لمس app.js)
-   تضيف: بلوك الهوية في الهيرو، وتعليم شبكة الصفوف وعناوين الأقسام. */
+   الرئيسية: بلوك هوية + لوحة الطالب بعد الدخول.
+   بقية الشاشات: علامات رياضية على كروت الاختبارات + تجهيز رؤوس الصفحات. */
 (function () {
   if (window.__mh) return; window.__mh = 1;
 
@@ -8,40 +9,75 @@
     return h === '' || h === '#' || h === '#/' || h === '#/home';
   }
 
+  function home(app) {
+    var hero = app.querySelector('.hero');
+    if (!hero) return;
+    var first = hero.firstElementChild;
+    if (first && !hero.querySelector('.mh-brand')) {
+      var b = document.createElement('div');
+      b.className = 'mh-brand';
+      b.innerHTML = '<img src="logo-m1.svg" alt="" width="42" height="42">' +
+        '<span class="t"><b>المهندس في الرياضة</b><small>ENG. MOHAMED MESELHY</small></span>';
+      first.insertBefore(b, first.firstChild);
+    }
+    var secs = app.querySelectorAll('h2.sec');
+    for (var i = 0; i < secs.length; i++) secs[i].classList.add('mh-sec');
+    var grids = app.querySelectorAll('.grid');
+    for (var j = 0; j < grids.length; j++) {
+      if (grids[j].querySelector('a.gcard, button.gcard')) grids[j].classList.add('mh-grades');
+    }
+  }
+
+  var GLYPH = ['∑', '∫', 'π', '√', '≠', '∞'];
+
+  function decorate() {
+    var app = document.querySelector('#app') || document.querySelector('main');
+    if (!app) return;
+    var covs = app.querySelectorAll('a.ex .cover');
+    for (var i = 0; i < covs.length; i++) {
+      if (covs[i].getAttribute('data-mh')) continue;
+      covs[i].setAttribute('data-mh', '1');
+      covs[i].textContent = GLYPH[i % GLYPH.length];
+    }
+    var heads = app.querySelectorAll('.phead');
+    for (var j = 0; j < heads.length; j++) heads[j].classList.add('mh-phead');
+    dash(app);
+  }
+
+  function dash(app) {
+    var me = window.me;
+    var hero = app.querySelector('.hero');
+    if (!me || !hero || app.querySelector('.mh-dash')) return;
+    hero.style.display = 'none';
+    var g = (window.GR && me.grade) ? (window.GR[me.grade] || '') : '';
+    var d = document.createElement('div');
+    d.className = 'mh-dash';
+    d.innerHTML = '<div class="hi">أهلاً ' + (me.name || '') + ' 👋</div>' +
+      (g ? '<div class="gr">صفّك: ' + g + '</div>' : '') +
+      '<div class="acts">' +
+      '<a href="#/exams"><span class="ic">📝</span> اختباراتي</a>' +
+      '<a href="#/files"><span class="ic">📁</span> ملفاتي</a>' +
+      '<a href="#/me"><span class="ic">📊</span> نتائجي</a>' +
+      '<a href="#/ai"><span class="ic">🤖</span> المساعد</a>' +
+      '</div>';
+    app.insertBefore(d, app.firstChild);
+  }
+
   function enh() {
-    try {
-      var app = document.querySelector('#app') || document.querySelector('main');
-      if (!app || !homeKey()) return;
-      var hero = app.querySelector('.hero');
-      if (!hero) return;
-
-      var first = hero.firstElementChild;
-      if (first && !hero.querySelector('.mh-brand')) {
-        var b = document.createElement('div');
-        b.className = 'mh-brand';
-        b.innerHTML = '<img src="logo-m1.svg" alt="" width="42" height="42">' +
-          '<span class="t"><b>المهندس في الرياضة</b><small>ENG. MOHAMED MESELHY</small></span>';
-        first.insertBefore(b, first.firstChild);
-      }
-
-      var secs = app.querySelectorAll('h2.sec');
-      for (var i = 0; i < secs.length; i++) secs[i].classList.add('mh-sec');
-
-      var grids = app.querySelectorAll('.grid');
-      for (var j = 0; j < grids.length; j++) {
-        if (grids[j].querySelector('a.gcard, button.gcard')) grids[j].classList.add('mh-grades');
-      }
-    } catch (e) {}
+    var app = document.querySelector('#app') || document.querySelector('main');
+    if (!app) return;
+    try { if (homeKey()) home(app); } catch (e) {}
+    try { decorate(); } catch (e) {}
   }
 
   var _route = window.route;
   if (typeof _route === 'function') {
     window.route = function () {
       var r = _route.apply(this, arguments);
-      setTimeout(enh, 0); setTimeout(enh, 120);
+      setTimeout(enh, 0); setTimeout(enh, 150);
       return r;
     };
   }
-  addEventListener('hashchange', function () { setTimeout(enh, 60); setTimeout(enh, 400); });
-  setTimeout(enh, 300); setTimeout(enh, 1000);
+  addEventListener('hashchange', function () { setTimeout(enh, 60); setTimeout(enh, 420); });
+  setTimeout(enh, 300); setTimeout(enh, 1100);
 })();
