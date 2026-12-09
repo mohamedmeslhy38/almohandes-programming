@@ -1,0 +1,21 @@
+/* mathlast.css — يُحمَّل بعد كل ملفات المحرّك عشان يغلب adminnav.css */
+body.onlight{background:#07110d!important;color:#eaf3ec!important}
+/* زر تغيير الثيم */
+body.onlight .icobtn,body.onlight header .icobtn{background:rgba(255,255,255,.10)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important}
+/* أزرار المحرّك البنفسجي (رجوع / ملفات الغش / جهّز وابعت) */
+body.onlight .a2btn,body.onlight .a2btn.ghost,body.onlight .btn:not(.ghost):not(.danger){
+  background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important;font-weight:700!important}
+body.onlight .a2btn.ghost:hover,body.onlight .a2btn:hover{background:linear-gradient(180deg,#ffd45e,#e8b234)!important;color:#1a1400!important}
+body.onlight .btn.ghost{background:rgba(255,255,255,.07)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.16)!important}
+/* كروت المحرّك الفاتحة (.c) زي صفحة مستخدمي البوت */
+body.onlight .c,body.onlight .a2c,body.onlight .card,body.onlight .panel{
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;
+  border:1px solid rgba(255,255,255,.10)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important;color:#eaf3ec!important}
+body.onlight .c h1,body.onlight .c h2,body.onlight .c h3,body.onlight .c b,body.onlight .c strong,body.onlight .c .t{color:#eaf3ec!important}
+body.onlight .c p,body.onlight .c small,body.onlight .c span,body.onlight .c .mut,body.onlight .c label{color:#b9cdc0!important}
+body.onlight .c input,body.onlight .c select,body.onlight .c textarea{background:#12211b!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.16)!important}
+/* صندوق ملخص بنك الأسئلة */
+p.sumtxt,body.onlight p.sumtxt{background:transparent!important;color:#b9cdc0!important}
+/* القوايم */
+body.onlight select,body.onlight .a2in{background:#12211b!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.16)!important}
+body.onlight option{background:#12211b!important;color:#eaf3ec!important}
