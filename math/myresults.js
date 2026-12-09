@@ -7,15 +7,15 @@
     if(document.getElementById('myresCss'))return;
     var st=document.createElement('style'); st.id='myresCss';
     st.textContent=''
-    +'.mrrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid #e3e6f0;border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff}'
-    +'.mrrow .t{font-weight:800;color:#0d1020}'
-    +'.mrrow .m{font-size:.86rem;color:#5b6178}'
-    +'.mrrow .sc{font-weight:800;color:#4b2fd6}'
+    +'.mrrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.05)}'
+    +'.mrrow .t{font-weight:800;color:#eaf3ec}'
+    +'.mrrow .m{font-size:.86rem;color:#a9bfb2}'
+    +'.mrrow .sc{font-weight:800;color:#f5c542}'
     +'.mrp{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:#fff4d6;color:#8a5a00;border:1px solid #f0d9a0}'
     +'.wkr{border:1px solid #e3e6f0;border-radius:14px;padding:14px;margin:12px 0;background:#fff}'
     +'.wkr.ok{border-color:#a8dcc0;background:#f3fbf6}.wkr.no{border-color:#f0b4b4;background:#fff6f6}'
     +'.wkr b{display:block;line-height:1.9;color:#0d1020}'
-    +'.wkr .lbl{font-size:.78rem;color:#5b6178;margin-top:8px}'
+    +'.wkr .lbl{font-size:.78rem;color:#a9bfb2;margin-top:8px}'
     +'.wkr .val{background:#f7f8fc;border:1px solid #d8dced;border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;line-height:1.85;color:#111;font-size:17px}'
     +'.wkr .val.good{background:#e3f6ea;color:#12643f}.wkr .val.bad{background:#fde8e8;color:#9b1c1c}'
     +'.wko{display:flex;align-items:center;gap:8px;border:1px solid #e2e6f3;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.7;background:#fff;color:#111;margin:6px 0}'
@@ -101,27 +101,28 @@
     var app=document.getElementById('app'); if(!app)return;
     if(app.querySelector('[data-myres]'))return;
     css();
-    var r; try{r=await sb.rpc('p_my_results')}catch(e){return}
+    var r; try{r=await sb.rpc('p_math_my_results')}catch(e){return}
     var rows=(r&&r.data)||[];
     var card=document.createElement('div'); card.className='card sitex'; card.setAttribute('data-myres','1');
     card.setAttribute('style','margin-top:16px');
     var body='';
-    if(!rows.length){body='<p style="color:#5b6178">لسه ماسلّمتش أي امتحان. أول ما تسلّم، نتيجتك هتظهر هنا.</p>'}
+    if(!rows.length){body='<p style="color:#a9bfb2">لسه ماسلّمتش أي امتحان. أول ما تسلّم، نتيجتك هتظهر هنا.</p>'}
     rows.forEach(function(x){
       var pend=x.essay_pending?'<span class="mrp">جاري التصحيح</span>':'';
       body+='<div class="mrrow"><div><div class="t">'+esc(x.title||'امتحان')+'</div>'
-        +'<div class="m">'+esc(dt(x.done))+' · '+(x.kind==='weekly'?'امتحان الأسبوع':'امتحان يومي')+' '+pend+'</div></div>'
+        +'<div class="m">'+esc(dt(x.done))+' · '+'امتحان'+' '+pend+'</div></div>'
         +'<div style="display:flex;gap:10px;align-items:center"><div class="sc">'+esc(x.total==null?'—':x.total)+' من '+esc(x.max)+'<div class="m">اختيار: '+esc(x.mcq_ok)+' من '+esc(x.mcq_n)+'</div></div>'
         +'<button class="btn" data-rv="'+esc(x.a)+'">📋 راجع إجاباتك</button></div></div>'
         +'<div id="mrv_'+esc(x.a)+'"></div>';
     });
-    card.innerHTML='<h3>نتائجي</h3><p style="color:#5b6178;margin:4px 0 8px">كل امتحان سلّمته، بدرجته ومراجعة إجاباته.</p>'+body;
+    card.innerHTML='<h3>نتائجي</h3><p style="color:#a9bfb2;margin:4px 0 8px">كل امتحان سلّمته، بدرجته ومراجعة إجاباته.</p>'+body;
     app.appendChild(card);
     card.querySelectorAll('[data-rv]').forEach(function(b){
-      b.onclick=async function(){
+      b.onclick=function(){location.hash='#/review/'+b.getAttribute('data-rv');};
+      b._old=async function(){
         var a=b.getAttribute('data-rv'), box=document.getElementById('mrv_'+a);
         if(box.innerHTML.trim()){box.innerHTML='';return}
-        box.innerHTML='<p style="color:#5b6178">بنجيب إجاباتك…</p>';
+        box.innerHTML='<p style="color:#a9bfb2">بنجيب إجاباتك…</p>';
         var res; try{res=await sb.rpc('p_web_res',{p_a:+a})}catch(e){}
         var d=(res&&res.data)||{};
         if(!d.ok){box.innerHTML='<p style="color:#9b1c1c">مش قادرين نعرض المراجعة دلوقتي.</p>';return}
