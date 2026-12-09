@@ -614,3 +614,8 @@ body.onlight:has(#app .lightpage) p,body.onlight:has(#app .lightpage) .mut,body.
 body.onlight:has(#app .lightpage) .q{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important}
 body.onlight:has(#app .lightpage) .btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;color:#eaf3ec!important}
 body.onlight:has(#app .lightpage) a{color:#f0b429!important}
+
+/* ===== v18: شريط التنقل السفلي في صفحة النتائج ===== */
+body.onlight:has(#app .lightpage) nav,body.onlight:has(#app .lightpage) .tabbar,body.onlight:has(#app .lightpage) .bottomnav,body.onlight:has(#app .lightpage) .tabs{background:rgba(7,19,15,.96)!important;border-top:1px solid rgba(255,255,255,.08)!important}
+body.onlight:has(#app .lightpage) nav a,body.onlight:has(#app .lightpage) .tabbar a,body.onlight:has(#app .lightpage) .bottomnav a{color:#a9bfb2!important}
+body.onlight:has(#app .lightpage) nav a.on,body.onlight:has(#app .lightpage) .tabbar a.on{color:#f0b429!important}
