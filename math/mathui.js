@@ -69,6 +69,10 @@
           '<a href="#/ai"><span class="ic">🤖</span> المساعد</a>' +
           '</div>';
         app.insertBefore(d, app.firstChild);
+        Array.prototype.forEach.call(app.children, function (el) {
+          if (el === d) return;
+          if (el.matches('.hero,.steps,.teacher,.mh-grades,h2.sec,p.sub')) el.style.display = 'none';
+        });
       });
     }).catch(function () {});
   }
@@ -108,6 +112,16 @@
   addEventListener('hashchange', function () { setTimeout(enh, 60); setTimeout(enh, 420); });
   setTimeout(enh, 300); setTimeout(enh, 1100);
   try {
-    new MutationObserver(function () { killLight(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    var _add = DOMTokenList.prototype.add;
+    DOMTokenList.prototype.add = function () {
+      try {
+        if (this === document.body.classList) {
+          for (var i = 0; i < arguments.length; i++) {
+            if (arguments[i] === 'onlight' && STUDENT.indexOf(routeKey()) > -1) return;
+          }
+        }
+      } catch (e) {}
+      return _add.apply(this, arguments);
+    };
   } catch (e) {}
 })();
