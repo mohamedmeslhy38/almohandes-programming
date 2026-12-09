@@ -273,3 +273,21 @@ body.onlight #tabbar .on{color:#b57e12!important}
 body.onlight footer,body.onlight footer *{color:#4a6a60!important}
 .card.lightpage{background:#fffdf7!important;border:1px solid rgba(18,51,43,.12)!important;color:#12332b!important}
 .card.lightpage h3{color:#12332b!important}
+
+/* صفحات فيها بطاقة lightpage: نفس ورق الرياضة الرملي */
+body:has(.lightpage){
+  background:radial-gradient(700px 400px at 85% -5%,rgba(242,177,60,.16),transparent 70%),linear-gradient(180deg,#fbf5e8,#f6efdf)!important;
+  color:#12332b!important;
+}
+body:has(.lightpage) .nav{background:rgba(251,245,232,.94)!important;border-bottom:1px solid rgba(18,51,43,.12)!important}
+body:has(.lightpage) .nav a,body:has(.lightpage) .logo{color:#12332b!important}
+body:has(.lightpage) .card{background:#fffdf7!important;border:1px solid rgba(18,51,43,.12)!important;color:#12332b!important;box-shadow:0 10px 26px rgba(18,51,43,.07)!important}
+body:has(.lightpage) .q{background:#fdf6e6!important;border:1px solid rgba(18,51,43,.1)!important;color:#12332b!important;border-radius:16px 4px 16px 4px!important}
+body:has(.lightpage) .sec,body:has(.lightpage) h1,body:has(.lightpage) h2,body:has(.lightpage) h3,body:has(.lightpage) b{color:#12332b!important}
+body:has(.lightpage) .mut,body:has(.lightpage) .hint,body:has(.lightpage) p,body:has(.lightpage) .sub{color:#4a6a60!important}
+body:has(.lightpage) a{color:#b57e12!important}
+body:has(.lightpage) .opt{background:#fff!important;border:1px solid rgba(18,51,43,.14)!important;color:#12332b!important}
+body:has(.lightpage) .opt:hover{background:#fdf3dd!important;border-color:#e0a53a!important}
+body:has(.lightpage) .tag{background:rgba(95,214,143,.16)!important;color:#1c7a4d!important}
+body:has(.lightpage) .btn{color:#231a05!important}
+body:has(.lightpage) .btn.ghost{background:#fffdf7!important;color:#12332b!important;border:1px solid rgba(18,51,43,.18)!important}
