@@ -31,3 +31,7 @@ body.onlight .chbtn.on,body.onlight .chbtn.active{background:linear-gradient(180
 body.onlight span.pill,body.onlight .pill{background:rgba(245,197,66,.14)!important;color:#f5c542!important;border:1px solid rgba(245,197,66,.30)!important}
 body.onlight span.pill *,body.onlight .pill *{color:#f5c542!important}
 body.onlight .btn.pri,body.onlight .btn.primary,body.onlight .btn.blue{background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important}
+
+/* v36: منطقة السحب/الرفع + أزرار input */
+body.onlight [class*="drop"],body.onlight [class*="Drop"]{border-color:rgba(245,197,66,.45)!important;background:rgba(245,197,66,.04)!important;color:#eaf3ec!important}
+body.onlight input[type=submit],body.onlight input[type=button]{background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important;font-weight:700!important}
