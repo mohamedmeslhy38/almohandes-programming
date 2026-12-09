@@ -715,3 +715,7 @@ body.auth #app > h2.sec:first-child{margin-top:92px!important}
 .rvl b,.rvl span{color:#eaf3ec!important}
 .rvs{background:rgba(52,211,153,.16)!important;color:#c9f7e2!important}
 .rvs.bad,.rvs.no{background:rgba(239,68,68,.16)!important;color:#ffd0d0!important}
+
+/* ===== v27: صندوق الإجابة داخل المراجعة بدون خلفية بيضاء ===== */
+.rvl b{background:transparent!important;color:#eaf3ec!important;border:0!important;box-shadow:none!important}
+.rvl span{background:transparent!important}
