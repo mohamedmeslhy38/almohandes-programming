@@ -631,3 +631,27 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.45),tran
 .card.lightpage p,.card.lightpage small,.card.lightpage span,.card.lightpage .mut,.card.lightpage div{color:#a9bfb2!important}
 .card.lightpage .q{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.10)!important}
 .card.lightpage a{color:#f0b429!important}
+
+/* ===== v21: الصفحات الداخلية للمدرّس (onlight) بهوية الرياضة ===== */
+body.onlight{
+  --bg:#07130f!important;--card:rgba(255,255,255,.055)!important;--line:rgba(255,255,255,.10)!important;
+  --txt:#eaf3ec!important;--mut:#a9bfb2!important;--acc:#f0b429!important;--gold:#f0b429!important;
+  background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.45),transparent 60%),radial-gradient(900px 500px at 10% 110%,rgba(240,180,41,.10),transparent 60%),linear-gradient(180deg,#07130f,#0b1d16 55%,#07130f)!important;
+  background-attachment:fixed!important;color:#eaf3ec!important}
+body.onlight .card,body.onlight .box,body.onlight form,body.onlight form.card,body.onlight .q,body.onlight table,
+body.onlight .subnav,body.onlight input,body.onlight select,body.onlight textarea{
+  background:var(--card)!important;border-color:var(--line)!important;color:var(--txt)!important;box-shadow:none!important}
+body.onlight input::placeholder,body.onlight textarea::placeholder{color:#7f9788!important}
+body.onlight h1,body.onlight h2,body.onlight h3,body.onlight h4,body.onlight b,body.onlight strong{color:#eaf3ec!important}
+body.onlight p,body.onlight .mut,body.onlight small,body.onlight label,body.onlight .who{color:#a9bfb2!important}
+body.onlight .nav,body.onlight .tabbar,body.onlight nav{background:rgba(7,19,15,.96)!important;border-color:var(--line)!important}
+body.onlight .nav a,body.onlight .logo,body.onlight .tabbar a{color:#eaf3ec!important}
+body.onlight .btn.ghost{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border-color:var(--line)!important}
+body.onlight .btn:not(.ghost){background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important;border:0!important}
+body.onlight .tag{background:rgba(255,255,255,.07)!important;color:#cfe3d6!important;border-color:var(--line)!important}
+body.onlight .subnav a{color:#eaf3ec!important}
+body.onlight .subnav a.on{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important}
+body.onlight .search{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border-color:var(--line)!important}
+body.onlight table tr{border-color:var(--line)!important}
+body.onlight th{color:#a9bfb2!important}
+body.onlight td{color:#eaf3ec!important}
