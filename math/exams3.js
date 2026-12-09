@@ -4,7 +4,7 @@
 (function () {
   if (window.__ex3) return; window.__ex3 = 1;
   var O = R['/exams'];
-  var GR = { g1: 'الصف الأول الثانوي', bac: 'الصف الثاني بكالوريا', all: 'كل الصفوف' };
+  var GR = Object.assign({ all: 'كل الصفوف' }, (window.__GR || {}));
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }) }
   function when(iso) {
