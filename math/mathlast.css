@@ -50,3 +50,6 @@ body.onlight .tbl,body.onlight table{border-color:rgba(255,255,255,.09)!importan
 /* v39: نص اسم الملف داخل input */
 body.onlight input[type=file],body.onlight input[type=file]::-webkit-file-upload-button{color:#eaf3ec!important;-webkit-text-fill-color:#eaf3ec!important}
 body.onlight input[type=file]::file-selector-button{color:#1a1400!important;-webkit-text-fill-color:#1a1400!important}
+
+/* v40: نص الـinput الافتراضي (No file chosen) في الوضع الغامق */
+body.onlight input[type=file]{color-scheme:dark!important;background-color:transparent!important}
