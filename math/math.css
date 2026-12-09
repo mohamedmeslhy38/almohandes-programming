@@ -372,3 +372,92 @@ img.authx-mark{width:46px;height:46px;padding:0;background:none;box-shadow:none;
 .logo .brand-mark{width:30px!important;height:30px!important;flex:0 0 auto}
 .logo span,.logo b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nav nav{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+
+/* ===== v10: تركيب الواجهة (هوية محفوظة: حبر أخضر + عنبري، Reem Kufi + Tajawal) ===== */
+:root{--sp1:6px;--sp2:12px;--sp3:18px;--sp4:28px;--sp5:40px}
+
+/* الهيدر: مضغوط ومحاذى */
+.nav{padding:9px 14px;gap:10px;min-height:0}
+.nav .logo .brand-name{font-size:1rem;letter-spacing:0}
+.nav .logo .brand-mark{width:28px;height:28px}
+.nav .btn.sm{padding:8px 14px;font-size:.82rem;border-radius:999px}
+#tabbar{padding:6px 4px 8px}
+#tabbar a,#tabbar button{font-size:.66rem;line-height:1.5;gap:3px}
+#tabbar .em{font-size:1.05rem}
+
+/* الهيرو */
+.mh-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 var(--sp3)}
+.mh-brand img{width:42px;height:42px;padding:5px;border-radius:13px;background:rgba(242,177,60,.10);border:1px solid var(--line)}
+.mh-brand .t{text-align:start}
+.mh-brand b{display:block;font-family:'Reem Kufi','Tajawal',sans-serif;font-size:.95rem;font-weight:700;line-height:1.5}
+.mh-brand small{display:block;color:var(--gold);font-size:.66rem;letter-spacing:.16em;line-height:1.6}
+
+@media(max-width:900px){
+  .hero{display:block!important;gap:0!important;padding:16px 0 6px!important;text-align:center}
+  .hero .visual{display:none!important}
+  .hero>div{width:100%}
+  .hero .badge{display:inline-block;font-size:.72rem;padding:6px 12px;border-radius:999px}
+  .hero h1{font-size:2rem;line-height:1.36;margin:var(--sp3) 0 var(--sp2);letter-spacing:-.2px}
+  .hero p{font-size:.95rem;line-height:1.9;color:var(--mut);max-width:32ch;margin:0 auto var(--sp4);text-align:center}
+  .hero a.btn{display:block;width:100%;text-align:center;border-radius:999px;padding:15px 16px;font-size:.98rem;font-weight:700;margin:0 0 10px}
+  .hero a.btn.ghost{background:transparent!important;border:1px solid var(--line2)!important;color:var(--txt)!important;font-weight:600;padding:12px 16px;font-size:.9rem}
+}
+
+/* عناوين الأقسام: بنية واضحة وخط فاصل */
+h2.mh-sec{display:flex;align-items:center;gap:10px;font-size:1.28rem;line-height:1.5;margin:var(--sp5) 0 var(--sp1)}
+h2.mh-sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+h2.mh-sec+p.sub{font-size:.86rem;color:var(--mut);margin:0 0 var(--sp3);line-height:1.8}
+
+/* الصفوف الستة: شبكة منتج، مش قائمة لينكات */
+.mh-grades{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;counter-reset:g;margin-top:var(--sp2)}
+.mh-grades .gcard{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:6px;min-height:116px;
+  padding:30px 14px 14px;border-radius:20px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));text-align:start;transition:.18s}
+.mh-grades .gcard:hover{border-color:var(--line2);transform:translateY(-2px)}
+.mh-grades .gcard:before{counter-increment:g;content:counter(g,arabic-indic);position:absolute;top:11px;inset-inline-start:14px;
+  font-family:'Reem Kufi',sans-serif;font-size:.7rem;color:var(--gold);opacity:.9}
+.mh-grades .gcard .ic{width:34px;height:34px;border-radius:11px;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  background:rgba(242,177,60,.12);border:1px solid var(--line)}
+.mh-grades .gcard h3{font-size:.98rem;line-height:1.5;margin:0}
+.mh-grades .gcard p{font-size:.74rem;line-height:1.6;margin:0;color:var(--mut)!important}
+
+/* كيف تبدأ: خطوات كقائمة مرقّمة، مش كروت متساوية */
+.steps{display:flex!important;flex-direction:column;gap:10px;counter-reset:s}
+.steps .card{display:grid;grid-template-columns:44px 1fr;grid-template-areas:"ic t" "ic p";column-gap:12px;align-items:center;
+  padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.steps .card .ic{grid-area:ic;width:44px;height:44px;margin:0;font-size:1.1rem;border-radius:14px}
+.steps .card h3{grid-area:t;font-size:.98rem;margin:0;line-height:1.5}
+.steps .card p{grid-area:p;font-size:.8rem;margin:0;line-height:1.7;color:var(--mut)!important}
+
+/* كارت المدرّس */
+.teacher{display:grid!important;grid-template-columns:56px 1fr;gap:14px;align-items:center;margin:var(--sp5) 0 var(--sp2);
+  padding:18px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(140deg,rgba(242,177,60,.10),rgba(255,255,255,.02))}
+.teacher .avatar{width:56px;height:56px;font-size:1.3rem}
+.teacher h2{font-size:1rem;margin:2px 0}
+.teacher p{font-size:.8rem;margin:0;line-height:1.7}
+.teacher .badge{font-size:.66rem;padding:3px 9px}
+
+/* الدخول والتسجيل: تركيب مقصود */
+.authx{display:block!important;padding:14px 0 34px}
+.authx-brand{padding:22px 18px;border-radius:24px;border:1px solid var(--line);
+  background:linear-gradient(165deg,rgba(242,177,60,.14),rgba(255,255,255,.02));text-align:center;margin-bottom:12px}
+.authx-logo{display:flex;align-items:center;justify-content:center;gap:10px}
+.authx-mark{width:44px;height:44px;padding:5px;border-radius:13px;background:rgba(242,177,60,.10);border:1px solid var(--line)}
+.authx-name b{display:block;font-family:'Reem Kufi',sans-serif;font-size:.95rem;line-height:1.5}
+.authx-name small{display:block;color:var(--gold);font-size:.66rem;letter-spacing:.14em}
+.authx-h{font-size:1.42rem;margin:16px 0 6px;line-height:1.4}
+.authx-p{font-size:.86rem;color:var(--mut);line-height:1.85;max-width:30ch;margin:0 auto}
+.authx-list{list-style:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0;margin:14px 0 0}
+.authx-list li{font-size:.72rem;color:var(--txt);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.authx-phone{margin-top:12px;font-size:.78rem;color:var(--gold);font-weight:700;letter-spacing:.06em}
+.authx-form form.box{margin:0;padding:18px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.authx-f h2{font-size:1.15rem;margin:0 0 12px}
+.authx-f label{display:block;font-size:.78rem;margin:12px 0 5px;color:var(--mut)}
+.authx-f input,.authx-f select{width:100%;font-size:.94rem}
+.authx-f .btn{width:100%;margin-top:16px;border-radius:999px;padding:14px;font-weight:700}
+.authx-steps{display:flex;gap:6px;margin:0 0 10px}
+.authx-steps span{flex:1;text-align:center;font-size:.7rem;padding:6px 4px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.authx-steps span.on{background:rgba(242,177,60,.16);border-color:var(--line2);color:var(--gold);font-weight:700}
+
+/* فاصل نهاية الصفحة */
+main#app{padding-bottom:8px}
