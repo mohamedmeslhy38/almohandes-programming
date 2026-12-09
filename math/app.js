@@ -49,14 +49,16 @@ const total=a=>a.manual_score==null?null:+a.auto_score+ +a.manual_score;
 
 const R={
 '/'(){return `<section class="hero"><div><span class="badge">✦ منصة تعليم الرياضيات · مجانية بالكامل</span>
-<h1>تعلّم <span class="gold">الرياضة</span><br>واختبر مستواك</h1>
+<h1>تعلّم <span class="gold">الرياضيات</span><br>واختبر مستواك</h1>
 <p>اختبارات وملفات مخصصة لصفك الدراسي. سجّل، اختر صفك، وابدأ فوراً. التصحيح سريع والنتيجة واضحة.</p>
 <a class="btn" href="#/register">ابدأ الآن مجاناً</a><a class="btn ghost" href="#/exams">الاختبارات</a></div>
-<div class="visual"><div class="win w1"><div class="bar2"><i></i><i></i><i></i></div><div id="code"></div></div>
+<div class="visual"><div class="win w1"><div class="bar2"><i></i><i></i><i></i></div><div id="eq"><b>س² + ٥س + ٦ = ٠</b>
+    <em>(س + ٢)(س + ٣) = ٠</em>
+    س₁ = −٢ ، س₂ = −٣ <span style="color:var(--gold)">✓</span></div></div>
 <div class="win w2"><div class="bar2"><i></i><i></i><i></i></div><canvas id="graph" width="500" height="170"></canvas></div>
-<span class="chip" style="top:46%;right:-4px">Quiz ✓</span><span class="chip" style="top:8%;left:2%;animation-delay:1s">Python</span></div></section>
+<span class="chip" style="top:46%;right:-4px">حل صحيح ✓</span><span class="chip" style="top:8%;left:2%;animation-delay:1s">رياضيات</span></div></section>
 <h2 class="sec rv">اختر صفك</h2><p class="sub">كل صف له اختباراته وملفاته الخاصة</p>
-<div class="grid rv"><a class="card gcard" href="#/register"><div class="ic">📘</div><h3>الصف الأول الثانوي</h3><p style="color:var(--mut)">اختبارات وملفات المنهج</p></a><a class="card gcard" href="#/register"><div class="ic">🎓</div><h3>الصف الثاني بكالوريا</h3><p style="color:var(--mut)">اختبارات وملفات المنهج</p></a></div>
+<div class="grid rv">${gradeKeys().map(k=>`<a class="card gcard" href="#/register"><div class="ic">${(window.__GICON||{})[k]||'📘'}</div><h3>${GR[k]}</h3><p style="color:var(--mut)">اختبارات وملفات المنهج</p></a>`).join('')}</div>
 <h2 class="sec rv">كيف تبدأ؟</h2><p class="sub">ثلاث خطوات بسيطة</p>
 <div class="grid steps rv"><div class="card"><div class="ic">👤</div><h3>أنشئ حسابك</h3><p style="color:var(--mut)">اسم، صفك الدراسي، وكلمة مرور.</p></div><div class="card"><div class="ic">⏱</div><h3>ادخل الاختبار</h3><p style="color:var(--mut)">اختبار بوقت محدد، يفتح ويُغلق في موعده.</p></div><div class="card"><div class="ic">🏆</div><h3>اعرف نتيجتك</h3><p style="color:var(--mut)">تصحيح فوري مع ملاحظات على إجاباتك.</p></div></div>
 <div class="teacher rv"><div class="avatar">م</div><div><span class="badge">مدرّس المنصة</span><h2>Eng.Mohamed Meselhy</h2><p style="color:var(--mut)">مهندس متخصص في تعليم الرياضيات.</p><p dir="ltr" style="color:var(--gold);font-weight:700;text-align:right">01068664775</p></div></div>`},
