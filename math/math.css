@@ -624,3 +624,10 @@ body.onlight:has(#app .lightpage) nav a.on,body.onlight:has(#app .lightpage) .ta
 #bg,body.onlight #bg,body.onlight:has(#app .lightpage) #bg{display:none!important;visibility:hidden!important}
 body{background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.45),transparent 60%),radial-gradient(900px 500px at 10% 110%,rgba(240,180,41,.10),transparent 60%),linear-gradient(180deg,#07130f,#0b1d16 55%,#07130f)!important;background-attachment:fixed!important}
 .cover,.cover.code,.excard .cover{font-family:'Tajawal',sans-serif!important;letter-spacing:0!important}
+
+/* ===== v20: بطاقة lightpage نفسها (نفس تخصيص style.css لكن متأخرة في الترتيب) ===== */
+.card.lightpage{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important;box-shadow:none!important}
+.card.lightpage h3,.card.lightpage b,.card.lightpage strong,.card.lightpage h2{color:#eaf3ec!important}
+.card.lightpage p,.card.lightpage small,.card.lightpage span,.card.lightpage .mut,.card.lightpage div{color:#a9bfb2!important}
+.card.lightpage .q{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.10)!important}
+.card.lightpage a{color:#f0b429!important}
