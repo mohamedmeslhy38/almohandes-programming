@@ -365,3 +365,10 @@ body:has(.lightpage) .btn.ghost{background:#fffdf7!important;color:#12332b!impor
 /* شعار المنصة */
 .brand-mark{border-radius:9px;display:block}
 img.authx-mark{width:46px;height:46px;padding:0;background:none;box-shadow:none;object-fit:contain}
+
+/* ضبط شريط العنوان بعد إضافة الشعار */
+.nav{overflow:hidden}
+.logo{min-width:0;max-width:56vw}
+.logo .brand-mark{width:30px!important;height:30px!important;flex:0 0 auto}
+.logo span,.logo b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav nav{flex-wrap:wrap;justify-content:flex-end;min-width:0}
