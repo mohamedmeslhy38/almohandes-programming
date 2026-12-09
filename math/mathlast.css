@@ -24,3 +24,10 @@ body.onlight option{background:#12211b!important;color:#eaf3ec!important}
 body.onlight .c .n,body.onlight .c .n>div,body.onlight .c .n span,body.onlight .c .n b,body.onlight .ctl.bux .c .n *{
   background:transparent!important;color:#eaf3ec!important;border-color:rgba(255,255,255,.12)!important}
 body.onlight .ctl.bux .c .n{border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important}
+
+/* v35: شرائح الفصول (chbtn) والحبة (pill) + أزرار المحرّك الأساسية */
+body.onlight .chbtn{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.14)!important}
+body.onlight .chbtn.on,body.onlight .chbtn.active{background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important}
+body.onlight span.pill,body.onlight .pill{background:rgba(245,197,66,.14)!important;color:#f5c542!important;border:1px solid rgba(245,197,66,.30)!important}
+body.onlight span.pill *,body.onlight .pill *{color:#f5c542!important}
+body.onlight .btn.pri,body.onlight .btn.primary,body.onlight .btn.blue{background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important}
