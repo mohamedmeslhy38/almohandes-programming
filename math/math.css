@@ -601,3 +601,16 @@ body:has(#app .lightpage){background:radial-gradient(1200px 600px at 80% -10%,rg
 #app h2.sec{color:#eaf3ec!important}
 #app .tag{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;color:#cfe3d6!important}
 #app .btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;color:#eaf3ec!important}
+
+/* ===== v17: إجبار هوية الرياضة على أي صفحة فيها lightpage أو onlight للطالب ===== */
+html.mh-hasdash .mh-grades,html.mh-hasdash .steps,html.mh-hasdash .teacher,html.mh-hasdash #app h2.sec,html.mh-hasdash #app p.sub{display:none!important}
+body.onlight:has(#app .lightpage){background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.55),transparent 60%),linear-gradient(180deg,#07130f,#0b1d16 60%,#07130f)!important;color:#eaf3ec!important}
+body.onlight:has(#app .lightpage) #bg{display:block!important}
+body.onlight:has(#app .lightpage) .nav{background:rgba(7,19,15,.92)!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+body.onlight:has(#app .lightpage) .nav a,body.onlight:has(#app .lightpage) .logo,body.onlight:has(#app .lightpage) .who{color:#eaf3ec!important}
+body.onlight:has(#app .lightpage) .card,body.onlight:has(#app .lightpage) .card.lightpage{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important;box-shadow:none!important}
+body.onlight:has(#app .lightpage) .card h3,body.onlight:has(#app .lightpage) h2,body.onlight:has(#app .lightpage) b,body.onlight:has(#app .lightpage) strong{color:#eaf3ec!important}
+body.onlight:has(#app .lightpage) p,body.onlight:has(#app .lightpage) .mut,body.onlight:has(#app .lightpage) small,body.onlight:has(#app .lightpage) span{color:#a9bfb2!important}
+body.onlight:has(#app .lightpage) .q{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important}
+body.onlight:has(#app .lightpage) .btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;color:#eaf3ec!important}
+body.onlight:has(#app .lightpage) a{color:#f0b429!important}
