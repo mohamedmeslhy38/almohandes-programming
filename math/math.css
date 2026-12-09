@@ -245,3 +245,31 @@ body::after{
 body:has(.lightpage) .card:not(.lightpage) h3{color:var(--txt)!important}
 .gcard h3{font-family:'Reem Kufi','Tajawal',sans-serif;font-size:1.08rem}
 .gcard:hover .ic{background:rgba(242,177,60,.22)}
+
+/* صفحات القراءة (الاختبار/النتائج): ورق رملي بدل الأبيض الجامد */
+body.onlight{
+  background:
+    radial-gradient(700px 400px at 85% -5%,rgba(242,177,60,.16),transparent 70%),
+    linear-gradient(180deg,#fbf5e8,#f6efdf) !important;
+  color:#12332b !important;
+}
+body.onlight .nav{background:rgba(251,245,232,.94)!important;border-bottom:1px solid rgba(18,51,43,.12)!important}
+body.onlight .nav a,body.onlight .logo,body.onlight nav a{color:#12332b!important}
+body.onlight .card,body.onlight .q,body.onlight .excard,body.onlight .xcard{
+  background:#fffdf7!important;border:1px solid rgba(18,51,43,.12)!important;
+  color:#12332b!important;box-shadow:0 10px 26px rgba(18,51,43,.07)!important;
+}
+body.onlight .sec,body.onlight h1,body.onlight h2,body.onlight h3,body.onlight b,body.onlight strong{color:#12332b!important}
+body.onlight .mut,body.onlight .hint,body.onlight p,body.onlight .sub{color:#4a6a60!important}
+body.onlight .opt{background:#fff!important;border:1px solid rgba(18,51,43,.14)!important;color:#12332b!important}
+body.onlight .opt:hover{border-color:#e0a53a!important;background:#fdf3dd!important}
+body.onlight .tag{background:rgba(95,214,143,.16)!important;color:#1c7a4d!important}
+body.onlight .tag.bad{background:rgba(226,120,90,.14)!important;color:#a2402a!important}
+body.onlight .btn{color:#231a05!important}
+body.onlight .btn.ghost{background:#fffdf7!important;color:#12332b!important;border:1px solid rgba(18,51,43,.18)!important}
+body.onlight #tabbar{background:rgba(251,245,232,.97)!important;border-top:1px solid rgba(18,51,43,.12)!important}
+body.onlight #tabbar a,body.onlight #tabbar button{color:#4a6a60!important}
+body.onlight #tabbar .on{color:#b57e12!important}
+body.onlight footer,body.onlight footer *{color:#4a6a60!important}
+.card.lightpage{background:#fffdf7!important;border:1px solid rgba(18,51,43,.12)!important;color:#12332b!important}
+.card.lightpage h3{color:#12332b!important}
