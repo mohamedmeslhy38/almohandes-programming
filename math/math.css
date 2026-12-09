@@ -619,3 +619,8 @@ body.onlight:has(#app .lightpage) a{color:#f0b429!important}
 body.onlight:has(#app .lightpage) nav,body.onlight:has(#app .lightpage) .tabbar,body.onlight:has(#app .lightpage) .bottomnav,body.onlight:has(#app .lightpage) .tabs{background:rgba(7,19,15,.96)!important;border-top:1px solid rgba(255,255,255,.08)!important}
 body.onlight:has(#app .lightpage) nav a,body.onlight:has(#app .lightpage) .tabbar a,body.onlight:has(#app .lightpage) .bottomnav a{color:#a9bfb2!important}
 body.onlight:has(#app .lightpage) nav a.on,body.onlight:has(#app .lightpage) .tabbar a.on{color:#f0b429!important}
+
+/* ===== v19: إزالة خلفية الكود (code rain) نهائياً من منصة الرياضة ===== */
+#bg,body.onlight #bg,body.onlight:has(#app .lightpage) #bg{display:none!important;visibility:hidden!important}
+body{background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.45),transparent 60%),radial-gradient(900px 500px at 10% 110%,rgba(240,180,41,.10),transparent 60%),linear-gradient(180deg,#07130f,#0b1d16 55%,#07130f)!important;background-attachment:fixed!important}
+.cover,.cover.code,.excard .cover{font-family:'Tajawal',sans-serif!important;letter-spacing:0!important}
