@@ -655,3 +655,20 @@ body.onlight .search{background:rgba(255,255,255,.06)!important;color:#eaf3ec!im
 body.onlight table tr{border-color:var(--line)!important}
 body.onlight th{color:#a9bfb2!important}
 body.onlight td{color:#eaf3ec!important}
+
+/* ===== v22: لوحة المدرّس (a2 / adm) بهوية الرياضة ===== */
+body.onlight .adm>div:first-child{background:transparent!important;border:0!important;box-shadow:none!important}
+body.onlight .adm a{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important}
+body.onlight .adm a.on{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important;border-color:transparent!important}
+body.onlight .adm a.on *{color:#10231a!important}
+body.onlight .a2{color:#eaf3ec!important}
+body.onlight .herox h1,body.onlight .herox .lead{color:#eaf3ec!important}
+body.onlight .herox .lead{color:#a9bfb2!important}
+body.onlight .a2big{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important;box-shadow:none!important}
+body.onlight .a2big .tx b,body.onlight .a2big .tx{color:#eaf3ec!important}
+body.onlight .a2big .tx small,body.onlight .a2big small{color:#a9bfb2!important}
+body.onlight .a2big .ic{background:rgba(240,180,41,.14)!important;color:#f0b429!important}
+body.onlight .a2big .go{color:#f0b429!important}
+body.onlight .a2nums{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.10)!important;color:#a9bfb2!important}
+body.onlight .a2nums b{color:#f0b429!important}
+body.onlight .a2more{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.10)!important;color:#f0b429!important}
