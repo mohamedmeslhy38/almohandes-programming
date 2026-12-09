@@ -304,7 +304,7 @@ function parseQs(t){t=t.replace(/\r/g,'').replace(/[ \t]+/g,' ');const lines=t.s
   if(cur&&!cur.options.length)cur.body+=' '+l;else if(cur)cur.options[cur.options.length-1]+=' '+l;else cur={type:'essay',body:l,options:[],points:1,answer:''}}
  push();out.forEach(q=>{if(q.options.length>=2)q.type='mcq';else if(/(صح|true).*(خطأ|false)|(true|false)\s*\?/i.test(q.body))q.type='tf';else if(/(اكتب|برنامج|دالة|code|function|write a)/i.test(q.body))q.type='code'});return out}
 async function reg(f){const d=Object.fromEntries(new FormData(f)),u=d.u.trim();const e=$('#e');
- if(!d.g||!['g1','bac'].includes(d.g)){e.innerHTML='<div class="msg">اختر صفك الدراسي أولاً — الصف بيحدد الاختبارات والملفات اللي هتشوفها.</div>';return false}
+ if(!d.g||!gradeKeys().includes(d.g)){e.innerHTML='<div class="msg">اختر صفك الدراسي أولاً — الصف بيحدد الاختبارات والملفات اللي هتشوفها.</div>';return false}
  if(!/^[A-Za-z0-9_.]{3,20}$/.test(u)||u.toLowerCase()==ADMIN_USER){e.innerHTML='<div class="msg">اسم المستخدم غير صالح أو محجوز</div>';return false}
  const {error}=await sb.auth.signUp({email:mail(u),password:d.p,options:{data:{full_name:d.n.trim(),phone:d.ph.trim()}}});
  if(error){e.innerHTML='<div class="msg">'+(/registered/i.test(error.message)?'اسم المستخدم مستخدم':'تعذر إنشاء الحساب: '+esc(error.message))+'</div>';return false}
