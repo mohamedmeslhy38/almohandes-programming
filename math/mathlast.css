@@ -19,3 +19,8 @@ p.sumtxt,body.onlight p.sumtxt{background:transparent!important;color:#b9cdc0!im
 /* القوايم */
 body.onlight select,body.onlight .a2in{background:#12211b!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.16)!important}
 body.onlight option{background:#12211b!important;color:#eaf3ec!important}
+
+/* v34: كروت الأرقام جوه الكروت (.c .n) في مستخدمي البوت */
+body.onlight .c .n,body.onlight .c .n>div,body.onlight .c .n span,body.onlight .c .n b,body.onlight .ctl.bux .c .n *{
+  background:transparent!important;color:#eaf3ec!important;border-color:rgba(255,255,255,.12)!important}
+body.onlight .ctl.bux .c .n{border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important}
