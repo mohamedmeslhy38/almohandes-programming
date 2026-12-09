@@ -492,3 +492,20 @@ main#app{padding-bottom:8px}
 .steps .card:before{display:none!important}
 .steps .card .ic{background:rgba(242,177,60,.12)!important;border:1px solid var(--line)!important;color:var(--gold)!important;
   display:flex!important;align-items:center!important;justify-content:center!important;font-size:1.05rem!important;font-weight:700!important}
+
+/* ===== v10.3: نموذج الدخول والتسجيل (سطح واضح وحقول ظاهرة) ===== */
+.authx .authx-form form.box,.authx form.authx-f{display:block!important;max-width:none!important;margin:0!important;padding:18px!important;
+  background:rgba(255,255,255,.05)!important;border:1px solid var(--line)!important;border-radius:22px!important;backdrop-filter:none!important}
+.authx form.authx-f>h2{font-size:1.12rem!important;margin:0 0 4px!important;text-align:start}
+.authx form.authx-f>label{display:block!important;margin:14px 0 6px!important;padding:0!important;font-size:.8rem!important;color:var(--mut)!important}
+.authx form.authx-f>input,.authx form.authx-f>select{display:block!important;width:100%!important;margin:0!important;
+  background:rgba(255,255,255,.08)!important;border:1px solid rgba(245,200,120,.22)!important;border-radius:14px!important;
+  padding:14px 15px!important;color:var(--txt)!important;font-size:.95rem!important;height:auto!important;min-height:50px!important}
+.authx form.authx-f>input::placeholder{color:rgba(169,188,180,.6)!important}
+.authx form.authx-f>input:focus,.authx form.authx-f>select:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(242,177,60,.16)!important;outline:0!important}
+.authx form.authx-f>p{margin:14px 0 0!important;font-size:.82rem!important;text-align:center}
+.authx form.authx-f>.btn{margin-top:18px!important;width:100%!important;border-radius:999px!important;padding:15px!important;font-weight:800!important}
+.authx form.authx-f .hint{font-size:.76rem!important;line-height:1.8;margin:10px 0 4px!important}
+/* الصفوف: بدون خط تحت العنوان */
+.mh-grades .gcard,.mh-grades .gcard h3,.mh-grades .gcard p{text-decoration:none!important}
+.mh-grades .gcard h3{font-size:.96rem!important;line-height:1.6!important;margin:2px 0 0!important}
