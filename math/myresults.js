@@ -133,8 +133,8 @@
   var tries=0;
   var iv=setInterval(function(){
     tries++;
-    if(tries>120){clearInterval(iv);return}
+    if(tries>60000){clearInterval(iv);return}
     if(typeof sb!=='undefined'&&sb&&sb.rpc)paint();
-  },700);
+  },900);
   window.addEventListener('hashchange',function(){setTimeout(paint,900)});
 })();
