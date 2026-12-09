@@ -724,3 +724,10 @@ body.auth #app > h2.sec:first-child{margin-top:92px!important}
 :is(body.xpinned,body:has(#xq)) .xfoot *{background:transparent!important;color:#eaf3ec!important;border-color:rgba(255,255,255,.10)!important}
 :is(body.xpinned,body:has(#xq)) .xfoot button,:is(body.xpinned,body:has(#xq)) .xfoot .btn{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important;border:0!important;font-weight:800!important}
 body:has(#myresCard) .card.lightpage{display:none!important}
+
+/* ===== v29: الحاوية الثابتة أسفل شاشة الامتحان + خلفية html ===== */
+html.mh-hasdash,html{background:#07130f!important}
+:is(body.xpinned,body:has(#xq)) div:has(> .xpc){background:transparent!important;border:0!important;box-shadow:none!important}
+:is(body.xpinned,body:has(#xq)) .xpc{background:rgba(7,19,15,.97)!important;color:#eaf3ec!important}
+:is(body.xpinned,body:has(#xq)) .xpc *{background:transparent!important;color:#eaf3ec!important}
+:is(body.xpinned,body:has(#xq)) .xpc button,:is(body.xpinned,body:has(#xq)) .xpc .btn{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important;font-weight:800!important}
