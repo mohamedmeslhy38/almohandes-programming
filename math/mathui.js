@@ -56,6 +56,7 @@
         var hero = app.querySelector('.hero');
         if (!hero) return;
         hero.style.display = 'none';
+        document.documentElement.classList.add('mh-hasdash');
         var g = (window.GR && me.grade) ? (window.GR[me.grade] || '') : '';
         var d = document.createElement('div');
         d.className = 'mh-dash';
@@ -72,9 +73,26 @@
     }).catch(function () {});
   }
 
+  var STUDENT = ['/', '/exams', '/files', '/exam', '/me', '/ai'];
+
+  function routeKey() {
+    var p = (location.hash || '#/').replace(/^#/, '');
+    return '/' + (p.split('/').filter(Boolean)[0] || '');
+  }
+
+  function killLight() {
+    try {
+      var k = routeKey();
+      if (STUDENT.indexOf(k) > -1 && document.body.classList.contains('onlight')) {
+        document.body.classList.remove('onlight');
+      }
+    } catch (e) {}
+  }
+
   function enh() {
     var app = document.querySelector('#app') || document.querySelector('main');
     if (!app) return;
+    try { killLight(); } catch (e) {}
     try { if (homeKey()) home(app); } catch (e) {}
     try { decorate(); } catch (e) {}
   }
@@ -89,4 +107,7 @@
   }
   addEventListener('hashchange', function () { setTimeout(enh, 60); setTimeout(enh, 420); });
   setTimeout(enh, 300); setTimeout(enh, 1100);
+  try {
+    new MutationObserver(function () { killLight(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  } catch (e) {}
 })();
