@@ -101,7 +101,9 @@
     if(painting)return;
     if(!/^#\/me\b/.test(location.hash))return;
     var app=document.getElementById('app'); if(!app)return;
-    if(app.querySelector('[data-myres]'))return;
+    if(document.getElementById('myresCard'))return;
+    if(window.__myresBusy)return;
+    window.__myresBusy=true;
     painting=true;
     css();
     var r; try{r=await sb.rpc('p_math_my_results')}catch(e){return}
@@ -119,7 +121,9 @@
         +'<div id="mrv_'+esc(x.a)+'"></div>';
     });
     card.innerHTML='<h3>نتائجي</h3><p style="color:#a9bfb2;margin:4px 0 8px">كل امتحان سلّمته، بدرجته ومراجعة إجاباته.</p>'+body;
+    card.id='myresCard';
     app.appendChild(card);
+    window.__myresBusy=false;
     painting=false;
     card.querySelectorAll('[data-rv]').forEach(function(b){
       b.onclick=function(){location.hash='#/review/'+b.getAttribute('data-rv');};
