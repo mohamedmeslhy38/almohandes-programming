@@ -751,3 +751,10 @@ body.onlight .icobtn{background:rgba(255,255,255,.08)!important;color:#eaf3ec!im
 body.onlight .btn:not(.ghost):not(.danger){background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important}
 body.onlight .btn.ghost{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.14)!important}
 body.onlight .tbl tr,body.onlight .tbl td,body.onlight .tbl th{background:transparent!important;color:#dbe8df!important;border-color:rgba(255,255,255,.08)!important}
+
+/* ===== v32: كارت الطالب في صفحة الطلاب على الموبايل ===== */
+.scard{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.12)!important;color:#eaf3ec!important;box-shadow:0 10px 26px rgba(0,0,0,.35)!important}
+.scard *{color:#eaf3ec!important}
+.scard .mut,.scard small,.scard label{color:#a9bfb2!important}
+.scard select,.scard input{background:#12211b!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.16)!important}
+.scard .btn{background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important}
