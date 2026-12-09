@@ -739,3 +739,15 @@ section.wk .wkh p,section.wk .wkh .mut{color:#a9bfb2!important}
 section.wk .wkt{background:rgba(245,197,66,.16)!important;color:#f5c542!important;border:0!important}
 section.wk .msg{background:rgba(245,197,66,.10)!important;color:#f0d79a!important;border:1px solid rgba(245,197,66,.28)!important}
 section.wk .msg *{color:#f0d79a!important}
+
+/* ===== v31: صفحات الأدمن كانت بتورث ثيم فاتح (body.onlight) ===== */
+body.onlight{background:#07110d!important;color:#eaf3ec!important}
+body.onlight .a2c,body.onlight .card,body.onlight .panel{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important;color:#eaf3ec!important}
+body.onlight .a2c h1,body.onlight .a2c h2,body.onlight .a2c h3,body.onlight .a2c b,body.onlight .a2c strong,body.onlight .card h1,body.onlight .card h2,body.onlight .card h3{color:#eaf3ec!important}
+body.onlight .a2c p,body.onlight .a2c .mut,body.onlight .a2c small,body.onlight .a2c span,body.onlight .a2c td,body.onlight .a2c th,body.onlight .card p{color:#b9cdc0!important}
+body.onlight select,body.onlight .a2in,body.onlight input,body.onlight textarea{background:#12211b!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.16)!important}
+body.onlight option{background:#12211b!important;color:#eaf3ec!important}
+body.onlight .icobtn{background:rgba(255,255,255,.08)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.12)!important}
+body.onlight .btn:not(.ghost):not(.danger){background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important}
+body.onlight .btn.ghost{background:rgba(255,255,255,.06)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.14)!important}
+body.onlight .tbl tr,body.onlight .tbl td,body.onlight .tbl th{background:transparent!important;color:#dbe8df!important;border-color:rgba(255,255,255,.08)!important}
