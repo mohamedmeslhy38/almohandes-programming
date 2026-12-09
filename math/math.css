@@ -461,3 +461,21 @@ h2.mh-sec+p.sub{font-size:.86rem;color:var(--mut);margin:0 0 var(--sp3);line-hei
 
 /* فاصل نهاية الصفحة */
 main#app{padding-bottom:8px}
+
+/* ===== v10.1: تركيب الهيرو على الموبايل (زر أساسي واحد + زرين هادئين) ===== */
+@media(max-width:900px){
+  .hero>div{display:grid!important;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:10px;width:100%;justify-items:stretch}
+  .hero>div>.badge{grid-column:1/-1;grid-row:1;justify-self:center}
+  .hero.herox h1,.hero>div>h1{grid-column:1/-1;grid-row:2;line-height:1.36!important;margin:0!important;font-size:1.95rem}
+  .hero.herox p,.hero>div>p{grid-column:1/-1;grid-row:3;margin:0 auto!important;max-width:31ch;font-size:.94rem;line-height:1.9;color:var(--mut);text-align:center}
+  .hero .ctacol2{display:contents!important}
+  .hero .ctacol2 a{display:flex!important;align-items:center;justify-content:center;margin:0!important;width:auto!important;
+    padding:13px 8px!important;border-radius:999px!important;font-size:.88rem!important;white-space:nowrap;text-align:center}
+  .hero .ctacol2 a.btn:not(.ghost){grid-column:1/-1;grid-row:4;padding:16px 8px!important;font-size:.98rem!important;font-weight:800!important;
+    background:linear-gradient(180deg,#f8c768,#e8a331)!important;color:#1f1707!important;border:0!important;box-shadow:0 12px 28px rgba(242,177,60,.24)}
+  .hero .ctacol2 a.ghost{grid-column:1;grid-row:5;border:1px solid var(--line2)!important;background:transparent!important;color:var(--txt)!important;font-weight:600!important}
+  .hero>div>a.btn.ghost{grid-column:2;grid-row:5;display:flex!important;align-items:center;justify-content:center;margin:0!important;width:auto!important;
+    padding:13px 8px!important;border-radius:999px!important;font-size:.88rem!important;font-weight:600!important;
+    border:1px solid var(--line2)!important;background:transparent!important;color:var(--txt)!important}
+  .mh-brand{grid-column:1/-1;grid-row:0;margin:0 0 6px}
+}
