@@ -46,3 +46,7 @@ body.onlight input[type=file]::file-selector-button{background:linear-gradient(1
 body.onlight .c .n{font-size:28px!important;font-weight:800!important;line-height:1.25!important}
 body.onlight .tbl th,body.onlight table th,body.onlight thead th{border-bottom:1px solid rgba(255,255,255,.09)!important;box-shadow:none!important}
 body.onlight .tbl,body.onlight table{border-color:rgba(255,255,255,.09)!important}
+
+/* v39: نص اسم الملف داخل input */
+body.onlight input[type=file],body.onlight input[type=file]::-webkit-file-upload-button{color:#eaf3ec!important;-webkit-text-fill-color:#eaf3ec!important}
+body.onlight input[type=file]::file-selector-button{color:#1a1400!important;-webkit-text-fill-color:#1a1400!important}
