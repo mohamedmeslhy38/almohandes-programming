@@ -591,3 +591,13 @@ html.mh-hasdash .hero{display:none!important}
 #app .exmeta{border-color:var(--line)!important}
 #app .q b,#app .card.lightpage .q b{color:var(--txt)!important}
 #app .card.lightpage .q a{color:var(--gold)!important}
+
+/* ===== v16: صفحة النتائج (lightpage) بهوية الرياضة ===== */
+body:has(#app .lightpage){background:radial-gradient(1200px 600px at 80% -10%,rgba(16,86,58,.55),transparent 60%),linear-gradient(180deg,#07130f,#0b1d16 60%,#07130f)!important;color:#eaf3ec!important}
+#app .lightpage{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important}
+#app .lightpage h3,#app .lightpage b,#app .lightpage strong{color:#eaf3ec!important}
+#app .lightpage p,#app .lightpage small,#app .lightpage span{color:#a9bfb2!important}
+#app .lightpage .q{border-color:rgba(255,255,255,.10)!important}
+#app h2.sec{color:#eaf3ec!important}
+#app .tag{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;color:#cfe3d6!important}
+#app .btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;color:#eaf3ec!important}
