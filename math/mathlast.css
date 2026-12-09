@@ -35,3 +35,7 @@ body.onlight .btn.pri,body.onlight .btn.primary,body.onlight .btn.blue{backgroun
 /* v36: منطقة السحب/الرفع + أزرار input */
 body.onlight [class*="drop"],body.onlight [class*="Drop"]{border-color:rgba(245,197,66,.45)!important;background:rgba(245,197,66,.04)!important;color:#eaf3ec!important}
 body.onlight input[type=submit],body.onlight input[type=button]{background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important;font-weight:700!important}
+
+/* v37: أزرار المحرّك الزرقاء (.bt) عسلي */
+body.onlight button.bt,body.onlight a.bt,body.onlight .bt{background:linear-gradient(180deg,#f5c542,#e0a92a)!important;color:#1a1400!important;border:0!important;font-weight:700!important}
+body.onlight button.bt:hover{filter:brightness(1.06)}
