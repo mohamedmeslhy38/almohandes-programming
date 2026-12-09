@@ -223,11 +223,13 @@ body::after{
 
 /* لوحة المعادلة في الهيرو */
 #eq{
-  direction:rtl;display:flex;flex-direction:column;gap:10px;
+  direction:ltr;text-align:right;unicode-bidi:isolate;
+  display:flex;flex-direction:column;gap:10px;
   padding:16px 18px;font-size:.98rem;line-height:1.9;color:#eaf6ee;
   font-family:'Tajawal','IBM Plex Sans Arabic',sans-serif;
 }
 #eq b{
+  direction:ltr;unicode-bidi:isolate;
   font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700;font-size:1.16rem;
   color:var(--gold);display:block;line-height:1.8;
 }
