@@ -731,3 +731,11 @@ html.mh-hasdash,html{background:#07130f!important}
 :is(body.xpinned,body:has(#xq)) .xpc{background:rgba(7,19,15,.97)!important;color:#eaf3ec!important}
 :is(body.xpinned,body:has(#xq)) .xpc *{background:transparent!important;color:#eaf3ec!important}
 :is(body.xpinned,body:has(#xq)) .xpc button,:is(body.xpinned,body:has(#xq)) .xpc .btn{background:linear-gradient(135deg,#f5c542,#e0a01e)!important;color:#10231a!important;font-weight:800!important}
+
+/* ===== v30: كارت امتحان الأسبوع ===== */
+section.wk .wkh{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.10)!important;color:#eaf3ec!important}
+section.wk .wkh h2,section.wk .wkh b,section.wk .wkh strong{color:#eaf3ec!important}
+section.wk .wkh p,section.wk .wkh .mut{color:#a9bfb2!important}
+section.wk .wkt{background:rgba(245,197,66,.16)!important;color:#f5c542!important;border:0!important}
+section.wk .msg{background:rgba(245,197,66,.10)!important;color:#f0d79a!important;border:1px solid rgba(245,197,66,.28)!important}
+section.wk .msg *{color:#f0d79a!important}
