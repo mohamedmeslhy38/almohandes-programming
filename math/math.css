@@ -707,3 +707,11 @@ body.auth #app > h2.sec:first-child{margin-top:92px!important}
 .rvq .val,.rvq .box,.rvq .ans,.rvq input,.rvq textarea{background:rgba(255,255,255,.07)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.14)!important}
 .rvq .ok,.rvq .good{color:#7ee2b8!important}
 .rvq .bad,.rvq .no{color:#ff9b9b!important}
+
+/* ===== v26: صناديق إجابة المراجعة ===== */
+.rvl{background:rgba(255,255,255,.07)!important;color:#eaf3ec!important;border:1px solid rgba(255,255,255,.12)!important}
+.rvl.good{background:rgba(52,211,153,.14)!important;border-color:rgba(52,211,153,.35)!important}
+.rvl.bad{background:rgba(239,68,68,.14)!important;border-color:rgba(239,68,68,.35)!important}
+.rvl b,.rvl span{color:#eaf3ec!important}
+.rvs{background:rgba(52,211,153,.16)!important;color:#c9f7e2!important}
+.rvs.bad,.rvs.no{background:rgba(239,68,68,.16)!important;color:#ffd0d0!important}
