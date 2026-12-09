@@ -6,7 +6,7 @@ const TY={mcq:'اختيار من متعدد',tf:'صح / خطأ',short:'إجاب�
 const AUTO=['mcq','tf','short'];
 let me=null,timer=null;
 const ADMIN_USER='mohamedmeslhy38';
-const mail=u=>u.toLowerCase()==ADMIN_USER?ADMIN_USER+'@almohandes.app':u.toLowerCase()+'@prog.almohandes.app';
+const mail=u=>u.toLowerCase()==ADMIN_USER?ADMIN_USER+'@almohandes.app':u.toLowerCase()+'@almohandes.app';
 async function loadMe(){const {data:{session}}=await sb.auth.getSession();if(!session){me=null;return}
  const {data}=await sb.from('p_profiles').select('*').eq('id',session.user.id).maybeSingle();me=data?{id:data.id,user:data.username,name:data.full_name||data.username,admin:data.role=='admin',grade:data.grade||null,approved:!!data.approved}:null}
 function navItems(){
