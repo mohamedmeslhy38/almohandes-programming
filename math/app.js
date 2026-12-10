@@ -631,7 +631,7 @@ R['/exam']=async function(p){
   ['المحاولات المسموحة',(e.attempts_allowed||1)],['ترتيب الأسئلة','عشوائي لكل طالب'],['إظهار النتيجة',e.show_results=='after'?'بعد مراجعة المدرّس':'فوراً بعد التسليم']];
  window.__xcode=null;
  return `<div class="card startc"><h2 style="margin:0 0 4px">${esc(e.title)}</h2>
- <p class="mut" style="margin:0 0 12px">المدرّس: المهندس محمد مصيلحي</p>
+ <p class="mut" style="margin:0 0 12px">المدرّس: المهندس محمد مصيلحى</p>
  <div class="strows">${rows.map(r=>`<div><span class="mut">${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
  <div class="rules"><b>التعليمات</b><ul><li>النسخ ممنوع داخل الاختبار.</li><li>الخروج من الصفحة بيتسجل ويتبعت للمدرّس.</li><li>الوقت بيمشي أول ما تدوس «ابدأ الامتحان».</li><li>التسليم بعد انتهاء الوقت بيحصل تلقائياً.</li></ul></div>
  <label class="sw"><input id="xok" type="checkbox" onchange="document.getElementById('xgo2').disabled=!this.checked"> أوافق على التعليمات</label>
