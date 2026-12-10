@@ -41,7 +41,7 @@
   R['/ctl']=async function(){
     pwa();
     var ok=false;try{var a=await sb.rpc('p_isadm');ok=a.data===true;}catch(e){}
-    if(!ok)return '<div class="ctl"><div class="c"><h2>🔒 لوحة التحكم</h2><p>للمهندس محمد مصيلحي فقط. سجّل الدخول بحساب المدرّس.</p><a class="bt" href="#/login" style="display:inline-block;text-decoration:none">تسجيل الدخول</a></div></div>';
+    if(!ok)return '<div class="ctl"><div class="c"><h2>🔒 لوحة التحكم</h2><p>للمهندس محمد مصيلحى فقط. سجّل الدخول بحساب المدرّس.</p><a class="bt" href="#/login" style="display:inline-block;text-decoration:none">تسجيل الدخول</a></div></div>';
     var res=await Promise.all([stats(),sb.rpc('p_ai_get'),sb.rpc('p_status')]);
     var n=res[0];var ag=res[1].data;if(ag&&typeof ag==='object'){var o=Array.isArray(ag)?ag[0]:ag;if(o)S.ai={on:o.on!==false,cap:o.cap||20};}
     var op=res[2].data;if(op&&typeof op.open==='boolean')S.open=op.open;
