@@ -47,6 +47,7 @@
     try{r=await sb.rpc('p_web_wk_info')}catch(e){box.innerHTML='<div class="msg">تعذر تحميل بيانات الامتحان. جرّب تحديث الصفحة.</div>';return}
     var d=(r&&r.data)||{};
     if(!d.ok){
+      if(d.why==='nograde'){tag.className='wkt';tag.textContent='امتحان الأسبوع لصف تاني';box.innerHTML='<div class="msg">الامتحان الأسبوعي ده لصف تاني — امتحان صفك هيظهر هنا أول ما يبقى متاح.</div>';return;}
       tag.className='wkt';tag.textContent='لا يوجد امتحان أسبوعي الآن';
       box.innerHTML='<div class="msg">مفيش امتحان أسبوعي متاح دلوقتي. هيتفتح الجمعة 4 العصر بإذن الله، وهتلاقي زرار البدء هنا في نفس الوقت.</div>';
       return;
