@@ -19,7 +19,7 @@
     if(!me)return '<div class="tgp"><h2>بوت التليجرام</h2><p class="tgm">سجّل دخولك الأول عشان تربط البوت.</p><a class="tgb" href="#/login">تسجيل الدخول</a></div>';
     var res=await Promise.all([sb.rpc('p_tg_status'),info()]);
     var s=(res[0]&&res[0].data)||{},bot=res[1];
-    var h='<div class="tgp"><h2>✈️ بوت التليجرام الذكي</h2><p class="tgm">اسأل في الرياضة كتابة أو بصورة، والبوت يشرحلك. مخصص لطلاب المهندس محمد مصيلحى المسجّلين في المنصة فقط.</p>';
+    var h='<div class="tgp"><h2>✈️ بوت التليجرام الذكي</h2><p class="tgm">اسأل في الرياضة كتابة أو بصورة، والبوت يشرحلك. مخصص لطلاب المهندس محمد مصيلحي المسجّلين في المنصة فقط.</p>';
     if(!bot){h+='<div class="tgc"><b>البوت لسه بيتجهز</b><p class="tgm">هيشتغل في أقرب وقت بإذن الله.</p></div>';}
     else if(s.linked){
       h+='<div class="tgc"><div class="tgok">✅ حسابك مربوط بالبوت</div><a class="tgb" href="https://t.me/'+bot+'" target="_blank" rel="noopener">فتح البوت في تليجرام</a>'
