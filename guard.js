@@ -14,7 +14,7 @@
       +'<h2 style="margin:8px 0 10px;font-size:1.25rem">المنصة مش قادرة توصل دلوقتي</h2>'
       +'<p style="line-height:2;margin:0 0 14px;color:#3c4257">قاعدة البيانات مش بترد في اللحظة دي. ده بيحصل لو النت قطع عندك، أو لو المنصة تحت صيانة بسيطة.<br>جرّب تحدّث الصفحة بعد دقيقة.</p>'
       +'<button onclick="location.reload()" style="background:#6d4aff;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-size:1rem;font-weight:800">تحديث الصفحة</button>'
-      +'<p style="margin:14px 0 0;font-size:.85rem;color:#6b7180">لو المشكلة كملت، كلّم المهندس محمد مصيلحى · <span dir="ltr">01068664775</span></p>'
+      +'<p style="margin:14px 0 0;font-size:.85rem;color:#6b7180">لو المشكلة كملت، كلّم المهندس محمد مصيلحي · <span dir="ltr">01068664775</span></p>'
       +'</div>';
   }
   function check(){
