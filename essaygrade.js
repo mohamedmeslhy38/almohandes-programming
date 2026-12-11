@@ -60,7 +60,7 @@
     rows.forEach(function(x){
       h+='<a class="egit" href="#/admin/grade/'+esc(x.a)+'"><span class="l"><b>'+esc(x.who)+'</b>'
         +'<i>'+esc(x.exam||'')+'</i><i>'+esc(when(x.done))+' · مجموعها دلوقتي '+esc(x.total==null?'—':x.total)+' من '+esc(x.mx)+'</i></span>'
-        +'<span class="r">'+esc(x.qn)+' سؤال<br>‹</span></a>';
+        +'<span class="r">'+esc(x.qn)+' سؤال<br><b style="font-size:1.35rem;line-height:1.1">‹</b></span></a>';
     });
     h+='<div class="egcard"><a class="egbtn ghost" href="#/admin">‹ رجوع للوحة</a></div></div>';
     return h;
