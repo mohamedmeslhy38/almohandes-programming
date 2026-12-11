@@ -147,16 +147,18 @@
   var sub=null;
   sb.rpc=function(name,args){
     var p=_rpc(name,args);
-    try{
-      if(name==='p_web_sub'&&args&&args.p_a){
-        p.then(function(res){var d=(res&&res.data)||{};if(d.ok)sub=String(args.p_a);}).catch(function(){});
-      }else if(name==='p_web_fin'&&args&&args.p_a){
-        p.then(function(res){
+    if((name==='p_web_sub'||name==='p_web_fin')&&args&&args.p_a){
+      /* بننتظر الطلب مرة واحدة بس، وبعدين بنشوف التسليم — من غير ما نكرر الطلب */
+      return (async function(){
+        var res=await p;
+        try{
           var d=(res&&res.data)||{};
-          if(sub===String(args.p_a)&&d.ok!==false){sub=null;setTimeout(function(){show(args.p_a)},450)}
-        }).catch(function(){});
-      }
-    }catch(e){}
+          if(name==='p_web_sub'){ if(d.ok)sub=String(args.p_a); }
+          else if(sub===String(args.p_a)&&d.ok!==false){ sub=null; setTimeout(function(){show(args.p_a)},450); }
+        }catch(e){}
+        return res;
+      })();
+    }
     return p;
   };
 })();
