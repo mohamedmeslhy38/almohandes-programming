@@ -6,7 +6,7 @@
 (function () {
   var VARIANT = 'e';
   var WORDS = ['المهندس', 'في', 'البرمجة'];
-  var NAME = 'Eng.Mohamed Meselhy';
+  var NAME = 'محمد مصيلحي';
   var DUR = VARIANT === 'f' ? 1800 : 1600;
   var ELIGIBLE = { '/': 1, '/exams': 1, '/admin': 1 };
   var pending = false, pendingAt = 0, running = false;
