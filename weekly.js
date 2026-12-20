@@ -211,9 +211,28 @@
 
   async function submit(){
     if(!WK.a)return;
-    var left=WK.qs.filter(function(q){var a=WK.ans[q.id]||{};return q.kind==='mcq'?(a.choice==null):!(a.body&&String(a.body).trim())}).length;
+    // اقرأ اللي مكتوب في المربعات دلوقتي (مش هستنى الحفظ التلقائي)
+    var live={},pending=[];
+    Array.prototype.forEach.call(document.querySelectorAll('#wkbody .wq'),function(el){
+      var ta=el.querySelector('textarea');if(!ta)return;
+      var qid=el.getAttribute('data-q');
+      live[qid]=ta.value;
+      var a0=WK.ans[qid]||{};
+      if(String(a0.body||'')!==String(ta.value||''))pending.push([qid,ta.value]);
+    });
+    function val(q){var a=WK.ans[q.id]||{};return (q.id in live)?live[q.id]:a.body}
+    var ess=WK.qs.filter(function(q){return q.kind!=='mcq'});
+    var essEmpty=ess.filter(function(q){var b=val(q);return !(b&&String(b).trim())});
+    var left=WK.qs.filter(function(q){var a=WK.ans[q.id]||{};return q.kind==='mcq'?(a.choice==null):!(val(q)&&String(val(q)).trim())}).length;
     var msg=left>0?('لسه فاضل '+left+' من '+WK.qs.length+' سؤال من غير إجابة.\nبعد التسليم مش هتقدر تعدّل.'):('أجبت على كل الأسئلة ('+WK.qs.length+' من '+WK.qs.length+').\nبعد التسليم مش هتقدر تعدّل.');
+    if(ess.length&&essEmpty.length){
+      var ords=essEmpty.map(function(q){return 'س'+(WK.qs.indexOf(q)+1)}).join('، ');
+      msg+='\n\n'+(essEmpty.length===ess.length
+        ? '⚠️ كل المقالي فاضية ('+ess.length+' من '+ess.length+'): '+ords+'. لو سلّمت كده هتاخد صفر في المقالي.'
+        : '⚠️ '+essEmpty.length+' من '+ess.length+' مقالي فاضيين: '+ords+'.');
+    }
     if(!confirm('إنهاء وتسليم الامتحان؟\n\n'+msg))return;
+    for(var pi=0;pi<pending.length;pi++){ try{ await save(pending[pi][0],null,pending[pi][1]); }catch(e){} }
     guardOff();
     var b=document.getElementById('wksub');if(b){b.disabled=true;b.textContent='جارٍ التسليم…'}
     var r;
