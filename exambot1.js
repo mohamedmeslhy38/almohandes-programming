@@ -46,11 +46,11 @@
     }
     function load(){
       return req({dry_run:true}).then(function(res){
-        if(res.error)return null;
+        if(res.error||!res.data||res.data.ok===false){if(d.parentNode)d.parentNode.removeChild(d);return null}
         info=res.data||{};
         if(info.link)c.textContent=info.link;
         return info;
-      }).catch(function(){return null});
+      }).catch(function(){if(d.parentNode)d.parentNode.removeChild(d);return null});
     }
     cp.onclick=function(){
       if(info.link){var ok=copyText(info.link);toast(ok?'تم نسخ رابط الاختبار':'تعذر النسخ، انسخ الرابط من فوق',4000);return}
