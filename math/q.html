@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سؤال برسمة · المهندس في الرياضة</title>
+<meta name="description" content="سؤال رياضيات برسمة من بنك أسئلة المهندس في الرياضة. Eng.Mohamed Meselhy">
+<meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#0a0e1f;--card:#141a30;--ink:#e8ecff;--mut:#9aa6c8;--acc:#22D3EE;--acc2:#8B5CF6}
@@ -46,42 +48,123 @@
     <div class="src" id="src"></div>
   </div>
 </main>
-<div id="big"><button class="x" onclick="document.getElementById('big').classList.remove('on')">إغلاق</button><div id="bigfig"></div></div>
+<div id="big"><button class="x" id="bigClose">إغلاق</button><div id="bigfig"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="fig.js?v=1"></script>
 <script>
+/* SECURITY NOTES
+   - Everything coming back from the RPC (exam name, body, options, error
+     text) is rendered with textContent / createElement only. The old
+     version interpolated q.body and option text into innerHTML, so a
+     question containing markup would execute in the visitor's browser.
+   - The only remaining innerHTML is MathFig.render()'s SVG output. That
+     renderer must treat the fig spec as data (numbers/labels escaped);
+     validate the spec server-side too.
+   - AUTH / ENUMERATION: this page calls p_q_public with a sequential id,
+     so anyone can walk id=1,2,3,... and scrape the whole bank. A client
+     check is NOT security. Server-side, p_q_public should either require
+     an authenticated session (revoke EXECUTE from anon, check auth.uid()
+     inside) or be rate-limited and return only intentionally-public
+     questions. Until then, errors below are deliberately generic so the
+     page does not confirm which ids exist. */
 const SB_URL='https://hjsybjhuybtdrvidxmqg.supabase.co',SB_KEY='sb_publishable_nS6iY1YmZoA69L6nUI4Mrw_jOHPPpAU';
-const id=+(new URLSearchParams(location.search).get('id')||1);
-function mn(t){return String(t||'').replace(/([A-Za-z0-9+\-=<>%°∠∆√^_\/\\.,:;()\[\]{}]+)/g,'<span class="mn">$1</span>')}
+
+/* Validate id strictly: digits only, positive safe integer. Anything else
+   never reaches the RPC. */
+const rawId=new URLSearchParams(location.search).get('id');
+const id=(rawId!==null&&/^\d{1,10}$/.test(rawId))?Number(rawId):NaN;
+const idValid=Number.isSafeInteger(id)&&id>0;
+
+const MATH_RUN=/([A-Za-z0-9+\-=<>%°∠∆√^_\/\\.,:;()\[\]{}]+)/g;
+/* Append text to el, wrapping latin/math runs in <span class="mn">.
+   Built node-by-node with textContent — no HTML parsing of the input. */
+function appendMixed(el,text){
+  const s=String(text==null?'':text);
+  let last=0,m;
+  MATH_RUN.lastIndex=0;
+  while((m=MATH_RUN.exec(s))!==null){
+    if(m.index>last)el.appendChild(document.createTextNode(s.slice(last,m.index)));
+    const span=document.createElement('span');
+    span.className='mn';
+    span.textContent=m[1];
+    el.appendChild(span);
+    last=m.index+m[1].length;
+  }
+  if(last<s.length)el.appendChild(document.createTextNode(s.slice(last)));
+}
+function showError(){
+  document.getElementById('tag').textContent='خطأ';
+  const q=document.getElementById('q');
+  q.textContent='';
+  const span=document.createElement('span');
+  span.className='err';
+  /* Generic on purpose: same message for bad id, missing question and
+     server errors, so ids cannot be enumerated by probing. */
+  span.textContent='السؤال ده مش متاح. اتأكد من الرابط وجرّب تاني.';
+  q.appendChild(span);
+}
+document.getElementById('bigClose').addEventListener('click',()=>{
+  document.getElementById('big').classList.remove('on');
+});
+
 (async()=>{
+  if(!idValid){showError();return;}
   try{
     const sb=supabase.createClient(SB_URL,SB_KEY);
     const r=await sb.rpc('p_q_public',{p_id:id});
-    if(r.error)throw r.error;
-    if(!r.data)throw new Error('مفيش سؤال بالرقم ده');
+    if(r.error||!r.data)throw new Error('unavailable');
     const q=typeof r.data==='string'?JSON.parse(r.data):r.data;
-    document.getElementById('tag').textContent=q.exam||'سؤال';
-    document.getElementById('q').innerHTML=mn(q.body);
-    let figs='';
-    if(q.fig){figs+='<div class="figwrap" data-fig="'+encodeURIComponent(JSON.stringify(q.fig))+'">'+MathFig.render(q.fig,{cls:'qf'})+'</div><p class="hint">اضغط على الرسمة تكبرها</p>'}
-    document.getElementById('figs').innerHTML=figs;
-    const L=['أ','ب','ج','د'];
-    document.getElementById('opts').innerHTML=(q.options||[]).map((o,i)=>{
-      let f='';
-      if(o&&typeof o==='object'&&o.fig){f='<div style="margin-top:8px">'+MathFig.render(o.fig,{})+'</div>'}
-      const txt=(o&&typeof o==='object')?(o.text||''):o;
-      return '<div class="opt"><b>'+L[i]+'</b><span>'+mn(txt)+f+'</span></div>'}).join('');
-    document.getElementById('src').textContent='من بنك أسئلة الرياضة · رقم السؤال '+id;
-    document.querySelectorAll('.figwrap').forEach(w=>{
-      w.addEventListener('click',()=>{
-        const spec=JSON.parse(decodeURIComponent(w.getAttribute('data-fig')));
-        document.getElementById('bigfig').innerHTML=MathFig.render(spec,{});
+    if(!q||typeof q!=='object')throw new Error('unavailable');
+
+    document.getElementById('tag').textContent=String(q.exam||'سؤال');
+    const qEl=document.getElementById('q');
+    qEl.textContent='';
+    appendMixed(qEl,q.body);
+
+    const figs=document.getElementById('figs');
+    figs.textContent='';
+    if(q.fig&&typeof q.fig==='object'){
+      const wrap=document.createElement('div');
+      wrap.className='figwrap';
+      /* MathFig output is generated SVG (see note above); the spec object
+         is kept in a closure, not serialized into an HTML attribute. */
+      wrap.innerHTML=MathFig.render(q.fig,{cls:'qf'});
+      wrap.addEventListener('click',()=>{
+        document.getElementById('bigfig').innerHTML=MathFig.render(q.fig,{});
         document.getElementById('big').classList.add('on');
       });
+      const hint=document.createElement('p');
+      hint.className='hint';
+      hint.textContent='اضغط على الرسمة تكبرها';
+      figs.appendChild(wrap);
+      figs.appendChild(hint);
+    }
+
+    const L=['أ','ب','ج','د'];
+    const opts=document.getElementById('opts');
+    opts.textContent='';
+    (Array.isArray(q.options)?q.options:[]).slice(0,8).forEach((o,i)=>{
+      const row=document.createElement('div');
+      row.className='opt';
+      const badge=document.createElement('b');
+      badge.textContent=L[i]||String(i+1);
+      const body=document.createElement('span');
+      const txt=(o&&typeof o==='object')?(o.text||''):o;
+      appendMixed(body,txt);
+      if(o&&typeof o==='object'&&o.fig&&typeof o.fig==='object'){
+        const f=document.createElement('div');
+        f.style.marginTop='8px';
+        f.innerHTML=MathFig.render(o.fig,{});
+        body.appendChild(f);
+      }
+      row.appendChild(badge);
+      row.appendChild(body);
+      opts.appendChild(row);
     });
+
+    document.getElementById('src').textContent='من بنك أسئلة الرياضة · رقم السؤال '+id;
   }catch(e){
-    document.getElementById('tag').textContent='خطأ';
-    document.getElementById('q').innerHTML='<span class="err">'+(e&&e.message?e.message:String(e))+'</span>';
+    showError();
   }
 })();
 </script>
