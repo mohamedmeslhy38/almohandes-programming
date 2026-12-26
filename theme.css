@@ -1,0 +1,201 @@
+/* =============================================================================
+   theme.css — هوية كحلي/دهبي لمنصة «المهندس في البرمجة»
+   بيتحمّل بعد style.css وبيعيد تلوين المتغيرات الموجودة أصلاً
+   (--bg/--card/--line/--gold/--txt/--mut) + لمسات كروت وأزرار وموبايل.
+   الوضع الليلي هو الافتراضي، والنهاري عبر [data-theme="light"]
+   (نفس آلية toggleTheme الموجودة في app.js).
+   ========================================================================== */
+
+:root{
+  --navy:#0a1230;          /* كحلي أساسي */
+  --navy-2:#101a42;        /* كحلي أفتح للكروت */
+  --gold:#c9a227;          /* دهبي الهوية */
+  --gold-2:#e6c65c;        /* دهبي فاتح للتدرجات */
+  --gold-ink:#241a02;      /* نص فوق الدهبي */
+  --bg:#070d24;
+  --card:rgba(16,26,66,.55);
+  --line:rgba(201,162,39,.22);
+  --txt:#f5f1e3;
+  --mut:#b3b8cf;
+  --ok:#34d399;
+  --bad:#fb7185;
+  --acc:linear-gradient(135deg,var(--gold-2),var(--gold));
+  --radius:18px;
+  --shadow:0 18px 44px rgba(2,6,24,.45);
+}
+
+[data-theme="light"]{
+  --bg:#f6f3ea;
+  --card:#ffffff;
+  --line:rgba(16,26,66,.14);
+  --txt:#101a42;
+  --mut:#5a6180;
+  --gold:#a8841a;
+  --gold-2:#c9a227;
+  --shadow:0 14px 34px rgba(16,26,66,.12);
+}
+
+/* ---------- خلفية ونص ---------- */
+body{
+  background:
+    radial-gradient(900px 500px at 85% -5%,rgba(201,162,39,.14),transparent),
+    radial-gradient(820px 520px at 5% 18%,rgba(34,64,160,.28),transparent),
+    var(--bg);
+  color:var(--txt);
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(900px 500px at 85% -5%,rgba(201,162,39,.16),transparent),
+    radial-gradient(820px 520px at 5% 18%,rgba(16,26,66,.08),transparent),
+    var(--bg);
+}
+::selection{background:rgba(201,162,39,.4)}
+
+/* ---------- شريط علوي وشعار ---------- */
+.nav{background:rgba(7,13,36,.82);border-bottom:1px solid var(--line)}
+[data-theme="light"] .nav{background:rgba(255,255,255,.88)}
+.logo{color:var(--txt)}
+.logo small{color:var(--gold)}
+.mark{
+  background:linear-gradient(135deg,var(--gold-2),var(--gold));
+  color:var(--gold-ink);
+  box-shadow:0 8px 24px rgba(201,162,39,.35);
+}
+nav a:hover,nav button:hover{color:var(--gold-2)}
+
+/* ---------- عناوين ودهبي ---------- */
+.gold{
+  background:linear-gradient(90deg,var(--gold-2),var(--gold),#f0d98a);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+[data-theme="light"] .gold{
+  background:linear-gradient(90deg,#8a6d12,var(--gold));
+  -webkit-background-clip:text;background-clip:text;
+}
+.sec{color:var(--txt)}
+.badge{border-color:rgba(201,162,39,.45);color:var(--gold-2);background:rgba(201,162,39,.08)}
+.tag{background:rgba(201,162,39,.12);color:var(--gold-2)}
+[data-theme="light"] .tag{color:var(--gold)}
+
+/* ---------- كروت ---------- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:0 6px 20px rgba(2,6,24,.18);
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(201,162,39,.5);
+  box-shadow:var(--shadow);
+}
+[data-theme="light"] .card:hover{box-shadow:var(--shadow)}
+.ic{background:rgba(201,162,39,.14)}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.stats b{color:var(--gold-2)}
+[data-theme="light"] .stats b{color:var(--gold)}
+.teacher{
+  background:linear-gradient(135deg,rgba(201,162,39,.12),rgba(16,26,66,.35));
+  border:1px solid rgba(201,162,39,.35);
+  border-radius:24px;
+}
+.avatar{
+  background:linear-gradient(135deg,var(--gold-2),var(--gold));
+  color:var(--gold-ink);
+  box-shadow:0 14px 36px rgba(201,162,39,.35);
+}
+.chip{border-color:rgba(201,162,39,.4);color:var(--gold-2);background:rgba(201,162,39,.1)}
+.steps .card:before{
+  background:linear-gradient(135deg,var(--gold-2),var(--gold));
+  color:var(--gold-ink);
+}
+
+/* ---------- أزرار ---------- */
+.btn{
+  background:var(--acc);
+  color:var(--gold-ink);
+  border-radius:14px;
+  box-shadow:0 10px 26px rgba(201,162,39,.28);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(201,162,39,.38)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{
+  background:transparent;
+  color:var(--txt);
+  border:1px solid var(--line);
+  box-shadow:none;
+}
+.btn.ghost:hover{border-color:rgba(201,162,39,.55);color:var(--gold-2)}
+[data-theme="light"] .btn.ghost:hover{color:var(--gold)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,
+input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--gold);
+  outline-offset:2px;
+}
+
+/* ---------- نماذج ---------- */
+input,textarea,select{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  color:var(--txt);
+  border-radius:12px;
+}
+[data-theme="light"] input,[data-theme="light"] textarea,[data-theme="light"] select{
+  background:#fbf9f2;
+}
+input:focus,textarea:focus,select:focus{
+  outline:0;border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(201,162,39,.18);
+}
+select option{background:var(--navy-2)}
+[data-theme="light"] select option{background:#fff}
+
+/* ---------- صفحة adminplus ---------- */
+.ap-wrap{max-width:980px;margin:0 auto}
+.ap-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin:16px 0;
+}
+.ap-stat{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px 10px;text-align:center;
+}
+.ap-stat b{display:block;font-size:1.9rem;line-height:1.2;color:var(--gold-2)}
+[data-theme="light"] .ap-stat b{color:var(--gold)}
+.ap-stat span{color:var(--mut);font-size:.9rem}
+.ap-card{margin-top:14px}
+.ap-card:hover{transform:none}
+.ap-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:end}
+.ap-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ap-table{width:100%;border-collapse:collapse;min-width:520px}
+.ap-table th,.ap-table td{
+  padding:10px 12px;text-align:right;
+  border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.ap-table th{color:var(--gold-2);font-size:.9rem}
+[data-theme="light"] .ap-table th{color:var(--gold)}
+
+/* ---------- موبايل ---------- */
+@media (max-width:720px){
+  main{padding:16px 4vw}
+  .hero{grid-template-columns:1fr;padding:36px 0 28px;gap:24px}
+  .visual{height:280px}
+  .sec{font-size:1.55rem;margin-top:44px}
+  .card{padding:18px}
+  .btn{padding:12px 20px}
+  .ap-grid{grid-template-columns:1fr 1fr}
+  .ap-stat b{font-size:1.5rem}
+  .ap-row .btn{flex:1 1 auto;text-align:center}
+  .teacher{padding:22px}
+  input,textarea,select{font-size:16px} /* يمنع زوم iOS التلقائي */
+}
+@media (max-width:400px){
+  .ap-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .stats{grid-template-columns:1fr 1fr}
+}
+
+/* ---------- تقليل الحركة ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
