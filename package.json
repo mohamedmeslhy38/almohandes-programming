@@ -1,0 +1,1 @@
+{"description":"منصة المهندس في البرمجة — منصة تعليمية عربية (PWA) — Eng. Mohamed Meselhy 01068664775","engines":{"node":">=18"},"name":"almohandes-programming","private":true,"scripts":{"test":"node tests/static-checks.mjs"},"type":"module","version":"1.0.0"}

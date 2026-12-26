@@ -1,0 +1,48 @@
+# ---- الأسرار ومتغيرات البيئة (لا تُرفع أبدًا) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.supabase/
+
+# ---- التبعيات ومخرجات البناء ----
+node_modules/
+dist/
+build/
+out/
+.next/
+.vercel/
+.netlify/
+
+# ---- السجلات والملفات المؤقتة ----
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+tmp/
+temp/
+*.tmp
+*.bak
+*~
+
+# ---- أنظمة التشغيل والمحررات ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---- نسخ احتياطية وبيانات ----
+*.sql.bak
+backup/
+backups/
+*.dump
+
+# ---- ملفات ثنائية كبيرة (تُنشر كـ Release لا في Git) ----
+# ملحوظة: almohandes-admin.apk موجود حاليًا في المستودع؛
+# إزالته من التتبع تحتاج قرارًا يدويًا (انظر docs/AUDIT-FIXES-AR.md)
+# *.apk
