@@ -62,6 +62,17 @@
         +'<i>'+esc(x.exam||'')+'</i><i>'+esc(when(x.done))+' · مجموعها دلوقتي '+esc(x.total==null?'—':x.total)+' من '+esc(x.mx)+'</i></span>'
         +'<span class="r">'+esc(x.qn)+' سؤال<br><b style="font-size:1.35rem;line-height:1.1">‹</b></span></a>';
     });
+    var lv=(d.live||[]);
+    if(lv.length){
+      h+='<div class="egcard"><b>✍️ بيكتبوا دلوقتي ('+ar(lv.length)+')</b><div class="lead">إجابات مقالية بتتكتب الآن — للاطلاع بس، مش للتصحيح لحد ما يسلّموا.</div></div>';
+      lv.forEach(function(x){
+        h+='<div class="egcard"><b>'+esc(x.who)+'</b> <i style="color:var(--mut)">'+esc(x.exam||'')+'</i> <i style="color:var(--mut)">· آخر تحديث '+esc(when(x.last_at))+'</i>';
+        (x.texts||[]).forEach(function(t){
+          h+='<div style="white-space:pre-wrap;margin:8px 0;background:#f7f7fb;border:1px solid #e7e7f0;border-radius:10px;padding:10px;font-size:.95rem">'+esc(t.body)+'</div>';
+        });
+        h+='</div>';
+      });
+    }
     h+='<div class="egcard"><a class="egbtn ghost" href="#/admin">‹ رجوع للوحة</a></div></div>';
     return h;
   }
